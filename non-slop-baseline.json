@@ -1,0 +1,157 @@
+{
+  "note": "These findings existed when the design law was adopted in this repository. They are a WORK QUEUE, not a clearance and not a naming. A naming has an owner, a reason, an anchor and an expiry; this file has none of those. Every entry stays here until it is fixed, or until STYLE.md names the choice on purpose (owner, reason, anchor, expiry). The gate does not fail on these, and it does fail on anything new. The key is the rule and the file, not the line: a line moves when the file is edited, and a queue that empties itself when the code shifts is not a queue.",
+  "created": "2026-12-04",
+  "tool": "non-slop",
+  "entries": [
+    {
+      "key": "accent-border-card@css/styles.css",
+      "rule": "accent-border-card",
+      "file": "css/styles.css",
+      "severity": "P2"
+    },
+    {
+      "key": "cream-terracotta@css/styles.css",
+      "rule": "cream-terracotta",
+      "file": "css/styles.css",
+      "severity": "P1"
+    },
+    {
+      "key": "dark-command-centre@css/styles.css",
+      "rule": "dark-command-centre",
+      "file": "css/styles.css",
+      "severity": "P1"
+    },
+    {
+      "key": "default-font@css/tailwind.static.css",
+      "rule": "default-font",
+      "file": "css/tailwind.static.css",
+      "severity": "P1"
+    },
+    {
+      "key": "default-purple@js/games/eduGames.js",
+      "rule": "default-purple",
+      "file": "js/games/eduGames.js",
+      "severity": "P1"
+    },
+    {
+      "key": "default-purple@js/games/ngsNewTrainers2.js",
+      "rule": "default-purple",
+      "file": "js/games/ngsNewTrainers2.js",
+      "severity": "P1"
+    },
+    {
+      "key": "emoji-icons@js/games/adultMind.js",
+      "rule": "emoji-icons",
+      "file": "js/games/adultMind.js",
+      "severity": "P1"
+    },
+    {
+      "key": "eyebrow-caps@css/styles.css",
+      "rule": "eyebrow-caps",
+      "file": "css/styles.css",
+      "severity": "P2"
+    },
+    {
+      "key": "font-not-loaded@js/typography.test.mjs",
+      "rule": "font-not-loaded",
+      "file": "js/typography.test.mjs",
+      "severity": "P1"
+    },
+    {
+      "key": "generic-cta@js/games/eduGames.js",
+      "rule": "generic-cta",
+      "file": "js/games/eduGames.js",
+      "severity": "P2"
+    },
+    {
+      "key": "generic-cta@js/games/ngsAttentionSuite.js",
+      "rule": "generic-cta",
+      "file": "js/games/ngsAttentionSuite.js",
+      "severity": "P2"
+    },
+    {
+      "key": "glass@css/tailwind.static.css",
+      "rule": "glass",
+      "file": "css/tailwind.static.css",
+      "severity": "P1"
+    },
+    {
+      "key": "heavy-image@docs/hero-banner.png",
+      "rule": "heavy-image",
+      "file": "docs/hero-banner.png",
+      "severity": "P2"
+    },
+    {
+      "key": "hype-copy@js/scoreReadouts.js",
+      "rule": "hype-copy",
+      "file": "js/scoreReadouts.js",
+      "severity": "P2"
+    },
+    {
+      "key": "img-alt@js/app.js",
+      "rule": "img-alt",
+      "file": "js/app.js",
+      "severity": "P1"
+    },
+    {
+      "key": "img-alt@js/games/aiGameStudio.security.test.mjs",
+      "rule": "img-alt",
+      "file": "js/games/aiGameStudio.security.test.mjs",
+      "severity": "P1"
+    },
+    {
+      "key": "img-alt@js/scoreGate.test.mjs",
+      "rule": "img-alt",
+      "file": "js/scoreGate.test.mjs",
+      "severity": "P1"
+    },
+    {
+      "key": "low-contrast@css/styles.css",
+      "rule": "low-contrast",
+      "file": "css/styles.css",
+      "severity": "P1"
+    },
+    {
+      "key": "low-contrast@js/games/ngsNewTrainers.js",
+      "rule": "low-contrast",
+      "file": "js/games/ngsNewTrainers.js",
+      "severity": "P1"
+    },
+    {
+      "key": "purple-gradient@css/styles.css",
+      "rule": "purple-gradient",
+      "file": "css/styles.css",
+      "severity": "P0"
+    },
+    {
+      "key": "shadow-everything@css/styles.css",
+      "rule": "shadow-everything",
+      "file": "css/styles.css",
+      "severity": "P1"
+    },
+    {
+      "key": "type-scale@css/hierarchy.css",
+      "rule": "type-scale",
+      "file": "css/hierarchy.css",
+      "severity": "P2"
+    },
+    {
+      "key": "type-scale@css/styles.css",
+      "rule": "type-scale",
+      "file": "css/styles.css",
+      "severity": "P2"
+    },
+    {
+      "key": "type-scale@css/tailwind.static.css",
+      "rule": "type-scale",
+      "file": "css/tailwind.static.css",
+      "severity": "P2"
+    },
+    {
+      "key": "type-scale@css/typography.css",
+      "rule": "type-scale",
+      "file": "css/typography.css",
+      "severity": "P2"
+    }
+  ]
+}
