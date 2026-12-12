@@ -8,7 +8,7 @@
 import { soundFx } from './audio.js';
 import { StorageService } from './storage.js';
 import { explainScore, isNewPersonalBest, resultMark } from './scoreReadouts.js';
-import { escapeHtml, sanitizeBoard } from './scoreGate.js';
+import { escapeHtml } from './scoreGate.js';
 
 export class ScopedKeyboard {
   constructor() {
@@ -121,13 +121,12 @@ export function showResult({ container, title = 'GAME OVER', message = '', score
   const qualifies = gameId !== null && score !== null && StorageService.qualifiesForBoard(gameId, score);
   const readout = explainScore(gameId, score);
 
-  const boardHtml = () => {
-    const board = gameId !== null ? sanitizeBoard(StorageService.getLeaderboard(gameId)) : [];
-    if (!board.length) return '';
+  const boardHtml = (title = 'TOP 5', rows = gameId !== null ? StorageService.getLeaderboard(gameId) : []) => {
+    if (!rows.length) return '';
     return `
       <div class="axiom-board">
-        <div class="axiom-board-title">TOP 5</div>
-        ${board.map((e, n) => `
+        <div class="axiom-board-title">${title}</div>
+        ${rows.map((e, n) => `
           <div class="axiom-board-row">
             <span class="axiom-board-rank">${n + 1}</span>
             <span class="axiom-board-initials">${escapeHtml(e.i)}</span>
@@ -161,7 +160,7 @@ export function showResult({ container, title = 'GAME OVER', message = '', score
           <p class="axiom-result-readout-tip"><span>NEXT</span> ${readout.tip}</p>
           </div>
         </details>` : ''}
-      ${gameId !== null && score !== null ? '<details class="march-board"><summary>Scoreboard</summary>' : ''}
+      ${gameId !== null && score !== null ? `<details class="march-board"${qualifies ? ' open' : ''}><summary>${qualifies ? 'You made the top five in this browser' : 'Scoreboard'}</summary>` : ''}
       ${qualifies ? `
         <form class="axiom-initials" id="initials-form">
           <label class="axiom-initials-label" for="initials-input">Post with up to four public initials</label>
@@ -171,6 +170,7 @@ export function showResult({ container, title = 'GAME OVER', message = '', score
             <button type="submit" class="axiom-btn axiom-btn-primary axiom-initials-submit">SIGN</button>
           </div>
         </form>` : ''}
+      ${qualifies ? `<div class="axiom-post" id="result-post" hidden><p role="status" tabindex="-1"></p><button type="button">Try again</button></div>` : ''}
       <div id="result-board">${qualifies ? '' : boardHtml()}</div>
       ${gameId !== null && score !== null ? '</details>' : ''}
     </div>`;
@@ -183,35 +183,32 @@ export function showResult({ container, title = 'GAME OVER', message = '', score
     form.onsubmit = (e) => {
       e.preventDefault();
       StorageService.submitScore(gameId, input.value, score);
+      const initials = StorageService.getLastInitials();
       soundFx.playCoin();
       form.remove();
-      overlay.querySelector('#result-board').innerHTML = boardHtml();
-      // After the local board paints, try the canonical server board. On
-      // success paint the SERVER rows (the old code fetched them and then
-      // re-rendered local data, so the fetch result was thrown away). On
-      // failure, the local board stays.
-      if (typeof StorageService.fetchLeaderboardFromServer === 'function') {
-        const paintBoard = (board) => {
-          const boardEl = overlay.querySelector('#result-board');
-          if (!boardEl) return;
-          const rows = sanitizeBoard(board);
-          if (!rows.length) return;
-          boardEl.innerHTML = `
-            <div class="axiom-board">
-              <div class="axiom-board-title">TOP 5 · GLOBAL</div>
-              ${rows.map((e, n) => `
-                <div class="axiom-board-row">
-                  <span class="axiom-board-rank">${n + 1}</span>
-                  <span class="axiom-board-initials">${escapeHtml(e.i)}</span>
-                  <span class="axiom-board-date">${escapeHtml(e.d)}</span>
-                  <span class="axiom-board-score">${escapeHtml(e.s)}</span>
-                </div>`).join('')}
-            </div>`;
-        };
-        StorageService.fetchLeaderboardFromServer(gameId)
-          .then(serverBoard => { if (serverBoard) paintBoard(serverBoard); })
-          .catch(() => { /* keep local */ });
-      }
+      const boardEl = overlay.querySelector('#result-board');
+      const panel = overlay.querySelector('#result-post');
+      const status = panel.querySelector('p');
+      const retry = panel.querySelector('button');
+      const attempt = {};
+      boardEl.innerHTML = boardHtml();
+      panel.hidden = false;
+      const post = async () => {
+        retry.hidden = true;
+        status.textContent = 'Posting to the global board…';
+        status.focus({ preventScroll: true });
+        const sent = await StorageService.submitScoreToServer(gameId, initials, score, attempt);
+        if (sent.ok) {
+          status.textContent = sent.rank ? `Posted. You are number ${sent.rank} on the global board.` : 'Posted. The global top five is higher.';
+          boardEl.innerHTML = boardHtml('TOP 5 · GLOBAL', sent.board) || boardHtml();
+          return;
+        }
+        const kept = save.persisted ? 'It is saved in this browser.' : 'It stays here until you close this page.';
+        status.textContent = `${sent.retryable ? 'Your score did not reach the global board.' : 'The global board did not accept this score.'} ${kept}`;
+        retry.hidden = !sent.retryable;
+      };
+      retry.onclick = post;
+      post();
     };
   }
 

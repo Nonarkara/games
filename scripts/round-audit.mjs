@@ -61,9 +61,37 @@ try {
     if (i === 3) assert.match(await page.locator('[data-hl-feedback]').textContent(), /higher.*Correct/);
   }
   assert.equal(await page.locator('#result-title').textContent(), 'Five misses');
-  assert.equal(await score(), '0');
+  // A,A,A,A,2,2,2 with HIGHER every time: one correct card, then the fifth miss.
+  assert.equal(await score(), '10', 'the fifth miss must not erase the best streak');
+
+  // The qualifying score is announced, a failed post says so, and the retry
+  // paints the board the server returned with the new score in it.
+  assert.equal(await page.locator('.march-board').getAttribute('open'), '');
+  let up = false, posts = 0;
+  const fake = route => {
+    const { pathname } = new URL(route.request().url());
+    if (pathname === '/api/session') return route.fulfill({ json: { session_id: 'a'.repeat(64) } });
+    posts++;
+    return up
+      ? route.fulfill({ json: { board: [{ i: 'TOP', s: 90, d: '2026-12-13' }, { i: 'NON', s: 10, d: '2026-12-13' }], accepted: true, your_rank: 2 } })
+      : route.fulfill({ status: 503, json: { error: 'service_unavailable' } });
+  };
+  await page.route('**/api/**', fake);
+  await page.locator('#initials-input').fill('non');
+  await page.locator('.axiom-initials-submit').click();
+  const status = page.locator('#result-post [role=status]');
+  await status.filter({ hasText: 'did not reach the global board' }).waitFor();
+  if (process.env.ROUND_SHOTS) await page.screenshot({ path: process.env.ROUND_SHOTS + '/post-failed.png' });
+  up = true;
+  await page.locator('#result-post button').click();
+  await status.filter({ hasText: 'You are number 2 on the global board' }).waitFor();
+  assert.equal(await page.locator('#result-post button').isVisible(), false);
+  assert.match(await page.locator('#result-board').innerText(), /GLOBAL[\s\S]*TOP[\s\S]*NON/);
+  if (process.env.ROUND_SHOTS) await page.screenshot({ path: process.env.ROUND_SHOTS + '/posted.png' });
+  assert.equal(posts, 2);
+  await page.unroute('**/api/**', fake);
   await returnToFloor();
-  console.log('higher-lower: ties, a correct guess, five-miss termination and return verified');
+  console.log('higher-lower: best streak scored; failed post, retry and global rank shown; ties, a correct guess, five-miss termination and return verified');
 
   await start('sudoku');
   const cells = page.locator('.sdk-cell');

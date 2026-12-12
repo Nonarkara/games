@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { applyToLMove, eyesMarkup, minimumToLMoves, prepareEyesTrial, TOL_CAPACITIES, wcstBucketFor } from './ngsNewTrainers3.js';
-import { renderTwoTruths } from './ngsDrinkingGames2.js';
+import { higherLowerScore, renderTwoTruths } from './ngsDrinkingGames2.js';
+import { minesweeperScore } from './casualArcade.js';
+import { GAME_MAX } from '../../functions/_shared/games.js';
 import {
   WAREHOUSE_LEVELS,
   lightsSolved,
@@ -1184,3 +1186,11 @@ import {
 }
 
 console.log('mechanics: trainers, warehouse, Lights Out, Nonogram, Nim, Make 24, WPM scoring, Tic-Tac-Toe, RPS, Memory Matrix, Colour Match, Color March, Mental Math Pro, Mental Math Thai, Paper Soccer, Chess, Checkers, Spider, Go, Heads Up!, Sudoku, Mind Gym, and Two Truths reveal passed');
+
+// Better play must never score lower, and no real score may exceed the ceiling.
+for (let n = 1; n <= 51; n++) assert.ok(higherLowerScore(n) > higherLowerScore(n - 1));
+assert.ok(higherLowerScore(51) <= GAME_MAX['higher-lower']);
+for (let n = 1; n <= 53; n++) assert.ok(minesweeperScore(n, false) > minesweeperScore(n - 1, false));
+assert.ok(minesweeperScore(53, false) < minesweeperScore(54, true), 'a lost minefield must not beat a cleared one');
+assert.ok(minesweeperScore(54, true) <= GAME_MAX.minesweeper);
+console.log('scoring: Higher or Lower and Minesweeper reward better play, within the server ceiling');

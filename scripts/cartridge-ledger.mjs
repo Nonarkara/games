@@ -39,7 +39,7 @@ const evidence = {
     evidence: 'scripts/round-audit.mjs',
     firstInput: 'Guess higher or lower (ace low)',
     endCondition: 'Five misses, including ties, or the deck runs out',
-    scoring: '10 per card in the final streak minus 5 per miss, floor zero'
+    scoring: '10 per card in the best streak of the round'
   },
   sudoku: {
     verification: 'completed a unique grid; fixed clue protected',

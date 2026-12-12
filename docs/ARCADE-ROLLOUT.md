@@ -16,6 +16,6 @@
 ## Still open
 
 - Audit actual rules, valid/invalid moves, results, restarts, and input/access for the remaining games, not just their registration and launch. The Paper Soccer harness initially stalled by tapping a destination for the wrong player. It now drags the selected shirt, requires a terminal state, and finished 0–3 with no browser errors. One match is not an assessment of opponent balance.
-- The board tab is optional and separated from the score, but the legacy local/remote posting contract still does not distinguish failure and acknowledgement. That is backend work, not part of this preview.
+- Closed 2026-12-13: the result now says whether a score reached the global board, offers a retry, and paints the board only after the post. Higher or Lower is scored on the best streak (the fifth miss used to reset it, so nearly every round scored 0). A lost Minesweeper board can no longer outscore a win.
 - Still unverified: mobile Safari and real-device touch, actual public score posting, production deployment, and any localization not shipped today. No production settings, OAuth, or leaderboard writes were made.
 - The Non-Slop static gate passed without changing its baseline. The rendered floor is still marked REVIEW for typography variety, repeated content, a long line and inherited small header targets. These remain separate from the independent journey verdict.

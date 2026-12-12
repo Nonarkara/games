@@ -745,6 +745,10 @@ body.axiom-modal-open { overflow: hidden; }
 .axiom-initials-input:focus { outline: 2px solid var(--amber); outline-offset: 1px; }
 .axiom-initials-submit { min-height: 44px; padding: 0.45rem 1.1rem; }
 
+.axiom-post { margin-bottom: 1rem; }
+.axiom-post p { margin: 0; }
+.axiom-post button { min-height: 44px; color: inherit; text-decoration: underline; }
+
 .axiom-board {
   margin-bottom: 1.25rem;
   border: 1px solid var(--line);

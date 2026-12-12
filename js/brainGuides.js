@@ -755,7 +755,7 @@ export const BRAIN_GUIDES = {
   },
   'higher-lower': {
     label: 'Streak game', minutes: '2–5 min',
-    practice: 'Ace is low, king is high. A correct guess extends your streak. A tie or wrong guess resets it. Five misses or the end of the deck ends the round.',
+    practice: 'Ace is low, king is high. A correct guess extends your streak. A tie or wrong guess resets it. Five misses or the end of the deck ends the round. Your best streak is your score.',
     why: 'Cards are dealt without replacement. You can reason about the remaining ranks, but a winning streak still depends on luck.',
     tip: 'Use the cards shown so far. The deck is finite. Track which ranks are out.',
     stack: ['thaler', 'clear']

@@ -11,10 +11,9 @@
  * the initials string shortens). If the legacy key is missing or malformed,
  * we start clean with `defaultData`.
  *
- * Server: submitScore also fires a fire-and-forget POST to /api/session +
- * /api/leaderboard so the score lands on the global board. localStorage is
- * always the source of truth for the local UI; the server is the durable
- * cross-user record. Failures are silent.
+ * Server: submitScore saves locally. submitScoreToServer then posts to
+ * /api/session + /api/leaderboard and reports whether the score landed, so
+ * the result card can say so and offer a retry.
  */
 
 import { sanitizeBoard } from './scoreGate.js';
@@ -361,57 +360,64 @@ export class StorageService {
     data.lastInitials = clean;
     this.saveData(data);
 
-    // Fire-and-forget the server-side leaderboard. localStorage is the
-    // source of truth for the local UI; the server is the durable cross-user
-    // record. Failures are silent (no UI blocking). On success, we cache
-    // the server board so getLeaderboard() can prefer it next read.
-    if (typeof window !== 'undefined' && typeof fetch !== 'undefined') {
-      this.submitScoreToServer(gameId, clean, score)
-        .then(serverBoard => {
-          const rows = sanitizeBoard(serverBoard);
-          if (rows.length) {
-            const d = this.getData();
-            d.leaderboards = d.leaderboards || {};
-            d.leaderboards[gameId] = rows;
-            this.saveData(d);
-          }
-        })
-        .catch(() => { /* offline / rate-limited / 5xx — keep local board */ });
-    }
-
     return data.leaderboards[gameId];
   }
 
   /**
-   * Server-backed submit. Returns the server's top-5 board on success, or
-   * null on any failure (offline, 4xx, 5xx, timeout). Never throws.
-   * Two round-trips: POST /api/session → POST /api/leaderboard.
+   * Post one score to the global board. Never throws.
+   *   { ok: true, board, rank }   rank is null when outside the global top five
+   *   { ok: false, retryable }
+   *
+   * `attempt` is one object per result card. It keeps the one-use session
+   * across retries: if the first reply was lost after the server saved the
+   * score, the retry is refused as already used instead of posting it twice.
    */
-  static async submitScoreToServer(gameId, initials, score) {
-    if (typeof fetch === 'undefined') return null;
+  static async submitScoreToServer(gameId, initials, score, attempt = {}) {
+    const ctl = new AbortController();
+    const timer = setTimeout(() => ctl.abort(), 8000);
+    const post = (url, body) => fetch(url, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(body),
+      signal: ctl.signal
+    });
+    const refused = res => ({ ok: false, retryable: res.status === 408 || res.status === 429 || res.status >= 500 });
     try {
-      const ctl = new AbortController();
-      const timer = setTimeout(() => ctl.abort(), 5000);
-      const sessRes = await fetch('/api/session', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ game_id: gameId }),
-        signal: ctl.signal
-      });
-      if (!sessRes.ok) { clearTimeout(timer); return null; }
-      const sess = await sessRes.json();
-      const scoreRes = await fetch('/api/leaderboard', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ game_id: gameId, initials, score, session_id: sess.session_id }),
-        signal: ctl.signal
-      });
+      if (!attempt.session_id) {
+        const res = await post('/api/session', { game_id: gameId });
+        if (!res.ok) return refused(res);
+        attempt.session_id = (await res.json()).session_id;
+        attempt.at = Date.now();
+        attempt.sent = false;
+      }
+      const retry = attempt.sent === true;
+      attempt.sent = true;
+      const res = await post('/api/leaderboard', { game_id: gameId, initials, score, session_id: attempt.session_id });
+      const body = await res.json().catch(() => ({}));
+      let board = body.board;
+      let rank = body.your_rank ?? null;
+      if (!res.ok) {
+        if (!['session_already_used', 'session_invalid'].includes(body.error)) return refused(res);
+        // Sessions live five minutes. Spent while still fresh means our own
+        // earlier try landed; otherwise it expired and the next try needs a new one.
+        const landed = retry && Date.now() - attempt.at < 4 * 60 * 1000;
+        attempt.session_id = null;
+        if (!landed) return { ok: false, retryable: true };
+        board = await this.fetchLeaderboardFromServer(gameId);
+        rank = (board || []).findIndex(row => row.i === initials && row.s === score) + 1 || null;
+      }
+      const rows = sanitizeBoard(board);
+      if (rows.length) {
+        const data = this.getData();
+        data.leaderboards = data.leaderboards || {};
+        data.leaderboards[gameId] = rows;
+        this.saveData(data);
+      }
+      return { ok: true, board: rows, rank };
+    } catch {
+      return { ok: false, retryable: true };
+    } finally {
       clearTimeout(timer);
-      if (!scoreRes.ok) return null;
-      const result = await scoreRes.json();
-      return Array.isArray(result.board) ? sanitizeBoard(result.board) : null;
-    } catch (e) {
-      return null;
     }
   }
 

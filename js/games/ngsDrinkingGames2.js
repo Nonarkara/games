@@ -489,11 +489,14 @@ export function renderTruthOrDare(container, onClose) {
  * Show a card, guess the next. Streak ends on a wrong guess.
  * ======================================================================== */
 
+// The fifth miss resets the running streak, so the round is scored on its best one.
+export const higherLowerScore = bestStreak => bestStreak * 10;
+
 export function renderHigherLower(container, onClose) {
   start();
   function start() {
     const deck = shuffle(RTB_DECK);
-    let idx = 0, streak = 0, misses = 0, feedback = '';
+    let idx = 0, streak = 0, best = 0, misses = 0, feedback = '';
     function next() {
       if (idx + 1 >= deck.length) { endGame(); return; }
       const card = deck[idx];
@@ -514,6 +517,7 @@ export function renderHigherLower(container, onClose) {
           </div>
           <div class="flex justify-between bg-zinc-950 border border-amber-500/40 p-3 mb-4 text-xs font-bold">
             <div>STREAK: <span class="text-amber-400 text-base">${streak}</span></div>
+            <div>BEST: <span class="text-amber-400 text-base">${best}</span></div>
             <div>MISSES: <span class="text-red-500 text-base">${misses}/5</span></div>
           </div>
           <div class="bg-zinc-900 border-2 ${red ? 'border-red-500' : 'border-white'} p-8 mb-4 text-center" style="min-height:180px">
@@ -542,17 +546,17 @@ export function renderHigherLower(container, onClose) {
       const correct = (guess === 'higher' && nextCard.value > card.value) || (guess === 'lower' && nextCard.value < card.value);
       const isEqual = nextCard.value === card.value;
       feedback = isEqual ? `Tie: ${nextCard.rank}. Miss.` : `${nextCard.rank} is ${nextCard.value > card.value ? 'higher' : 'lower'} than ${card.rank}. ${correct ? 'Correct.' : 'Miss.'}`;
-      if (correct) { streak++; soundFx.playCoin(); }
+      if (correct) { streak++; best = Math.max(best, streak); soundFx.playCoin(); }
       else { misses++; streak = 0; soundFx.playHit(); }
       idx++;
       if (misses >= 5) { endGame(); return; }
       next();
     }
     function endGame() {
-      const score = Math.max(0, streak * 10 - misses * 5);
+      const score = higherLowerScore(best);
       container.querySelectorAll('#hl-higher, #hl-lower').forEach(button => { button.disabled = true; });
       showResult({ container, title: misses >= 5 ? 'Five misses' : 'Deck complete',
-        message: `${feedback} Final streak: ${streak}. Misses: ${misses}. Ten points per final streak card, minus five per miss (minimum zero).`,
+        message: `${feedback} Best streak: ${best}. Ten points per card in it.`,
         score, gameId: 'higher-lower', tone: misses < 5 ? 'win' : 'over', onRestart: start, onClose });
     }
     next();

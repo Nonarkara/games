@@ -72,4 +72,48 @@ for (const raw of ['null', '[]', '{broken']) {
 }
 assert.ok(warnings.length > 0, 'storage failures are reported');
 console.warn = warn;
+
+// Posting: the caller learns what happened, and a retry never posts twice.
+{
+  reset([[FLAG, '1']]);
+  service = await freshService();
+  const row = { i: 'NON', s: 40, d: '2026-12-13' };
+  const reply = (status, body) => ({ ok: status < 400, status, json: async () => body });
+  let sessions = 0, script = [], posts = [];
+  globalThis.fetch = async (url, options) => {
+    if (url === '/api/session') return reply(200, { session_id: `s${++sessions}` });
+    if (!options.method) return reply(200, { board: [row] });
+    posts.push(JSON.parse(options.body).session_id);
+    const next = script.shift();
+    if (next instanceof Error) throw next;
+    return next;
+  };
+  const won = reply(200, { board: [row], your_rank: 1 });
+  script = [won];
+  assert.deepEqual(await service.submitScoreToServer('higher-lower', 'NON', 40), { ok: true, board: [row], rank: 1 });
+  assert.equal(service.getLeaderboard('higher-lower')[0].s, 40, 'the server board is cached');
+
+  for (const [status, retryable] of [[429, true], [503, true], [400, false], [403, false]]) {
+    script = [reply(status, { error: 'x' })];
+    assert.deepEqual(await service.submitScoreToServer('higher-lower', 'NON', 40), { ok: false, retryable }, `HTTP ${status}`);
+  }
+
+  // The server saved the score but the reply was lost.
+  const attempt = {};
+  posts = [];
+  script = [new Error('connection lost'), reply(400, { error: 'session_invalid' })];
+  assert.deepEqual(await service.submitScoreToServer('higher-lower', 'NON', 40, attempt), { ok: false, retryable: true });
+  assert.deepEqual(await service.submitScoreToServer('higher-lower', 'NON', 40, attempt), { ok: true, board: [row], rank: 1 });
+  assert.equal(new Set(posts).size, 1, 'a retry must reuse the one-use session');
+
+  // Expired, never used: ask again with a new session.
+  const stale = {};
+  posts = [];
+  script = [reply(503, {}), reply(400, { error: 'session_invalid' }), won];
+  await service.submitScoreToServer('higher-lower', 'NON', 40, stale);
+  stale.at -= 10 * 60 * 1000;
+  assert.equal((await service.submitScoreToServer('higher-lower', 'NON', 40, stale)).ok, false);
+  assert.equal((await service.submitScoreToServer('higher-lower', 'NON', 40, stale)).ok, true);
+  assert.equal(new Set(posts).size, 2);
+}
 console.log('Guest storage: migration preserves newer/only copies; blocked writes retain detached session progress; damaged fields recover');

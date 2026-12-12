@@ -117,7 +117,7 @@ export const GAME_MAX = Object.freeze({
   'power-hour': 600,
   'buzz-21': 100,
   'truth-or-dare': 100,
-  'higher-lower': 200,
+  'higher-lower': 510, // 51 guesses in a 52-card deck, 10 points each
   'two-truths': 100,
 
   // 2026-09 expansion — classic board games
