@@ -30,14 +30,14 @@ try {
   }
   await page.locator('[data-discovery=quick]').click();
   await page.locator('.briefing-play').waitFor();
-  await page.locator('.game-session-bar > button').click();
+  await page.keyboard.press('Escape');
   await page.locator('.discovery-options > summary').click();
   assert.ok(await page.locator('[data-discovery=recommended]').isVisible());
   assert.equal(await page.locator('[data-mood]').count(),8);
   await page.screenshot({path:`/tmp/hierarchy-expanded-${width}.png`});
   await page.locator('[data-discovery=surprise]').click();
   await page.locator('.briefing-play').waitFor();
-  await page.locator('.game-session-bar > button').click();
+  await page.keyboard.press('Escape');
   await page.locator('button[data-wing=labs]').click();
   assert.equal(await page.locator('button[data-wing=labs]').getAttribute('aria-pressed'),'true');
   await page.locator('#search-input').fill('pirate');

@@ -266,9 +266,9 @@ export const BRAIN_GUIDES = {
 
   },
   'color-march-pro': {
-    label: 'Reading under interference', minutes: '2–3 min',
+    label: 'Reading under interference', minutes: '1–2 min',
     practice: 'Tap the word that spells the same letters as the target. Ignore every colour.',
-    why: 'The round makes you keep the relevant rule—read the letters—active while several vivid but irrelevant cues compete for the tap.',
+    why: 'You practise sticking to one rule while the ink offers a distracting cue. This is a spelling task under distraction, not a reading or attention diagnosis.',
     tip: 'Read the target once, then scan the answer letters. Treat every colour as noise.',
     stack: ['kahneman', 'plasticity', 'clear']
 

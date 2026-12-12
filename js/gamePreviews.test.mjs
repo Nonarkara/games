@@ -65,8 +65,9 @@ assert.deepEqual(undefinedTypes, [], `preview map names scenes that do not exist
 for (const game of catalog) {
   const html = previewHtmlFor(game);
   assert.ok(html && html.length > 80, `${game.id} renders an empty preview`);
-  assert.ok(/class="pv-cap"/.test(html), `${game.id} preview has no caption line`);
+  assert.ok(/class="pv-cap"|<figcaption>/.test(html), `${game.id} preview has no caption line`);
 }
+assert.match(previewHtmlFor('color-march-pro'), /spells BLUE in red ink, choose <strong>BLUE<\/strong>/);
 
 /* 5. Self-test — mutation check. Drop a real cartridge from the map and this
  *    file must go red. If it stays green the guard above is not a guard. */

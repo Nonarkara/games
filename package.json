@@ -4,6 +4,7 @@
   "version": "1.2.1",
   "type": "module",
   "scripts": {
+    "test:slice": "node js/quickPlay.test.mjs && node scripts/quick-play-browser.mjs",
     "start": "node server.js",
     "test:typography": "node js/typography.test.mjs && node scripts/design-hooks.test.mjs",
     "test:party": "node js/games/partyChance.test.mjs",

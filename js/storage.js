@@ -255,12 +255,10 @@ export class StorageService {
     if (isNewPersonalBest(currentHigh, score)) {
       data.highScores[gameId] = score;
       data.gamesPlayed = (data.gamesPlayed || 0) + 1;
-      this.saveData(data);
-      return { isNewHigh: true, score };
+      return { isNewHigh: true, score, persisted: this.saveData(data) };
     }
     data.gamesPlayed = (data.gamesPlayed || 0) + 1;
-    this.saveData(data);
-    return { isNewHigh: false, score: currentHigh };
+    return { isNewHigh: false, score: currentHigh, persisted: this.saveData(data) };
   }
 
   static toggleFavorite(gameId) {

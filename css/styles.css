@@ -1759,6 +1759,94 @@ main { width: min(100%, 1360px); margin: 0 auto; }
 .game-session-bar > button { border-left: 1px solid var(--ax-line); }
 .game-session-stage { min-height: 420px; padding: clamp(10px, 2vw, 22px); color: #fff; }
 
+/* Color March: an instruction strip and a playfield on the same column. */
+.game-modal-container:has(.march-shell) {
+  width: min(100%, 42rem);
+  min-height: 0;
+  max-height: calc(100dvh - 16px);
+  overflow: auto;
+  align-self: center;
+}
+.march-shell { color: #e6edf3; background: #121820; }
+.march-shell .game-session-stage { min-height: 0; padding: 0; overflow: visible; }
+.march-shell .game-session-bar { min-height: 44px; max-height: none; }
+.march-shell .game-session-bar > div b { color: #8a4800; }
+.march-shell .game-session-bar:has(details[open]) {
+  position: static;
+  grid-template-columns: 1fr auto;
+}
+.march-shell .game-session-bar details[open] { grid-column: 1 / -1; grid-row: 2; }
+.march-shell .game-session-bar details[open] > div { position: static; width: auto; animation: none; }
+.march-shell .game-session-bar details[open] > summary { min-height: 44px; height: auto; }
+.march-shell .game-session-bar > button { grid-column: -2; grid-row: 1; }
+.march-slip {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  padding: clamp(12px, 3vw, 24px);
+  font: 1rem/1.4 var(--ax-body);
+}
+.march-slip > *, .march-example > *, .march-board { margin: 0; }
+.march-slip h2 { font-size: clamp(1.75rem, 5vw, 2.5rem); line-height: 1.1; }
+.march-slip .march-meta { font: .875rem/1.4 'JetBrains Mono', monospace; color: #b4c0ce; }
+.march-example { border-left: 2px solid #9cabb9; padding: 4px 0 4px 12px; max-width: 42ch; }
+.march-example > div { display: flex; gap: 12px; flex-wrap: wrap; font-size: 1.25rem; margin-top: 4px; }
+.march-ink-red { color: #ff7777; }
+.march-ink-orange { color: #f59e0b; }
+.march-slip .briefing-play { position: static; width: auto; min-height: 44px; padding: 8px 12px; font-size: 1rem; margin: 0; letter-spacing: normal; }
+.march-actions, .march-result .axiom-result-actions { display: flex; align-items: center; gap: 8px 16px; flex-wrap: wrap; }
+.march-actions [data-march-exit], .march-result #result-close {
+  min-height: 44px;
+  color: inherit;
+  text-decoration: underline;
+}
+.march-shell summary { cursor: pointer; }
+.march-slip details > p { max-width: 52ch; }
+.march-slip .march-target { font-size: clamp(2rem, 9vw, 3.5rem); }
+.march-choices { display: flex; flex-wrap: wrap; gap: 8px; max-width: 100%; }
+.march-choice-group { display: flex; flex-wrap: wrap; gap: 8px; max-width: 100%; }
+.march-choice {
+  min-height: 44px;
+  border: 1px solid #627182;
+  background: #0d1218;
+  padding: 8px;
+  font-weight: 700;
+}
+.march-choice > span { color: #b4c0ce; font-size: .875rem; margin-right: 4px; }
+.march-choice:disabled { opacity: .8; }
+.march-shell :focus-visible { outline: 2px solid #ffa824; outline-offset: 2px; }
+.march-result.axiom-result-overlay {
+  position: static;
+  display: block;
+  padding: clamp(12px, 3vw, 24px);
+  background: transparent;
+  animation: none;
+}
+.march-result .axiom-result-card {
+  max-width: none;
+  max-height: none;
+  overflow: visible;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  padding: 0;
+  animation: none;
+}
+.march-result .axiom-result-title { font-size: clamp(1.75rem, 5vw, 2.5rem); }
+.march-result .axiom-result-score { justify-content: flex-start; }
+.march-result .axiom-result-actions { justify-content: flex-start; }
+.march-result .axiom-result-actions { flex-direction: row; }
+.march-result .axiom-result-actions button { min-height: 44px; width: auto; }
+.march-result .axiom-btn-primary,
+.march-result .axiom-result-high { color: #1a1206; background: var(--ax-red); }
+.march-result .axiom-btn-primary:hover { color: #1a1206; background: #fbbf24; }
+.march-result .march-save { color: #b4c0ce; margin: 8px 0; }
+.march-board { padding-top: 8px; }
+@media (max-width: 540px) {
+  .march-choice-group { flex-basis: 100%; }
+}
+
 /* Newly adapted games. */
 .oss-game { width: min(100%, 760px); margin: 0 auto; color: var(--ax-ink); background: var(--ax-paper); border: 1px solid rgba(246,245,242,.18); }
 .oss-game__header { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 20px; padding: 17px; background: var(--ax-paper); border-bottom: 1px solid var(--ax-line-2); }

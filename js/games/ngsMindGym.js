@@ -232,9 +232,7 @@ export function renderVerbalFluency(container, onClose) {
       });
     }
 
-    container.querySelector('#close-game-btn').onclick = () => { clearInterval(timer); onClose(); };
-
-    attachReady(container.firstElementChild, () => {
+    const removeReady = attachReady(container.firstElementChild, () => {
       input.focus();
       timer = setInterval(() => {
         left -= 1;
@@ -242,6 +240,8 @@ export function renderVerbalFluency(container, onClose) {
         if (left <= 0) end();
       }, 1000);
     });
+    container._beforeClose = () => { removeReady(); clearInterval(timer); };
+    container.querySelector('#close-game-btn').onclick = onClose;
   }
 }
 
@@ -344,15 +344,15 @@ export function renderSymbolCoding(container, onClose) {
       });
     }
 
-    container.querySelector('#close-game-btn').onclick = () => { clearInterval(timer); kb.destroy(); onClose(); };
-
-    attachReady(container.firstElementChild, () => {
+    const removeReady = attachReady(container.firstElementChild, () => {
       timer = setInterval(() => {
         left -= 1;
         timeEl.innerText = left;
         if (left <= 0) end();
       }, 1000);
     });
+    container._beforeClose = () => { removeReady(); clearInterval(timer); kb.destroy(); };
+    container.querySelector('#close-game-btn').onclick = onClose;
   }
 }
 

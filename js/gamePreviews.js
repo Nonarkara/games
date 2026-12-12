@@ -11,7 +11,7 @@ const MAP = {
   // inhibition / Stroop family
   'stroop-match': 'stroop',
   'stroop-match-pro': 'stroop',
-  'color-march-pro': 'stroop',
+  'color-march-pro': 'march',
   'flanker': 'flanker',
   'go-nogo': 'gongo',
   'stop-signal': 'gongo',
@@ -139,6 +139,10 @@ export function previewHtmlFor(game) {
   const scenes = {
     chance: `<div class="pv-scene pv-party" aria-hidden="true">?</div><p class="pv-cap">Pass · press · one hidden trigger</p>`,
     barrel: `<div class="pv-scene pv-party" aria-hidden="true">▥</div><p class="pv-cap">Pick a slot · one makes the pirate pop</p>`,
+    march: `<figure class="march-example">
+      <figcaption>If the prompt spells BLUE in red ink, choose <strong>BLUE</strong>, even in orange ink.</figcaption>
+      <div aria-hidden="true"><b class="march-ink-red">BLUE</b><span>→</span><b class="march-ink-orange">BLUE</b></div>
+    </figure>`,
     chambers: `<div class="pv-scene pv-chambers" aria-hidden="true"><span class="pv-cyl"><i class="pv-ch on"></i><i class="pv-ch"></i><i class="pv-ch"></i><i class="pv-ch"></i><i class="pv-ch"></i><i class="pv-ch"></i></span><span class="pv-odds">1/6 &rarr; 1/5 &rarr; 1/4</span></div><p class="pv-cap">Say the odds &middot; pull &middot; they climb</p>`,
     tank: `<div class="pv-scene pv-tank" aria-hidden="true"><i class="pv-bore slit"></i><i class="pv-bore wide"></i><i class="pv-bore deep"></i><span class="pv-blade">&#9664;</span></div><p class="pv-cap">Turn the barrel &middot; one bore goes deep</p>`,
     stroop: `

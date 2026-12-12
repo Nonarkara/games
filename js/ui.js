@@ -101,7 +101,7 @@ GameSession.active = null;
  * showResult — polished result overlay (Play Again / Close).
  * Now triggers session teardown BEFORE restart so no timers leak.
  * ========================================================================== */
-export function showResult({ container, title = 'GAME OVER', message = '', score = null, gameId = null, onRestart = null, onClose = null, tone = 'over' }) {
+export function showResult({ container, title = 'GAME OVER', message = '', score = null, gameId = null, onRestart = null, onClose = null, tone = 'over', compact = false }) {
   // Auto-record the score into the active session (set up by app.js#launchGame)
   // so analytics tracks the final number, not just the duration.
   if (score !== null && typeof container?._recordScore === 'function') {
@@ -109,10 +109,11 @@ export function showResult({ container, title = 'GAME OVER', message = '', score
   }
 
   let isNewHigh = false;
+  let save;
   if (gameId !== null && score !== null) {
     const previous = StorageService.getHighScore(gameId);
     isNewHigh = isNewPersonalBest(previous, score);
-    StorageService.updateHighScore(gameId, score);
+    save = StorageService.updateHighScore(gameId, score);
   }
   // soundFx has no generic play(name) dispatcher — call the method directly.
   soundFx[tone === 'win' ? 'playWin' : 'playGameOver']();
@@ -137,14 +138,15 @@ export function showResult({ container, title = 'GAME OVER', message = '', score
   };
 
   const overlay = document.createElement('div');
-  overlay.className = 'axiom-result-overlay';
+  overlay.className = compact ? 'axiom-result-overlay march-result' : 'axiom-result-overlay';
   overlay.innerHTML = `
-    <div class="axiom-result-card axiom-result-${tone}" role="dialog" aria-modal="true">
-      <div class="axiom-result-glyph" aria-hidden="true">${resultMark(tone, score, readout?.showScale ? readout.band : undefined)}</div>
-      <h3 class="axiom-result-title">${title}</h3>
+    <div class="axiom-result-card axiom-result-${tone}" ${compact ? '' : 'role="dialog" aria-modal="true" aria-labelledby="result-title"'}>
+      ${compact ? '' : `<div class="axiom-result-glyph" aria-hidden="true">${resultMark(tone, score, readout?.showScale ? readout.band : undefined)}</div>`}
+      <h3 id="result-title" class="axiom-result-title" tabindex="-1">${title}</h3>
       ${message ? `<p class="axiom-result-msg">${message}</p>` : ''}
       ${score !== null ? `<div class="axiom-result-score"><span class="axiom-result-score-label">FINAL SCORE</span><span class="axiom-result-score-value">${score}</span></div>` : ''}
-      ${readout ? `
+      ${compact && save ? `<p class="march-save">${save.persisted ? 'Best saved in this browser' : 'Browser storage unavailable. Best for this page'}: ${save.score}.</p>` : ''}
+      ${readout && !compact ? `
         <aside class="axiom-result-readout axiom-result-readout--${readout.tone}" aria-label="What this score means">
           <p class="axiom-result-readout-band">${readout.title}</p>
           <p class="axiom-result-readout-skill">Skill in play: ${readout.skill}</p>
@@ -153,9 +155,13 @@ export function showResult({ container, title = 'GAME OVER', message = '', score
           <p class="axiom-result-readout-tip"><span>NEXT</span> ${readout.tip}</p>
         </aside>` : ''}
       ${isNewHigh ? `<div class="axiom-result-high">NEW BEST</div>` : ''}
+      ${compact ? `<div class="axiom-result-actions">
+        <button type="button" class="axiom-btn axiom-btn-primary" id="result-restart">Play again</button>
+        <button type="button" id="result-close">Back to arcade</button>
+      </div><details class="march-board"><summary>Scoreboard</summary>` : ''}
       ${qualifies ? `
         <form class="axiom-initials" id="initials-form">
-          <label class="axiom-initials-label" for="initials-input">YOU MADE THE BOARD — SIGN IT</label>
+          <label class="axiom-initials-label" for="initials-input">${compact ? 'Post with up to four public initials' : 'YOU MADE THE BOARD — SIGN IT'}</label>
           <div class="axiom-initials-row">
             <input id="initials-input" class="axiom-initials-input" maxlength="4" autocomplete="off"
                    spellcheck="false" placeholder="AAAA" value="${escapeHtml(String(StorageService.getLastInitials() || '').replace(/[^A-Z0-9]/gi, '').slice(0, 4))}" />
@@ -163,9 +169,9 @@ export function showResult({ container, title = 'GAME OVER', message = '', score
           </div>
         </form>` : ''}
       <div id="result-board">${qualifies ? '' : boardHtml()}</div>
-      <div class="axiom-result-actions">
+      ${compact ? '</details>' : `<div class="axiom-result-actions">
         ${onRestart ? `<button class="axiom-btn axiom-btn-primary" id="result-restart">PLAY AGAIN</button>` : ''}
-      </div>
+      </div>`}
     </div>`;
   container.appendChild(overlay);
 
@@ -216,7 +222,8 @@ export function showResult({ container, title = 'GAME OVER', message = '', score
   if (rBtn) rBtn.onclick = restart;
   if (cBtn) cBtn.onclick = close;
   const primary = overlay.querySelector('#initials-input') || rBtn || cBtn;
-  if (primary) setTimeout(() => primary.focus(), 30);
+  if (compact) overlay.querySelector('#result-title').focus({ preventScroll: true });
+  else if (primary) setTimeout(() => primary.focus(), 30);
 }
 
 /**
@@ -251,6 +258,10 @@ export function attachReady(root, onGo) {
   root.style.position = root.style.position || 'relative';
   root.appendChild(gate);
   gate.focus({ preventScroll: true });
+  return () => {
+    window.removeEventListener('keydown', onKey);
+    gate.remove();
+  };
 }
 
 /* ===========================================================================
