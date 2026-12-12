@@ -3,9 +3,11 @@ import { getBrainGuide } from '../js/brainGuides.js';
 import { hasScoreProfile } from '../js/scoreReadouts.js';
 import { GAME_MAX } from '../functions/_shared/games.js';
 import { QUICK_ROUND_SECONDS } from '../js/quickPlay.js';
+import { readFileSync } from 'node:fs';
 
 // A profile or allowlist entry is not proof the renderer saves/posts.
 const tools = new Set(['rom-loader', 'ai-sandbox']);
+const sweep = new Map(process.argv[2] ? JSON.parse(readFileSync(process.argv[2], 'utf8')).map(row => [row.id, row]) : []);
 const evidence = {
   'color-march-pro': {
     verification: 'verified in preview',
@@ -24,6 +26,27 @@ const evidence = {
     verification: 'untested end to end; timer inspected',
     firstInput: 'Look up the shape and choose a digit',
     endCondition: '90 seconds'
+  },
+  wcst: {
+    verification: 'completed with deterministic rule change and replay',
+    evidence: 'scripts/round-audit.mjs',
+    firstInput: 'Sort the card into one of three piles by colour, shape or count',
+    endCondition: '24 prompts',
+    scoring: '10 per correct sort, higher is better'
+  },
+  'higher-lower': {
+    verification: 'completed through five misses; deck exhaustion untested',
+    evidence: 'scripts/round-audit.mjs',
+    firstInput: 'Guess higher or lower (ace low)',
+    endCondition: 'Five misses, including ties, or the deck runs out',
+    scoring: '10 per card in the final streak minus 5 per miss, floor zero'
+  },
+  sudoku: {
+    verification: 'completed a unique grid; fixed clue protected',
+    evidence: 'scripts/round-audit.mjs',
+    firstInput: 'Select an empty cell, then choose a digit',
+    endCondition: 'Fill the unique grid correctly',
+    scoring: 'Difficulty base less elapsed time and mistakes, floor 50; higher is better'
   }
 };
 const rows = gamesCatalog.map(game => {
@@ -42,6 +65,7 @@ const rows = gamesCatalog.map(game => {
     citedSource: game.paper || game.source || game.credit || null,
     hasScoreProfile: hasScoreProfile(game.id),
     publicApiCeiling: GAME_MAX[game.id] ?? null,
+    surfaceAudit: sweep.get(game.id) ?? null,
     firstInput: null,
     endCondition: null,
     scoring: null,

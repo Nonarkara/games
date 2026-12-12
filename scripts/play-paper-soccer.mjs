@@ -30,7 +30,7 @@ const chrome = spawn(chromePath, ['--headless=new','--disable-gpu','--hide-scrol
 const delay = ms => new Promise(r => setTimeout(r, ms));
 for (let i=0;i<80;i++){ try { if ((await fetch(`http://127.0.0.1:${port}/json/version`)).ok) break; } catch {} await delay(250); }
 
-const target = await fetch(`http://127.0.0.1:${port}/json/new?${encodeURIComponent(baseUrl+'/?psdebug=1')}`, {method:'PUT'}).then(r=>r.json());
+const target = await fetch(`http://127.0.0.1:${port}/json/new?about:blank`, {method:'PUT'}).then(r=>r.json());
 const socket = new WebSocket(target.webSocketDebuggerUrl);
 await new Promise((res,rej)=>{ socket.onopen=res; socket.onerror=rej; });
 let callId=0; const pending=new Map(); const errors=[];
@@ -50,14 +50,12 @@ const shot = async path => { const r = await send('Page.captureScreenshot',{form
 
 await send('Runtime.enable'); await send('Page.enable');
 await send('Emulation.setDeviceMetricsOverride',{width:W,height:H,deviceScaleFactor:1,mobile:false});
-await delay(1500);
-
-// Enter the match
-await ev(`(()=>{const h=document.querySelector('#ngs-hud');
-  [...h.querySelectorAll('button')].find(b=>b.textContent.includes("TODAY'S CARTRIDGE")).click();})()`);
-await delay(900);
-await ev(`(()=>{const m=document.querySelector('#game-modal-container');
-  [...m.querySelectorAll('button')].find(b=>b.textContent.trim()==='PLAY')?.click();})()`);
+await send('Page.navigate', { url: new URL('/?game=paper-soccer&psdebug=1', baseUrl).href });
+for (let attempt = 0; attempt < 60; attempt++) {
+  if (await ev(`Boolean(document.querySelector('#game-modal-container .briefing-play'))`).catch(() => false)) break;
+  await delay(250);
+}
+await ev(`document.querySelector('#game-modal-container .briefing-play').click()`);
 await delay(800);
 await ev(`(()=>{const m=document.querySelector('#game-modal-container');
   [...m.querySelectorAll('button')].find(b=>b.textContent.trim().startsWith('KICK OFF'))?.click();})()`);
@@ -106,9 +104,15 @@ for (let step=0; step<260 && !s.winner; step++) {
     const still = !r || !man || Math.hypot(man.x-r.dest.x, man.y-r.dest.y) < 0.8;
     if (still) { await ev(`document.querySelector('#game-modal-container .ps-skip-red')?.click()`); }
     else {
-      // One tap on the destination — the same gesture a player now uses.
+      // The optimizer chooses a specific man. A destination tap can send
+      // the current collector instead or land on another shirt.
+      const from=toScreen(s.map,man);
       const to=toScreen(s.map,r.dest);
-      await ev(`window.__io.hold(${to.x.toFixed(1)},${to.y.toFixed(1)},20)`);
+      await ev(`window.__io.drag(${from.x.toFixed(1)},${from.y.toFixed(1)},${to.x.toFixed(1)},${to.y.toFixed(1)})`);
+      const after = await st();
+      if (after?.phase === s.phase && after?.mover === s.mover) {
+        await ev(`document.querySelector('#game-modal-container .ps-skip-red')?.click()`);
+      }
     }
     humanActs++; runs++; log.push(`${step} RED run`);
     await delay(220);
@@ -120,4 +124,4 @@ console.log(JSON.stringify({ winner:s?.winner||null, score:s?.score, phase:s?.ph
   humanActs, kicks, runs, waitPolls:waits, seconds:Math.round((Date.now()-t0)/1000), errors:errors.slice(0,5) }, null, 2));
 console.log(log.slice(-12).join(' | '));
 chrome.kill();
-process.exit(0);
+process.exit(s?.winner && errors.length === 0 ? 0 : 1);

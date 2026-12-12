@@ -94,3 +94,17 @@ html[data-theme="sixteen"] .attract-feature .attract-feature-cta { grid-area: ct
   .daily-head { padding: 12px 16px 4px; }
   .daily-note { display: none; }
 }
+
+/* Short laptops: keep the full copy and portrait, reduce the spare tracks. */
+@media (min-width: 901px) and (max-height: 800px) {
+  .attract-hero { grid-template-columns: minmax(0, 1fr) 176px; }
+  .attract-hero > img { width: 176px; height: 176px; }
+  .attract-copy { padding: 12px 32px; }
+  .attract-copy h1 { max-width: none; margin: 8px 0; }
+  .attract-copy h1 br { display: none; }
+  .attract-picks { margin-top: 8px; }
+  html[data-theme="sixteen"] .attract-feature { padding-block: 8px; }
+  .directory-header { padding-top: 8px; }
+  .daily-head { padding-top: 4px; }
+  .select-block-header { padding-top: 8px; }
+}

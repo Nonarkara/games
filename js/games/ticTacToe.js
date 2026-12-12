@@ -97,8 +97,11 @@ export function renderTicTacToe(container, onClose) {
   let playerWins = 0, cpuWins = 0, draws = 0;
   let hardMode = false;
   let locked = false;
+  let pending;
+  const cancelPending = () => clearTimeout(pending);
+  container._beforeClose = cancelPending;
 
-  function reset() { board = Array(9).fill(null); locked = false; draw(); }
+  function reset() { cancelPending(); board = Array(9).fill(null); locked = false; draw(); }
 
   function draw() {
     const winner = checkWinner(board);
@@ -150,7 +153,7 @@ export function renderTicTacToe(container, onClose) {
     if (winner) return endRound(winner);
     locked = true;
     draw();
-    setTimeout(cpuMove, 450);
+    pending = setTimeout(cpuMove, 450);
   }
 
   function cpuMove() {
@@ -169,7 +172,7 @@ export function renderTicTacToe(container, onClose) {
     else if (winner === 'O') { cpuWins++; soundFx.playGameOver(); }
     else { draws++; }
     draw();
-    setTimeout(() => {
+    pending = setTimeout(() => {
       const total = playerWins + cpuWins + draws;
       if (total >= 5) {
         const score = playerWins * 100;

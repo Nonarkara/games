@@ -146,22 +146,25 @@ export function showResult({ container, title = 'GAME OVER', message = '', score
       ${message ? `<p class="axiom-result-msg">${message}</p>` : ''}
       ${score !== null ? `<div class="axiom-result-score"><span class="axiom-result-score-label">FINAL SCORE</span><span class="axiom-result-score-value">${score}</span></div>` : ''}
       ${compact && save ? `<p class="march-save">${save.persisted ? 'Best saved in this browser' : 'Browser storage unavailable. Best for this page'}: ${save.score}.</p>` : ''}
+      ${isNewHigh ? `<div class="axiom-result-high">NEW BEST</div>` : ''}
+      <div class="axiom-result-actions">
+        ${onRestart ? `<button type="button" class="axiom-btn axiom-btn-primary" id="result-restart">Play again</button>` : ''}
+        ${onClose ? `<button type="button" id="result-close">Back to arcade</button>` : ''}
+      </div>
       ${readout && !compact ? `
-        <aside class="axiom-result-readout axiom-result-readout--${readout.tone}" aria-label="What this score means">
+        <details class="result-explanation"><summary>What this score means</summary>
+          <div class="axiom-result-readout axiom-result-readout--${readout.tone}">
           <p class="axiom-result-readout-band">${readout.title}</p>
           <p class="axiom-result-readout-skill">Skill in play: ${readout.skill}</p>
           ${readout.showScale === false || !readout.range ? '' : `<p class="axiom-result-readout-range">${readout.range}</p>`}
           <p class="axiom-result-readout-feel">${readout.feel}</p>
           <p class="axiom-result-readout-tip"><span>NEXT</span> ${readout.tip}</p>
-        </aside>` : ''}
-      ${isNewHigh ? `<div class="axiom-result-high">NEW BEST</div>` : ''}
-      ${compact ? `<div class="axiom-result-actions">
-        <button type="button" class="axiom-btn axiom-btn-primary" id="result-restart">Play again</button>
-        <button type="button" id="result-close">Back to arcade</button>
-      </div><details class="march-board"><summary>Scoreboard</summary>` : ''}
+          </div>
+        </details>` : ''}
+      ${gameId !== null && score !== null ? '<details class="march-board"><summary>Scoreboard</summary>' : ''}
       ${qualifies ? `
         <form class="axiom-initials" id="initials-form">
-          <label class="axiom-initials-label" for="initials-input">${compact ? 'Post with up to four public initials' : 'YOU MADE THE BOARD — SIGN IT'}</label>
+          <label class="axiom-initials-label" for="initials-input">Post with up to four public initials</label>
           <div class="axiom-initials-row">
             <input id="initials-input" class="axiom-initials-input" maxlength="4" autocomplete="off"
                    spellcheck="false" placeholder="AAAA" value="${escapeHtml(String(StorageService.getLastInitials() || '').replace(/[^A-Z0-9]/gi, '').slice(0, 4))}" />
@@ -169,9 +172,7 @@ export function showResult({ container, title = 'GAME OVER', message = '', score
           </div>
         </form>` : ''}
       <div id="result-board">${qualifies ? '' : boardHtml()}</div>
-      ${compact ? '</details>' : `<div class="axiom-result-actions">
-        ${onRestart ? `<button class="axiom-btn axiom-btn-primary" id="result-restart">PLAY AGAIN</button>` : ''}
-      </div>`}
+      ${gameId !== null && score !== null ? '</details>' : ''}
     </div>`;
   container.appendChild(overlay);
 
@@ -221,9 +222,7 @@ export function showResult({ container, title = 'GAME OVER', message = '', score
   const cBtn = overlay.querySelector('#result-close');
   if (rBtn) rBtn.onclick = restart;
   if (cBtn) cBtn.onclick = close;
-  const primary = overlay.querySelector('#initials-input') || rBtn || cBtn;
-  if (compact) overlay.querySelector('#result-title').focus({ preventScroll: true });
-  else if (primary) setTimeout(() => primary.focus(), 30);
+  overlay.querySelector('#result-title').focus({ preventScroll: true });
 }
 
 /**

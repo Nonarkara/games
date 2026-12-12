@@ -43,3 +43,6 @@ assert.equal(gameIdFromSearch(''), null);
 assert.equal(gameIdFromSearch('?game=../etc'), null);
 
 console.log(`catalog copy: ${entries.length - 1} playable descriptions are short, action-led, and jargon-free`);
+const withOption = gameQuery('paper-soccer', '?psdebug=1', '#top');
+assert.equal(withOption, '?psdebug=1&game=paper-soccer#top');
+assert.equal(gameQuery(null, '?psdebug=1&game=paper-soccer', '#top'), '?psdebug=1#top');

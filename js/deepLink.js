@@ -5,8 +5,11 @@
 
 const GAME_ID_RE = /^[a-z0-9-]{1,64}$/;
 
-export function gameQuery(gameId) {
-  return `?game=${encodeURIComponent(gameId)}`;
+export function gameQuery(gameId, search = '', hash = '') {
+  const params = new URLSearchParams(search);
+  if (gameId) params.set('game', gameId);
+  else params.delete('game');
+  return (params.size ? `?${params}` : '') + hash;
 }
 
 export function gameIdFromSearch(search) {

@@ -493,8 +493,7 @@ export function renderHigherLower(container, onClose) {
   start();
   function start() {
     const deck = shuffle(RTB_DECK);
-    let idx = 0, streak = 0, drinks = 0;
-    let timer = null;
+    let idx = 0, streak = 0, misses = 0, feedback = '';
     function next() {
       if (idx + 1 >= deck.length) { endGame(); return; }
       const card = deck[idx];
@@ -509,42 +508,52 @@ export function renderHigherLower(container, onClose) {
             <div class="flex items-center gap-3">
               <span class="text-3xl text-amber-400">↕</span>
               <div><h2 class="text-xl font-black text-amber-400 tracking-wider">HIGHER OR LOWER</h2>
-              <p class="text-[10px] text-amber-500/80 uppercase">STREAK UNTIL YOU MISS · DRINK ON A WRONG GUESS</p></div>
+              <p class="text-[10px] text-amber-500/80 uppercase">KEEP THE STREAK · FIVE MISSES END THE ROUND</p></div>
             </div>
             <button id="close-game-btn" class="axiom-close-btn" style="flex-shrink:0">✕ CLOSE</button>
           </div>
           <div class="flex justify-between bg-zinc-950 border border-amber-500/40 p-3 mb-4 text-xs font-bold">
             <div>STREAK: <span class="text-amber-400 text-base">${streak}</span></div>
-            <div>DRINKS: <span class="text-red-500 text-base">${drinks}</span></div>
+            <div>MISSES: <span class="text-red-500 text-base">${misses}/5</span></div>
           </div>
           <div class="bg-zinc-900 border-2 ${red ? 'border-red-500' : 'border-white'} p-8 mb-4 text-center" style="min-height:180px">
             <div class="text-zinc-400 text-xs mb-3">CURRENT CARD</div>
             <div class="text-7xl font-black ${red ? 'text-red-500' : 'text-white'}">${card.rank}</div>
             <div class="text-2xl ${red ? 'text-red-500' : 'text-white'}">${card.suit}</div>
           </div>
+          <p data-hl-feedback role="status">${feedback}</p>
           <div class="grid grid-cols-2 gap-3">
             <button id="hl-higher" class="py-5 border-2 border-amber-500 text-amber-400 font-black tracking-widest text-base hover:bg-amber-500 hover:text-black">HIGHER ↑</button>
             <button id="hl-lower" class="py-5 border-2 border-amber-500 text-amber-400 font-black tracking-widest text-base hover:bg-amber-500 hover:text-black">LOWER ↓</button>
           </div>
         </div>`;
-      container.querySelector('#close-game-btn').onclick = () => { clearTimeout(timer); onClose(); };
-      container.querySelector('#hl-higher').onclick = () => answer('higher', card, nextCard);
-      container.querySelector('#hl-lower').onclick = () => answer('lower', card, nextCard);
+      container.querySelector('#close-game-btn').onclick = onClose;
+      let answered = false;
+      for (const guess of ['higher', 'lower']) {
+        container.querySelector('#hl-' + guess).onclick = () => {
+          if (answered) return;
+          answered = true;
+          answer(guess, card, nextCard);
+          container.querySelector('#hl-' + guess + ':not(:disabled)')?.focus({ preventScroll: true });
+        };
+      }
     }
     function answer(guess, card, nextCard) {
       const correct = (guess === 'higher' && nextCard.value > card.value) || (guess === 'lower' && nextCard.value < card.value);
       const isEqual = nextCard.value === card.value;
-      if (isEqual) { soundFx.playHit(); drinks++; streak = 0; }
-      else if (correct) { streak++; soundFx.playCoin(); }
-      else { drinks++; soundFx.playHit(); streak = 0; }
+      feedback = isEqual ? `Tie: ${nextCard.rank}. Miss.` : `${nextCard.rank} is ${nextCard.value > card.value ? 'higher' : 'lower'} than ${card.rank}. ${correct ? 'Correct.' : 'Miss.'}`;
+      if (correct) { streak++; soundFx.playCoin(); }
+      else { misses++; streak = 0; soundFx.playHit(); }
       idx++;
-      if (drinks >= 5) { endGame(); return; }
+      if (misses >= 5) { endGame(); return; }
       next();
     }
     function endGame() {
-      clearTimeout(timer);
-      const score = Math.max(0, streak * 10 - drinks * 5);
-      showResult({ container, title: 'STREAK OVER', message: `Streak ${streak} · ${drinks} drinks.`, score, gameId: 'higher-lower', tone: drinks < 5 ? 'win' : 'over', onRestart: start, onClose });
+      const score = Math.max(0, streak * 10 - misses * 5);
+      container.querySelectorAll('#hl-higher, #hl-lower').forEach(button => { button.disabled = true; });
+      showResult({ container, title: misses >= 5 ? 'Five misses' : 'Deck complete',
+        message: `${feedback} Final streak: ${streak}. Misses: ${misses}. Ten points per final streak card, minus five per miss (minimum zero).`,
+        score, gameId: 'higher-lower', tone: misses < 5 ? 'win' : 'over', onRestart: start, onClose });
     }
     next();
   }

@@ -684,9 +684,9 @@ export const BRAIN_GUIDES = {
   },
   'wcst': {
     label: 'Notice when the rule changes', minutes: '4–6 min',
-    practice: 'Sort each card by a hidden rule. After five correct, the rule changes. Notice and switch.',
-    why: 'Berg\'s WCST is the canonical test of cognitive flexibility. Perseveration on an old rule is the failure mode.',
-    tip: 'After a wrong sort, treat it as a strong signal the rule has changed. Try a different dimension.',
+    practice: 'Sort 24 cards. The rule changes after five correct in a row, if another card remains.',
+    why: 'This adaptation of Berg\'s card sorting task lets you practise dropping a rule when the feedback no longer fits it.',
+    tip: 'If a pile stops working, try matching a different feature: colour, shape, or number.',
     stack: ['kahneman', 'plasticity', 'clear']
   },
   'tower-london': {
@@ -755,8 +755,8 @@ export const BRAIN_GUIDES = {
   },
   'higher-lower': {
     label: 'Streak game', minutes: '2–5 min',
-    practice: 'A card shows. Guess if the next card is higher or lower. Streak until you miss. Equal counts as a miss.',
-    why: 'The web side handles the card. The game is the streak.',
+    practice: 'Ace is low, king is high. A correct guess extends your streak. A tie or wrong guess resets it. Five misses or the end of the deck ends the round.',
+    why: 'Cards are dealt without replacement. You can reason about the remaining ranks, but a winning streak still depends on luck.',
     tip: 'Use the cards shown so far. The deck is finite. Track which ranks are out.',
     stack: ['thaler', 'clear']
   },

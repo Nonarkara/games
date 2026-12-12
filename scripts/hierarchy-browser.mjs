@@ -6,7 +6,8 @@ const browser = await chromium.launch({executablePath: process.env.CHROME_PATH |
 const base = process.env.HIERARCHY_URL || 'http://127.0.0.1:4197';
 try {
  for (const width of [390,768,1024,1440]) {
-  const page = await browser.newPage({viewport:{width,height:width===390?844:900}});
+  const height = width === 390 ? 844 : width === 1024 ? 768 : 900;
+  const page = await browser.newPage({viewport:{width,height}});
   const errors=[]; page.on('pageerror',e=>errors.push(e.message));
   await page.goto(base); await page.waitForSelector('.select-row'); await page.evaluate(()=>document.fonts.ready);
   const metrics=await page.evaluate(()=>{
@@ -15,8 +16,8 @@ try {
   });
   assert.ok(metrics.explanation>0,'explanation cannot disappear on phones');
   assert.ok(metrics.primary<400,'quick play must be visible without scrolling');
-  assert.ok(metrics.first<(width===390?844:900),'browsing starts inside first screen');
-  assert.ok(metrics.nameBottom<(width===390?844:900),'a real game name, not just card chrome, must be visible');
+  assert.ok(metrics.first<height,'browsing starts inside first screen');
+  assert.ok(metrics.nameBottom<height,'a real game name, not just card chrome, must be visible');
   assert.ok(metrics.intro<400,'intro is not a second screen');
   assert.ok(metrics.title/metrics.secondary>=1.5,'headline must outrank featured title');
   assert.equal(metrics.overflow,false);

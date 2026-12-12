@@ -129,7 +129,7 @@ export function previewTypeFor(id) {
   return MAP[id] || 'generic';
 }
 
-export function previewHtmlFor(game) {
+export function previewHtmlFor(game, { still = false } = {}) {
   const id = typeof game === 'string' ? game : game.id;
   const type = previewTypeFor(id);
   const title = typeof game === 'string' ? id : game.title || id;
@@ -473,7 +473,8 @@ export function previewHtmlFor(game) {
       <p class="pv-cap">The person behind the floor — why this exists</p>`,
   };
   const inner = scenes[type] || scenes.generic;
-  return `<div class="pv-wrap route-${type}" role="img" aria-label="Animated preview of ${title}: ${stripTags(inner)}">${inner}</div>`;
+  if (type === 'march') return inner;
+  return `<div class="pv-wrap route-${type}" role="img" aria-label="${still ? 'Preview' : 'Animated preview'} of ${title}: ${stripTags(inner)}">${inner}</div>`;
 }
 
 function stripTags(html) {

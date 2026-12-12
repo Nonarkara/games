@@ -383,7 +383,7 @@ try {
       hidden: document.querySelector('#game-modal-overlay')?.classList.contains('hidden'),
       inBriefing: Boolean(document.querySelector('.brain-briefing')),
       hasStage: Boolean(document.querySelector('.game-session-stage')),
-      closes: document.querySelectorAll('.briefing-close').length,
+      closes: document.querySelectorAll('.briefing-return').length,
       exits
     };
   })()`);
@@ -395,8 +395,8 @@ try {
   if (briefing.hidden) throw new Error('cart click left the modal closed');
   if (briefing.inBriefing) {
     if (briefing.title !== 'Breakout 1976') throw new Error(`Breakout briefing title: ${JSON.stringify(briefing)}`);
-    if (briefing.play !== 'PLAY') throw new Error(`Breakout briefing has no PLAY: ${JSON.stringify(briefing)}`);
-    if (briefing.closes !== 0 || briefing.exits !== 1) throw new Error(`briefing should keep only the shell EXIT: ${JSON.stringify(briefing)}`);
+    if (briefing.play !== 'Start game') throw new Error(`Breakout briefing has no Start game: ${JSON.stringify(briefing)}`);
+    if (briefing.closes !== 1 || briefing.exits !== 0) throw new Error(`briefing should have one Back to arcade: ${JSON.stringify(briefing)}`);
     await main.screenshot(screenshots.briefing);
     await clickAndSettle(main, clickExpression('.briefing-play'), '.game-session-stage', 'Breakout stage');
   } else if (!briefing.hasStage) {
@@ -530,13 +530,13 @@ try {
         return {
           found: true,
           title: document.querySelector('#briefing-title')?.textContent || '',
-          hasPractice: Boolean(document.querySelector('.briefing-step:nth-of-type(2) p')?.textContent),
-          hasCaveat: /not promised/i.test(document.querySelector('.briefing-caveat')?.textContent || ''),
+          hasPractice: Boolean(document.querySelector('.cart-first-move')?.textContent && document.querySelector('.cart-practice')?.textContent),
+          hasCaveat: /not promised/i.test(document.querySelector('.cart-caveat')?.textContent || ''),
           hasStart: Boolean(document.querySelector('.briefing-play')),
           // The briefing uses the same shell as play, so a stage that still
           // holds the briefing is not "already in play".
           inPlay: Boolean(document.querySelector('.game-session-stage')) && !document.querySelector('.brain-briefing'),
-          closes: document.querySelectorAll('.briefing-close').length,
+          closes: document.querySelectorAll('.briefing-return').length,
           exits
         };
       })()`);
@@ -549,8 +549,8 @@ try {
         if (!opened.title || !opened.hasPractice || !opened.hasCaveat || !opened.hasStart) {
           throw new Error(`${id} has an incomplete briefing: ${JSON.stringify(opened)}`);
         }
-        if (opened.closes !== 0 || opened.exits !== 1) {
-          throw new Error(`${id} briefing should keep only the shell EXIT: ${JSON.stringify(opened)}`);
+        if (opened.closes !== 1 || opened.exits !== 0) {
+          throw new Error(`${id} briefing should have one Back to arcade: ${JSON.stringify(opened)}`);
         }
         // Poll for the control rather than dereferencing it. The briefing is
         // confirmed one evaluate earlier and can be gone by the next one —
