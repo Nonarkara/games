@@ -387,22 +387,18 @@ export class StorageService {
         const res = await post('/api/session', { game_id: gameId });
         if (!res.ok) return refused(res);
         attempt.session_id = (await res.json()).session_id;
-        attempt.at = Date.now();
-        attempt.sent = false;
       }
-      const retry = attempt.sent === true;
-      attempt.sent = true;
       const res = await post('/api/leaderboard', { game_id: gameId, initials, score, session_id: attempt.session_id });
       const body = await res.json().catch(() => ({}));
       let board = body.board;
       let rank = body.your_rank ?? null;
       if (!res.ok) {
-        if (!['session_already_used', 'session_invalid'].includes(body.error)) return refused(res);
-        // Sessions live five minutes. Spent while still fresh means our own
-        // earlier try landed; otherwise it expired and the next try needs a new one.
-        const landed = retry && Date.now() - attempt.at < 4 * 60 * 1000;
-        attempt.session_id = null;
-        if (!landed) return { ok: false, retryable: true };
+        if (body.error === 'session_invalid') {
+          attempt.session_id = null; // expired unused, so a new one cannot double-post
+          return { ok: false, retryable: true };
+        }
+        // Already used means our own earlier try landed and its reply was lost.
+        if (body.error !== 'session_already_used') return refused(res);
         board = await this.fetchLeaderboardFromServer(gameId);
         rank = (board || []).findIndex(row => row.i === initials && row.s === score) + 1 || null;
       }

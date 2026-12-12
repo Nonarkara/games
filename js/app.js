@@ -811,6 +811,7 @@ class NgsApp {
       this._modalOpener = null;
       const replacement = selector && [...document.querySelectorAll(selector)].find(el =>
         identity.every(([key, value]) => el.dataset[key] === value));
+      if (!opener?.isConnected) replacement?.closest('details')?.setAttribute('open', '');
       (opener?.isConnected && opener !== document.body ? opener : replacement || document.querySelector('[data-discovery="quick"]'))?.focus({ preventScroll: true });
       if (!reason.fromHistory && gameIdFromSearch(location.search) === game.id) {
         this._suppressPop = true;

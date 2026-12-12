@@ -41,6 +41,9 @@ const RTB_PHASES = [
   { name: 'GUESS THE SUIT', guide: 'Name the suit of the next card. One shot.' }
 ];
 
+// Finishing always beats not finishing; then fewer misses beats more.
+export const rideTheBusScore = (cleared, drinks) => cleared === 4 ? 40 - drinks * 5 : cleared * 5;
+
 export function renderRideTheBus(container, onClose) {
   start();
   function start() {
@@ -134,8 +137,9 @@ export function renderRideTheBus(container, onClose) {
     }
     function endGame() {
       clearTimeout(timer);
-      const score = Math.max(0, streak * 10 - drinks * 5);
-      showResult({ container, title: 'BUS RIDE OVER', message: `Streak ${streak} · ${drinks} drinks.`, score, gameId: 'ride-the-bus', tone: drinks < 4 ? 'win' : 'over', onRestart: start, onClose });
+      const cleared = drinks < 4 ? 4 : phase;
+      const score = rideTheBusScore(cleared, drinks);
+      showResult({ container, title: 'BUS RIDE OVER', message: `Cleared ${cleared} of 4 phases · ${drinks} drinks.`, score, gameId: 'ride-the-bus', tone: drinks < 4 ? 'win' : 'over', onRestart: start, onClose });
     }
     next();
   }

@@ -173,7 +173,7 @@ export function renderColorMarchPro(container, onClose, { startsNow = false } = 
     clearTimeout(timer);
     timer = null;
     advance = null;
-    container.removeEventListener('keydown', onKey);
+    document.removeEventListener('keydown', onKey);
     document.removeEventListener('visibilitychange', updatePause);
     noteDisclosure?.removeEventListener('toggle', updatePause);
   }
@@ -250,7 +250,8 @@ export function renderColorMarchPro(container, onClose, { startsNow = false } = 
     }
   }
 
-  container.addEventListener('keydown', onKey);
+  // On the document: focus may sit on BRAIN NOTE or the backdrop, outside the stage.
+  document.addEventListener('keydown', onKey);
   document.addEventListener('visibilitychange', updatePause);
   noteDisclosure?.addEventListener('toggle', updatePause);
   render();

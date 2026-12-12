@@ -199,12 +199,12 @@ export function showResult({ container, title = 'GAME OVER', message = '', score
         status.focus({ preventScroll: true });
         const sent = await StorageService.submitScoreToServer(gameId, initials, score, attempt);
         if (sent.ok) {
-          status.textContent = sent.rank ? `Posted. You are number ${sent.rank} on the global board.` : 'Posted. The global top five is higher.';
+          status.textContent = `Posted.${sent.rank ? ` You are number ${sent.rank} on the global board.` : sent.board.length ? ' The global top five is higher.' : ''}`;
           boardEl.innerHTML = boardHtml('TOP 5 · GLOBAL', sent.board) || boardHtml();
           return;
         }
         const kept = save.persisted ? 'It is saved in this browser.' : 'It stays here until you close this page.';
-        status.textContent = `${sent.retryable ? 'Your score did not reach the global board.' : 'The global board did not accept this score.'} ${kept}`;
+        status.textContent = `${sent.retryable ? 'The global board has not confirmed your score.' : 'The global board did not accept this score.'} ${kept}`;
         retry.hidden = !sent.retryable;
       };
       retry.onclick = post;

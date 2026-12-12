@@ -101,7 +101,7 @@ console.warn = warn;
   // The server saved the score but the reply was lost.
   const attempt = {};
   posts = [];
-  script = [new Error('connection lost'), reply(400, { error: 'session_invalid' })];
+  script = [new Error('connection lost'), reply(409, { error: 'session_already_used' })];
   assert.deepEqual(await service.submitScoreToServer('higher-lower', 'NON', 40, attempt), { ok: false, retryable: true });
   assert.deepEqual(await service.submitScoreToServer('higher-lower', 'NON', 40, attempt), { ok: true, board: [row], rank: 1 });
   assert.equal(new Set(posts).size, 1, 'a retry must reuse the one-use session');
@@ -111,7 +111,6 @@ console.warn = warn;
   posts = [];
   script = [reply(503, {}), reply(400, { error: 'session_invalid' }), won];
   await service.submitScoreToServer('higher-lower', 'NON', 40, stale);
-  stale.at -= 10 * 60 * 1000;
   assert.equal((await service.submitScoreToServer('higher-lower', 'NON', 40, stale)).ok, false);
   assert.equal((await service.submitScoreToServer('higher-lower', 'NON', 40, stale)).ok, true);
   assert.equal(new Set(posts).size, 2);

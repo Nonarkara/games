@@ -9,7 +9,9 @@ export function gameQuery(gameId, search = '', hash = '') {
   const params = new URLSearchParams(search);
   if (gameId) params.set('game', gameId);
   else params.delete('game');
-  return (params.size ? `?${params}` : '') + hash;
+  // Not params.size: Safari before 17 has no such property.
+  const query = params.toString();
+  return (query ? `?${query}` : '') + hash;
 }
 
 export function gameIdFromSearch(search) {

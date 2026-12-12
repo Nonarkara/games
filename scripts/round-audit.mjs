@@ -80,7 +80,7 @@ try {
   await page.locator('#initials-input').fill('non');
   await page.locator('.axiom-initials-submit').click();
   const status = page.locator('#result-post [role=status]');
-  await status.filter({ hasText: 'did not reach the global board' }).waitFor();
+  await status.filter({ hasText: 'has not confirmed your score' }).waitFor();
   if (process.env.ROUND_SHOTS) await page.screenshot({ path: process.env.ROUND_SHOTS + '/post-failed.png' });
   up = true;
   await page.locator('#result-post button').click();
@@ -127,6 +127,26 @@ try {
   await returnToFloor();
   assert.deepEqual(errors, []);
   console.log('sudoku: unique solution, fixed clue, full board, score and return verified');
+
+  // Number keys must still work once Brain Note has taken the focus.
+  await start('color-march-pro');
+  const note = page.locator('.game-session-bar details > summary');
+  await note.click();
+  await note.click();
+  await page.keyboard.press('1');
+  assert.match(await page.locator('#march-feedback').textContent(), /Correct|Not quite/, 'keys must survive Brain Note');
+  await page.keyboard.press('Escape');
+  await page.locator('#game-modal-overlay').waitFor({ state: 'hidden' });
+  await page.waitForURL(url => !url.searchParams.has('game'));
+  await page.locator('.discovery-options > summary').click();
+  const pick = page.locator('.discovery-secondary button[data-discovery]').first();
+  const picked = await pick.getAttribute('data-discovery');
+  await pick.click();
+  if (await page.locator('.briefing-play').count()) await page.locator('.briefing-play').click();
+  await page.keyboard.press('Escape');
+  await page.locator('#game-modal-overlay').waitFor({ state: 'hidden' });
+  assert.equal(await page.evaluate(() => document.activeElement.dataset.discovery), picked, 'focus returns to the picker');
+  console.log('color-march-pro: keys survive Brain Note; focus returns inside More ways to pick');
 
   await start('tic-tac-toe');
   await page.clock.install();

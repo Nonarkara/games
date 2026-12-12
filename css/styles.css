@@ -1826,7 +1826,8 @@ main { width: min(100%, 1360px); margin: 0 auto; }
 .axiom-result-card:has(.result-explanation, .march-board) { overflow-y: auto; }
 .axiom-result-card .axiom-result-actions { display: flex; flex-direction: row; flex-wrap: wrap; gap: 8px 16px; justify-content: center; }
 .axiom-result-card .axiom-result-actions button { width: auto; min-height: 44px; }
-.axiom-result-card .axiom-result-actions .axiom-btn-primary,
+.axiom-result-card .axiom-btn-primary:hover { color: #1a1206; background: #fbbf24; }
+.axiom-result-card .axiom-btn-primary,
 .axiom-result-card .axiom-result-high { color: #1a1206; background: var(--ax-red); }
 .march-shell summary { cursor: pointer; }
 .march-slip details > p { max-width: 52ch; }
