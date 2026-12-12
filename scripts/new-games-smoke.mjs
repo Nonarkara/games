@@ -112,8 +112,8 @@ try {
     // Check briefing is correct
     const briefing = await evaluate(`(() => ({
       title: document.querySelector('#briefing-title')?.textContent,
-      hasPractice: Boolean(document.querySelector('.briefing-step:nth-of-type(2) p')?.textContent),
-      hasCaveat: /not promised/i.test(document.querySelector('.briefing-caveat')?.textContent || '')
+      hasPractice: Boolean(document.querySelector('.cart-practice')?.textContent),
+      hasCaveat: /not promised/i.test(document.querySelector('.cart-caveat')?.textContent || '')
     }))()`);
     if (!briefing.title) throw new Error(`${id}: briefing title missing`);
     if (!briefing.hasPractice) throw new Error(`${id}: practice step missing`);

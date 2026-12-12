@@ -98,7 +98,6 @@ export function renderWCST(container, onClose) {
     let ruleStreak = 0;
     let correct = 0, wrong = 0, ruleChanges = 0;
     let lastWasWrong = false;
-    let timer = null;
     const TRIALS = 24;
     let done = 0;
     function next() {
@@ -107,6 +106,7 @@ export function renderWCST(container, onClose) {
     }
     function render(card) {
       done++;
+      let answered = false;
       container.innerHTML = `
         <div class="${FRAME}">
           <div class="flex justify-between items-center mb-4 border-b border-amber-500/40 pb-3">
@@ -130,7 +130,7 @@ export function renderWCST(container, onClose) {
           <div class="text-center text-zinc-500 text-[10px] mt-3">${lastWasWrong ? '⚠ WRONG — RULE MAY HAVE CHANGED' : ''}</div>
         </div>`;
       drawWCSTCard(container.querySelector('#wcst-card'), card, 0, 0, 60);
-      container.querySelector('#close-game-btn').onclick = () => { clearTimeout(timer); onClose(); };
+      container.querySelector('#close-game-btn').onclick = onClose;
       const buckets = container.querySelector('#wcst-buckets');
       WCST_REFERENCE_CARDS.forEach((reference, i) => {
         const b = document.createElement('button');
@@ -138,7 +138,11 @@ export function renderWCST(container, onClose) {
         b.setAttribute('aria-label', `Sort with reference card ${i + 1}`);
         b.innerHTML = `<svg viewBox="0 0 60 60" width="64" height="64" style="margin:auto" data-reference="${i}"></svg><span class="block mt-2 text-[10px]">PILE ${i + 1}</span>`;
         drawWCSTCard(b.querySelector('svg'), reference, 0, 0, 60);
-        b.onclick = () => answer(i, card);
+        b.onclick = () => {
+          if (answered) return;
+          answered = true;
+          answer(i, card);
+        };
         buckets.appendChild(b);
       });
     }
@@ -147,7 +151,7 @@ export function renderWCST(container, onClose) {
       if (match) { correct++; ruleStreak++; soundFx.playCoin(); lastWasWrong = false; }
       else { wrong++; ruleStreak = 0; soundFx.playHit(); lastWasWrong = true; }
       // After 5 correct in a row, change the rule
-      if (ruleStreak >= 5) {
+      if (ruleStreak >= 5 && done < TRIALS) {
         ruleStreak = 0;
         ruleChanges++;
         const others = RULES.filter(r => r !== currentRule);
@@ -156,7 +160,6 @@ export function renderWCST(container, onClose) {
       next();
     }
     function endGame() {
-      clearTimeout(timer);
       const score = correct * 10;
       showResult({ container, title: 'SORT COMPLETE', message: `${correct} / ${TRIALS} correct · rule changed ${ruleChanges} times.`, score, gameId: 'wcst', tone: correct >= TRIALS * 0.8 ? 'win' : 'over', onRestart: start, onClose });
     }

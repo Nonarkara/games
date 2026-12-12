@@ -171,6 +171,9 @@ export function renderFlappyBird(container, onClose) {
  *    Fixes: recursive flood-fill on 0, right-click/long-press flags,
  *    reveal-all on loss, first-click safety (never lose on click 1).
  * ======================================================================== */
+// 54 safe tiles at 9 points: the best losing board (477) stays under a win (500).
+export const minesweeperScore = (revealed, won) => won ? 500 : revealed * 9;
+
 export function renderMinesweeper(container, onClose) {
   start();
 
@@ -288,7 +291,7 @@ export function renderMinesweeper(container, onClose) {
           title: 'DETONATED',
           message: 'You stepped on a mine.',
           gameId: 'minesweeper',
-          score: revealedCount * 10,
+          score: minesweeperScore(revealedCount, false),
           onRestart: () => start(),
           onClose
         });
@@ -304,7 +307,7 @@ export function renderMinesweeper(container, onClose) {
           title: 'FIELD SECURED',
           message: 'Every safe tile cleared.',
           gameId: 'minesweeper',
-          score: 500,
+          score: minesweeperScore(revealedCount, true),
           tone: 'win',
           onRestart: () => start(),
           onClose

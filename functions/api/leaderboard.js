@@ -96,7 +96,15 @@ export async function onRequestPost({ request, env }) {
     if (msg.includes('UNIQUE')) return json({ error: 'session_already_used' }, 409);
     return json({ error: 'service_unavailable' }, 503);
   }
-  if (!consumed.meta?.changes || !inserted.meta?.changes) return json({ error: 'session_invalid' }, 400);
+  if (!consumed.meta?.changes || !inserted.meta?.changes) {
+    // Score rows outlive sessions, so a late retry can still learn that its
+    // first try landed. Only a session with no score may safely be replaced.
+    try {
+      const { results } = await env.DB.prepare('SELECT 1 FROM scores WHERE session_id = ?1').bind(session_id).all();
+      if (results?.length) return json({ error: 'session_already_used' }, 409);
+    } catch { return json({ error: 'service_unavailable' }, 503); }
+    return json({ error: 'session_invalid' }, 400);
+  }
 
   let board;
   try { board = await readBoard(env, game_id); }

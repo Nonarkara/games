@@ -38,8 +38,9 @@ export const GAME_MAX = Object.freeze({
   // TRAIN
   'dual-n-back': 400,
   'digit-span': 20,
-  'stroop-match': 600,
-  'stroop-match-pro': 600,
+  // These two and anagram-scramble run until you miss, so the ceiling only has to clear real play.
+  'stroop-match': 9999,
+  'stroop-match-pro': 9999,
   'color-march-pro': 200,
   'go-nogo': 350,
   'simon-seq': 30,
@@ -89,7 +90,7 @@ export const GAME_MAX = Object.freeze({
   // LEARN
   'number-chain': 100,
   'tower-hanoi': 1000,
-  'anagram-scramble': 600,
+  'anagram-scramble': 9999,
   'word-builder': 800,
   'periodic-quest': 100,
   'capital-quiz': 100,
@@ -117,7 +118,7 @@ export const GAME_MAX = Object.freeze({
   'power-hour': 600,
   'buzz-21': 100,
   'truth-or-dare': 100,
-  'higher-lower': 200,
+  'higher-lower': 510, // 51 guesses in a 52-card deck, 10 points each
   'two-truths': 100,
 
   // 2026-09 expansion — classic board games

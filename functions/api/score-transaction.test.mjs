@@ -58,9 +58,16 @@ function fixture() {
   try {
     f.seed();
     assert.equal((await f.submit()).status, 200);
+    // A lost reply, retried minutes later after the session row was cleaned up.
+    f.sqlite.exec('DELETE FROM sessions');
+    const late = await f.submit('192.0.2.77');
+    assert.equal(late.status, 409);
+    assert.equal((await late.json()).error, 'session_already_used');
+    assert.equal(f.count(), 1);
+    f.sqlite.prepare('INSERT INTO sessions VALUES (?, ?, ?, ?, 1)').run('b'.repeat(64), 'stroop-match', Date.now(), Date.now() + 60000);
     assert.equal(f.count(), 1);
     assert.equal(f.used(), 1);
-    assert.equal((await f.submit('192.0.2.2')).status, 400, 'token cannot be replayed from another IP');
+    assert.equal((await f.submit('192.0.2.2')).status, 409, 'token cannot be replayed from another IP');
     assert.equal(f.count(), 1);
   } finally { f.sqlite.close(); }
 }

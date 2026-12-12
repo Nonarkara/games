@@ -41,6 +41,9 @@ const RTB_PHASES = [
   { name: 'GUESS THE SUIT', guide: 'Name the suit of the next card. One shot.' }
 ];
 
+// Finishing always beats not finishing; then fewer misses beats more.
+export const rideTheBusScore = (cleared, drinks) => cleared === 4 ? 40 - drinks * 5 : cleared * 5;
+
 export function renderRideTheBus(container, onClose) {
   start();
   function start() {
@@ -134,8 +137,9 @@ export function renderRideTheBus(container, onClose) {
     }
     function endGame() {
       clearTimeout(timer);
-      const score = Math.max(0, streak * 10 - drinks * 5);
-      showResult({ container, title: 'BUS RIDE OVER', message: `Streak ${streak} · ${drinks} drinks.`, score, gameId: 'ride-the-bus', tone: drinks < 4 ? 'win' : 'over', onRestart: start, onClose });
+      const cleared = drinks < 4 ? 4 : phase;
+      const score = rideTheBusScore(cleared, drinks);
+      showResult({ container, title: 'BUS RIDE OVER', message: `Cleared ${cleared} of 4 phases · ${drinks} drinks.`, score, gameId: 'ride-the-bus', tone: drinks < 4 ? 'win' : 'over', onRestart: start, onClose });
     }
     next();
   }
@@ -489,12 +493,14 @@ export function renderTruthOrDare(container, onClose) {
  * Show a card, guess the next. Streak ends on a wrong guess.
  * ======================================================================== */
 
+// The fifth miss resets the running streak, so the round is scored on its best one.
+export const higherLowerScore = bestStreak => bestStreak * 10;
+
 export function renderHigherLower(container, onClose) {
   start();
   function start() {
     const deck = shuffle(RTB_DECK);
-    let idx = 0, streak = 0, drinks = 0;
-    let timer = null;
+    let idx = 0, streak = 0, best = 0, misses = 0, feedback = '';
     function next() {
       if (idx + 1 >= deck.length) { endGame(); return; }
       const card = deck[idx];
@@ -509,42 +515,53 @@ export function renderHigherLower(container, onClose) {
             <div class="flex items-center gap-3">
               <span class="text-3xl text-amber-400">↕</span>
               <div><h2 class="text-xl font-black text-amber-400 tracking-wider">HIGHER OR LOWER</h2>
-              <p class="text-[10px] text-amber-500/80 uppercase">STREAK UNTIL YOU MISS · DRINK ON A WRONG GUESS</p></div>
+              <p class="text-[10px] text-amber-500/80 uppercase">KEEP THE STREAK · FIVE MISSES END THE ROUND</p></div>
             </div>
             <button id="close-game-btn" class="axiom-close-btn" style="flex-shrink:0">✕ CLOSE</button>
           </div>
           <div class="flex justify-between bg-zinc-950 border border-amber-500/40 p-3 mb-4 text-xs font-bold">
             <div>STREAK: <span class="text-amber-400 text-base">${streak}</span></div>
-            <div>DRINKS: <span class="text-red-500 text-base">${drinks}</span></div>
+            <div>BEST: <span class="text-amber-400 text-base">${best}</span></div>
+            <div>MISSES: <span class="text-red-500 text-base">${misses}/5</span></div>
           </div>
           <div class="bg-zinc-900 border-2 ${red ? 'border-red-500' : 'border-white'} p-8 mb-4 text-center" style="min-height:180px">
             <div class="text-zinc-400 text-xs mb-3">CURRENT CARD</div>
             <div class="text-7xl font-black ${red ? 'text-red-500' : 'text-white'}">${card.rank}</div>
             <div class="text-2xl ${red ? 'text-red-500' : 'text-white'}">${card.suit}</div>
           </div>
+          <p data-hl-feedback role="status">${feedback}</p>
           <div class="grid grid-cols-2 gap-3">
             <button id="hl-higher" class="py-5 border-2 border-amber-500 text-amber-400 font-black tracking-widest text-base hover:bg-amber-500 hover:text-black">HIGHER ↑</button>
             <button id="hl-lower" class="py-5 border-2 border-amber-500 text-amber-400 font-black tracking-widest text-base hover:bg-amber-500 hover:text-black">LOWER ↓</button>
           </div>
         </div>`;
-      container.querySelector('#close-game-btn').onclick = () => { clearTimeout(timer); onClose(); };
-      container.querySelector('#hl-higher').onclick = () => answer('higher', card, nextCard);
-      container.querySelector('#hl-lower').onclick = () => answer('lower', card, nextCard);
+      container.querySelector('#close-game-btn').onclick = onClose;
+      let answered = false;
+      for (const guess of ['higher', 'lower']) {
+        container.querySelector('#hl-' + guess).onclick = () => {
+          if (answered) return;
+          answered = true;
+          answer(guess, card, nextCard);
+          container.querySelector('#hl-' + guess + ':not(:disabled)')?.focus({ preventScroll: true });
+        };
+      }
     }
     function answer(guess, card, nextCard) {
       const correct = (guess === 'higher' && nextCard.value > card.value) || (guess === 'lower' && nextCard.value < card.value);
       const isEqual = nextCard.value === card.value;
-      if (isEqual) { soundFx.playHit(); drinks++; streak = 0; }
-      else if (correct) { streak++; soundFx.playCoin(); }
-      else { drinks++; soundFx.playHit(); streak = 0; }
+      feedback = isEqual ? `Tie: ${nextCard.rank}. Miss.` : `${nextCard.rank} is ${nextCard.value > card.value ? 'higher' : 'lower'} than ${card.rank}. ${correct ? 'Correct.' : 'Miss.'}`;
+      if (correct) { streak++; best = Math.max(best, streak); soundFx.playCoin(); }
+      else { misses++; streak = 0; soundFx.playHit(); }
       idx++;
-      if (drinks >= 5) { endGame(); return; }
+      if (misses >= 5) { endGame(); return; }
       next();
     }
     function endGame() {
-      clearTimeout(timer);
-      const score = Math.max(0, streak * 10 - drinks * 5);
-      showResult({ container, title: 'STREAK OVER', message: `Streak ${streak} · ${drinks} drinks.`, score, gameId: 'higher-lower', tone: drinks < 5 ? 'win' : 'over', onRestart: start, onClose });
+      const score = higherLowerScore(best);
+      container.querySelectorAll('#hl-higher, #hl-lower').forEach(button => { button.disabled = true; });
+      showResult({ container, title: misses >= 5 ? 'Five misses' : 'Deck complete',
+        message: `${feedback} Best streak: ${best}. Ten points per card in it.`,
+        score, gameId: 'higher-lower', tone: misses < 5 ? 'win' : 'over', onRestart: start, onClose });
     }
     next();
   }

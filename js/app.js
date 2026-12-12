@@ -7,6 +7,7 @@ import { renderRussianRoulette, renderPirateBarrel } from './games/partyChance.j
 import { soundFx } from './audio.js';
 import { StorageService } from './storage.js';
 import { AnalyticsService } from './analytics.js';
+import { pickQuickGame } from './quickPlay.js';
 
 import { renderCyberTetris, renderCyberPacman, renderRomLoader } from './games/classicArcade.js';
 import { renderMathSafari, renderMemoryMatch, renderWordSearch } from './games/kidsEdu.js';
@@ -127,7 +128,7 @@ const gamesCatalog = [
   { id: 'digit-span', code: 'DSP', title: 'Digit Span', wing: 'train', category: 'memory-focus', domain: 'Capacity', age: 'Teen+', desc: 'Watch the numbers, then type them back. Each win adds one more digit.', paper: 'Miller 1956', tags: ['Capacity', 'Recall'], renderer: renderDigitSpan },
   { id: 'stroop-match', code: 'STR', title: 'Colour Match', wing: 'train', category: 'memory-focus', domain: 'Inhibition', age: '8+', desc: 'The word says RED but the ink is BLUE — tap the colour of the ink, not the word it spells.', paper: 'Stroop 1935', tags: ['Colour', 'Inhibition', 'Focus'], renderer: renderStroop },
   { id: 'stroop-match-pro', code: 'CMP', title: 'Colour Match Pro', wing: 'train', category: 'memory-focus', domain: 'Inhibition', age: 'Teen+', desc: 'Tap the ink colour. All answers are white, so the buttons cannot hint.', paper: 'Stroop 1935', tags: ['Colour', 'Inhibition', 'Focus'], renderer: renderStroopPro },
-  { id: 'color-march-pro', code: 'CMR', title: 'Color March Pro', wing: 'train', category: 'memory-focus', domain: 'Interference control', age: 'Teen+', desc: 'Tap the word that spells RED. Ignore the colours on every button.', paper: 'Stroop 1935', tags: ['Color', 'Reading', 'Inhibition', 'Pro'], renderer: renderColorMarchPro },
+  { id: 'color-march-pro', code: 'CMR', title: 'Color March Pro', wing: 'train', category: 'memory-focus', domain: 'Interference control', age: 'Teen+', desc: 'Choose the word with the same spelling as the prompt. Ignore all ink colours.', paper: 'Stroop 1935', tags: ['Color', 'Reading', 'Inhibition', 'Pro'], renderer: renderColorMarchPro },
   { id: 'go-nogo', code: 'GNG', title: 'Go / No-Go', wing: 'train', category: 'memory-focus', domain: 'Inhibition', age: 'Teen+', desc: 'Tap GO. Stay still on NOGO. A tap on NOGO costs more than a slow GO.', paper: 'Verbruggen 2008', tags: ['Inhibition', 'Impulse'], renderer: renderGoNoGo },
   { id: 'simon-seq', code: 'SIM', title: 'Simon Sequence', wing: 'train', category: 'memory-focus', domain: 'Sequence memory', age: 'All', desc: 'Watch the pattern grow, then play it back.', tags: ['Memory', 'Sequence'], renderer: renderSimon },
   { id: 'schulte-table', code: 'SCH', title: 'Schulte Table', wing: 'train', category: 'memory-focus', domain: 'Attention field', age: 'Teen+', desc: 'Tap 1 to 25 in order. Keep your eyes near the middle of the grid.', tags: ['Attention', 'Peripheral'], renderer: renderSchulteTable },
@@ -149,7 +150,7 @@ const gamesCatalog = [
   { id: 'raven-matrices', code: 'RPM', title: "Raven's Matrices", wing: 'train', category: 'memory-focus', domain: 'Fluid intelligence', age: 'Teen+', desc: 'One cell is missing from a 3-by-3 grid. Pick the piece that finishes the pattern.', paper: 'Raven 1936', tags: ['Fluid gF', 'Pattern', 'Reasoning'], renderer: renderRavenMatrices },
   { id: 'sternberg', code: 'STM', title: 'Sternberg Memory Scan', wing: 'train', category: 'memory-focus', domain: 'Memory scanning', age: 'Teen+', desc: 'Remember a few letters, then tap YES or NO if a letter was in that list.', paper: 'Sternberg 1966', tags: ['Working memory', 'Scanning', 'Probe'], renderer: renderSternberg },
   { id: 'number-sense', code: 'ANS', title: 'Number Sense (ANS)', wing: 'train', category: 'memory-focus', domain: 'Approximate number', age: 'All', desc: 'Tap the side with more dots. Glance — do not count.', paper: 'Halberda 2008', tags: ['Number sense', 'Estimation', 'Ratio'], renderer: renderNumberSense },
-  { id: 'wcst', code: 'WST', title: "Card Sorting (WCST)", wing: 'train', category: 'memory-focus', domain: 'Set shifting', age: 'Teen+', desc: 'Sort each card by a hidden rule. After five correct, the rule changes.', paper: 'Berg 1948', tags: ['Set shifting', 'Flexibility'], renderer: renderWCST },
+  { id: 'wcst', code: 'WST', title: "Card Sorting (WCST)", wing: 'train', category: 'memory-focus', domain: 'Set shifting', age: 'Teen+', desc: 'Match by colour, shape, or number. Use feedback to find the hidden rule.', paper: 'Berg 1948', tags: ['Set shifting', 'Flexibility'], renderer: renderWCST },
   { id: 'tower-london', code: 'TOL', title: 'Tower of London', wing: 'train', category: 'memory-focus', domain: 'Planning', age: 'Teen+', desc: 'Move the balls to match the picture. Use as few moves as you can.', paper: 'Shallice 1982', tags: ['Planning', 'Executive'], renderer: renderTowerOfLondon },
   { id: 'mind-eyes', code: 'EYE', title: 'Mind in the Eyes · Lite', wing: 'train', category: 'memory-focus', domain: 'Social inference', age: 'Teen+', desc: 'Tap the feeling word that matches the eyes you see.', paper: 'Baron-Cohen 2001', tags: ['Emotion', 'Social', 'Schematic'], renderer: renderMindEyes },
   { id: 'posner-cueing', code: 'PSN', title: 'Posner Cueing', wing: 'train', category: 'memory-focus', domain: 'Covert attention', age: 'Teen+', desc: 'Watch the flash, then tap when the dot appears. Some flashes lie.', paper: 'Posner 1980', tags: ['Attention', 'Orienting', 'Reaction'], renderer: renderPosnerCueing },
@@ -175,7 +176,7 @@ const gamesCatalog = [
   { id: 'flappy-bird', code: 'FLP', title: 'Flappy Cyber Bird', wing: 'arcade', category: 'casual-friv', domain: 'Timing', age: 'All', desc: 'Tap to fly through the pipes. Do not hit them.', tags: ['Casual', 'Timing'], renderer: renderFlappyBird },
   { id: 'minesweeper', code: 'MNE', title: 'Minesweeper Pro', wing: 'arcade', category: 'casual-friv', domain: 'Logic', age: '10+', desc: 'Flag mines, read the numbers, clear the grid.', tags: ['Logic', 'Grid'], renderer: renderMinesweeper },
   { id: 'slide-2048', code: '204', title: 'Slide 2048', wing: 'arcade', category: 'casual-friv', domain: 'Planning', age: 'All', desc: 'Merge matching tiles. Reach 2048 without boxing yourself in.', tags: ['Strategy', 'Merge'], renderer: renderSlide2048 },
-  { id: 'sudoku-sprint', code: 'SDK', title: 'Sudoku Sprint', wing: 'learn', category: 'math-logic', domain: 'Constraint logic', age: '10+', desc: 'Fill empty cells. Each row and box can use a digit only once.', tags: ['Logic', 'Open source'], credit: 'robatron/sudoku.js · MIT', source: 'https://github.com/robatron/sudoku.js', renderer: renderSudokuSprint },
+  { id: 'sudoku-sprint', code: 'SDK', title: 'Sudoku Sprint', wing: 'learn', category: 'math-logic', domain: 'Constraint logic', age: '10+', desc: 'Fill the empty cells with 1–9. No repeats in a row, column, or 3×3 box.', tags: ['Logic', 'Open source'], credit: 'robatron/sudoku.js · MIT', source: 'https://github.com/robatron/sudoku.js', renderer: renderSudokuSprint },
   { id: 'fifteen-puzzle', code: '15P', title: 'Fifteen Puzzle', wing: 'learn', category: 'math-logic', domain: 'Spatial planning', age: '8+', desc: 'Slide the tiles into 1–15 order. Use the empty square to move.', tags: ['Planning', 'Open source'], credit: 'imshubhamsingh/15-puzzle · MIT', source: 'https://github.com/imshubhamsingh/15-puzzle', renderer: renderFifteenPuzzle },
   { id: 'cyber-blackjack', code: 'BJ21', title: 'Cyber Blackjack 21', wing: 'arcade', category: 'adult-mind', domain: 'Cards', age: '18+', desc: 'Hit for another card. Stand to stop. Stay at 21 or under.', tags: ['Cards', 'Casino'], renderer: renderBlackjack },
   { id: 'trivia-master', code: 'TRV', title: 'Trivia Master', wing: 'arcade', category: 'adult-mind', domain: 'Knowledge', age: 'Teen+', desc: 'Answer quick questions about history, science, sci-fi, and games.', tags: ['Trivia', 'Quiz'], renderer: renderTriviaMaster },
@@ -199,7 +200,7 @@ const gamesCatalog = [
   { id: 'checkers', code: 'CHK', title: 'Checkers', wing: 'arcade', category: 'classics', domain: 'Adversarial play', age: '8+', desc: 'Move your men on an American 8×8 board. Mandatory captures, multi-jumps, kinging.', tags: ['Opponent', 'Strategy', 'Classic'], renderer: renderCheckers },
   { id: 'spider-solitaire', code: 'SPD', title: 'Spider Solitaire', wing: 'arcade', category: 'classics', domain: 'Sequencing', age: '10+', desc: 'Build K→A runs across two decks and 10 columns. 1-suit (any stack) or 4-suit (same suit).', tags: ['Cards', 'Patience', 'Classic'], renderer: renderSpiderSolitaire },
   { id: 'go', code: 'GO', title: 'Go', wing: 'arcade', category: 'classics', domain: 'Adversarial play', age: '12+', desc: 'Place stones on 9×9, 11×11, 13×13, or 19×19. Beginner, intermediate, or pro AI. Komi 6.5.', tags: ['Opponent', 'Strategy', 'Ancient', 'Board game'], renderer: renderGo },
-  { id: 'sudoku', code: 'SUD', title: 'Sudoku', wing: 'learn', category: 'math-logic', domain: 'Constraint logic', age: '10+', desc: 'Pick a difficulty. Get a fresh 9×9 board every play. One solution, no guessing.', tags: ['Logic', 'Puzzle', 'Numbers'], renderer: renderSudoku },
+  { id: 'sudoku', code: 'SUD', title: 'Sudoku', wing: 'learn', category: 'math-logic', domain: 'Constraint logic', age: '10+', desc: 'Tap an empty cell, then a digit. Use each of 1–9 once per row, column, and 3×3 box.', tags: ['Logic', 'Puzzle', 'Numbers'], renderer: renderSudoku },
   { id: 'number-chain', code: 'NCH', title: 'Number Chain', wing: 'learn', category: 'math-logic', domain: 'Patterns', age: '10+', desc: 'Find the rule linking a number sequence, then enter the next number.', tags: ['Patterns', 'Reasoning'], renderer: renderNumberChain },
   { id: 'word-guess', code: 'WRD', title: 'Word Guess', wing: 'learn', category: 'language', domain: 'Vocabulary', age: '10+', desc: 'Guess a five-letter word in six tries. Green is the right place. Orange is in the word.', tags: ['Words', 'Deduction'], renderer: renderWordGuess },
   { id: 'mate-in-one', code: 'MT1', title: 'Mate in One', wing: 'learn', category: 'math-logic', domain: 'Tactics', age: '8+', desc: 'Six named mating patterns. Find the single move that ends the game.', tags: ['Chess', 'Tactics', 'Pattern'], renderer: renderMateInOne },
@@ -231,12 +232,13 @@ const gamesCatalog = [
   { id: 'power-hour', code: 'PWH', title: 'Power Hour', wing: 'labs', category: 'drinking', domain: 'Party prompts', age: '18+', desc: 'Follow one new prompt each minute for a 60-minute group session.', tags: ['Party', 'Timer', 'Drinking'], renderer: renderPowerHour },
   { id: 'buzz-21', code: 'BUZ', title: 'Buzz (21)', wing: 'labs', category: 'drinking', domain: 'Party prompts', age: '18+', desc: 'Count to 21. +1, +2, or +3 each turn. Whoever says 21 drinks.', tags: ['Party', 'Counting', 'Drinking'], renderer: renderBuzz },
   { id: 'truth-or-dare', code: 'TOD', title: 'Truth or Dare', wing: 'labs', category: 'drinking', domain: 'Party prompts', age: '18+', desc: '30 truths, 30 dares. Answer or drink.', tags: ['Party', 'Confession', 'Drinking'], renderer: renderTruthOrDare },
-  { id: 'higher-lower', code: 'HIL', title: 'Higher or Lower', wing: 'labs', category: 'drinking', domain: 'Party prompts', age: '18+', desc: 'Single deck streak. Guess the next card. Drink on a wrong guess.', tags: ['Party', 'Cards', 'Drinking'], renderer: renderHigherLower },
+  { id: 'higher-lower', code: 'HIL', title: 'Higher or Lower', wing: 'labs', category: 'drinking', domain: 'Party prompts', age: '18+', desc: 'Guess higher or lower. Ties count as misses. Five misses end the round.', tags: ['Party', 'Cards', 'Drinking'], renderer: renderHigherLower },
   { id: 'heads-up', code: 'HEU', title: 'Heads Up!', wing: 'labs', category: 'drinking', domain: 'Party prompts', age: 'All', desc: 'Pick a category, name the word on screen before the 60-second clock runs out.', tags: ['Party', 'Charades', 'Drinking', 'Group'], renderer: renderHeadsUp },
   { id: 'two-truths', code: '2T1', title: '2 Truths & a Lie', wing: 'labs', category: 'drinking', domain: 'Party prompts', age: '18+', desc: 'Tell two true statements and one lie, then let the group vote.', tags: ['Party', 'Deception', 'Drinking'], renderer: renderTwoTruths },
   // ── META ───────────────────────────────────────────────────────────────
   { id: 'about-dr-non', code: 'WHY', title: 'About Dr Non', wing: 'meta', category: 'about', domain: 'Signal', age: 'Everyone', desc: 'MIT Wii photo, a life of games, and why honesty is the product.', tags: ['Story'], renderer: renderAbout }
 ];
+export { gamesCatalog };
 
 class NgsApp {
   constructor() {
@@ -324,9 +326,9 @@ class NgsApp {
       this.noteUnknownGame();
       return;
     }
-    const gameUrl = gameQuery(id);
-    history.replaceState({ ngsHub: true }, '', location.pathname);
-    history.pushState({ ngsGame: id }, '', gameUrl);
+    const { pathname, search, hash } = location;
+    history.replaceState({ ngsHub: true }, '', pathname + gameQuery(null, search, hash));
+    history.pushState({ ngsGame: id }, '', pathname + gameQuery(id, search, hash));
     this.launchGame(id, { fromHistory: true });
   }
 
@@ -402,15 +404,13 @@ class NgsApp {
     const fallback = gamesCatalog.filter(game => game.wing !== 'meta');
     const pool = visible.length ? visible : fallback;
     const played = new Set(AnalyticsService.getLog().map(entry => entry.gameId));
+    if (mode === 'quick') {
+      const pick = pickQuickGame(visible, fallback, played);
+      if (pick) this.launchGame(pick.id);
+      return;
+    }
     const unplayed = pool.filter(game => !played.has(game.id));
     let candidates = unplayed.length ? unplayed : pool;
-
-    if (mode === 'quick') {
-      const quick = candidates.filter(game => Number.parseInt(getBrainGuide(game).minutes, 10) <= 3);
-      const globalQuick = fallback.filter(game => !played.has(game.id) && Number.parseInt(getBrainGuide(game).minutes, 10) <= 3);
-      if (quick.length) candidates = quick;
-      else if (globalQuick.length) candidates = globalQuick;
-    }
     if (mode === 'recommended') {
       const recommended = AnalyticsService.getRecommendations(fallback, 3);
       if (recommended.length) candidates = recommended;
@@ -510,10 +510,10 @@ class NgsApp {
         />
         <figcaption class="attract-copy" id="top">
           <p class="attract-kicker">DR NON’S NON-GAMING SYSTEM · INSERT COIN</p>
-          <h1>Pick a game.<br>Take a break.</h1>
+          <h1>Pick a game.<br> Take a break.</h1>
           <p class="attract-line">Memory, puzzles, arcade and party games. Free to play, no account. Every game explains its rules.</p>
           <div class="attract-picks" aria-label="Fast ways to choose a game">
-            <button type="button" data-discovery="quick"><b>PLAY A QUICK GAME <span aria-hidden="true">→</span></b><span>A 1–3 minute round, picked for you</span></button>
+            <button type="button" data-discovery="quick"><b>PLAY A QUICK GAME <span aria-hidden="true">→</span></b><span>A solo round, up to 3 minutes</span></button>
           </div>
           <details class="discovery-options"><summary>More ways to pick</summary>
           <div class="discovery-secondary">
@@ -732,6 +732,7 @@ class NgsApp {
   }
 
   launchGame(gameId, opts = {}) {
+    if (this._openGameId === gameId) return;
     if (this._openGameId && this._openGameId !== gameId && this._closeGame) {
       this._closeGame({ fromHistory: true });
     }
@@ -745,7 +746,7 @@ class NgsApp {
     if (!overlay || !container) return;
 
     if (!opts.fromHistory && gameIdFromSearch(location.search) !== game.id) {
-      history.pushState({ ngsGame: game.id }, '', gameQuery(game.id));
+      history.pushState({ ngsGame: game.id }, '', gameQuery(game.id, location.search, location.hash));
     }
     this._openGameId = game.id;
 
@@ -759,12 +760,21 @@ class NgsApp {
     container.innerHTML = '';
 
     const session = new GameSession();
+    const isMarch = game.id === 'color-march-pro';
+    const floor = [...document.body.children].filter(el =>
+      el !== overlay && el.matches('header, main, footer') && !el.inert);
+    let closed = false;
+    floor.forEach(el => { el.inert = true; });
+    container.setAttribute('role', 'dialog');
+    container.setAttribute('aria-modal', 'true');
+    container.setAttribute('aria-label', game.title);
     let startedAt = null;
     let didStart = false;
     let sessionScore = 0;
 
     const closeGame = (reason = {}) => {
-      if (this._openGameId !== game.id && overlay.classList.contains('hidden')) return;
+      if (closed || this._openGameId !== game.id) return;
+      closed = true;
       const durationMs = startedAt ? Date.now() - startedAt : 0;
       if (didStart) {
         try { AnalyticsService.log(game.id, game.category, sessionScore, durationMs); } catch (e) { /* ignore */ }
@@ -780,15 +790,29 @@ class NgsApp {
       session.teardown();
       overlay.classList.add('hidden');
       container.innerHTML = '';
+      floor.forEach(el => { el.inert = false; });
+      container.removeAttribute('role');
+      container.removeAttribute('aria-modal');
+      container.removeAttribute('aria-label');
       if (this._releaseModalUX) { this._releaseModalUX(); this._releaseModalUX = null; }
       this._openGameId = null;
       this._closeGame = null;
+      const opener = this._modalOpener;
+      const replacements = [
+        '.attract-picks button[data-discovery]', '.discovery-secondary button[data-discovery]',
+        '.attract-moods button[data-mood]', '.attract-continue', '.attract-feature',
+        '.daily-list button[data-game]', '.select-row[data-game]'
+      ];
+      const selector = replacements.find(candidate => opener?.matches(candidate));
+      const identity = Object.entries(opener?.dataset || {}).filter(([key]) => ['discovery', 'game', 'mood'].includes(key));
       this.renderRailMeta();
       this.renderGameBay();
       if (didStart) this.renderAttract();
-      const opener = this._modalOpener;
       this._modalOpener = null;
-      if (opener && opener.isConnected) opener.focus();
+      const replacement = selector && [...document.querySelectorAll(selector)].find(el =>
+        identity.every(([key, value]) => el.dataset[key] === value));
+      if (!opener?.isConnected) replacement?.closest('details')?.setAttribute('open', '');
+      (opener?.isConnected && opener !== document.body ? opener : replacement || document.querySelector('[data-discovery="quick"]'))?.focus({ preventScroll: true });
       if (!reason.fromHistory && gameIdFromSearch(location.search) === game.id) {
         this._suppressPop = true;
         history.back();
@@ -808,74 +832,51 @@ class NgsApp {
     }
 
     const renderBriefing = () => {
-      const preview = previewHtmlFor(game);
+      const preview = previewHtmlFor(game, { still: true });
+      const isTool = game.id === 'rom-loader' || game.id === 'ai-sandbox';
       container.innerHTML = `
-        <div class="game-session-shell route-${game.wing}">
-        <header class="game-session-bar">
-          <div><b>${game.code}</b><span class="game-session-title">${game.title}</span></div>
-          <details>
-            <summary>BRAIN NOTE</summary>
-            <div>
-              <b>${guide.label}</b>
-              <p><span>HOW TO PLAY</span> ${game.desc}</p>
-              <p><span>IN THE ROUND</span> ${guide.practice}</p>
-              <p><span>WHY</span> ${guide.why}</p>
-              <p>${guide.tip}</p>
-              <small>${TRANSFER_CAVEAT}</small>
-            </div>
-          </details>
-          <button type="button">EXIT</button>
-        </header>
-        <div class="game-session-stage">
-        <article class="brain-briefing route-${game.wing}" aria-labelledby="briefing-title">
-          <header class="briefing-header">
-            <div class="briefing-code">${game.code}</div>
-            <div><p>${game.wing.toUpperCase()} · ${guide.minutes} · ${game.age}</p><h2 id="briefing-title">${game.title}</h2></div>
-          </header>
-          <div class="briefing-grid">
-            <div class="briefing-primary">
-              <div class="briefing-lead">
-                ${spriteImg(game.id, 'briefing-sprite')}
-                <p class="briefing-label">THE BRAIN BRIEFING</p>
+        <div class="game-session-shell route-${game.wing} briefing-shell">
+          <article class="brain-briefing march-slip" aria-labelledby="briefing-title">
+            <header class="cart-label">
+              ${spriteImg(game.id, 'cart-label-sprite')}
+              <div>
+                <p class="march-meta">${game.code} · ${isMarch ? '20 prompts' : isTool ? 'Tool' : `${guide.minutes} · ${game.age}`}</p>
+                <h2 id="briefing-title" tabindex="-1">${game.title}</h2>
               </div>
-              <h3>${guide.label}</h3>
-              <figure class="briefing-preview" aria-label="Animated preview — how this game looks in the first 5 seconds">${preview}</figure>
-              <div class="briefing-step"><b>1</b><div><span>HOW TO PLAY</span><p>${game.desc}</p></div></div>
-              <div class="briefing-step"><b>2</b><div><span>IN THE ROUND</span><p>${guide.practice}</p></div></div>
-              <div class="briefing-step"><b>3</b><div><span>WHY IT MATTERS — FOR THE BRAIN</span><p>${guide.why}</p></div></div>
+            </header>
+            <p class="cart-first-move">${game.desc}</p>
+            ${isMarch ? preview : ''}
+            <div class="march-actions">
+              <button class="briefing-play" type="button">${isMarch ? 'Start 20 prompts' : isTool ? 'Open tool' : 'Start game'}</button>
+              <button class="briefing-return" type="button">Back to arcade</button>
             </div>
-            <aside class="briefing-side">
-              <p class="briefing-label">COACH NOTE</p>
-              <blockquote>${guide.tip}</blockquote>
-              <div class="briefing-caveat"><span>HONEST CLAIM</span><p>${TRANSFER_CAVEAT}</p></div>
-              ${sourceUrl ? `<a class="briefing-source" href="${sourceUrl}" target="_blank" rel="noopener">${sourceLabel || 'VIEW SOURCE'}<i></i></a>` : ''}
-              <button class="briefing-play" type="button">PLAY</button>
-              <button class="briefing-skip" type="button">SKIP — I KNOW THIS ONE</button>
-            </aside>
-          </div>
-        </article>
-        </div>
+            ${isMarch ? '' : `<details class="cart-preview"><summary>See game preview</summary>${preview}</details>`}
+            <details class="cart-note"><summary>${isTool ? 'About this tool' : 'What this practises'}</summary>
+              <p class="cart-practice">${guide.practice}</p>
+              <p>${guide.why}</p>
+              <p>${guide.tip}</p>
+              <p class="cart-caveat">${TRANSFER_CAVEAT}</p>
+              ${sourceUrl ? `<a class="briefing-source" href="${sourceUrl}" target="_blank" rel="noopener">${sourceLabel || 'View source'}</a>` : sourceLabel ? `<p>${sourceLabel}</p>` : ''}
+            </details>
+          </article>
         </div>`;
       scrubIconEmoji(container);
-      container.querySelector('.game-session-bar > button').onclick = closeGame;
-      container.querySelector('.briefing-play').onclick = enterPlay;
-      // Keyboard entry point lands on PLAY, inside the dialog.
-      container.querySelector('.briefing-play').focus();
-      const skip = container.querySelector('.briefing-skip');
-      if (skip) skip.onclick = enterPlay;
+      container.querySelector('.briefing-return').onclick = closeGame;
+      container.querySelector('.briefing-play').onclick = () => enterPlay(isMarch);
+      container.querySelector('#briefing-title').focus({ preventScroll: true });
     };
 
-    const renderGame = () => {
+    const renderGame = (startsNow = false) => {
       didStart = true;
       startedAt = Date.now();
       container.innerHTML = `
-        <div class="game-session-shell route-${game.wing}">
+        <div class="game-session-shell route-${game.wing}${isMarch ? ' march-shell' : ''}">
           <header class="game-session-bar">
             <div><b>${game.code}</b><span class="game-session-title">${game.title}</span></div>
             <details>
               <summary>BRAIN NOTE</summary>
               <div>
-                <b>${guide.label}</b>
+                <b>${guide.label}${isMarch ? ' · Paused' : ''}</b>
                 <p><span>HOW TO PLAY</span> ${game.desc}</p>
                 <p><span>IN THE ROUND</span> ${guide.practice}</p>
                 <p><span>WHY</span> ${guide.why}</p>
@@ -909,7 +910,12 @@ class NgsApp {
           if (el.textContent.trim().length > 80) el.classList.add('game-help');
         });
       };
-      game.renderer(stage, closeGame);
+      if (isMarch) game.renderer(stage, closeGame, { startsNow });
+      else game.renderer(stage, closeGame);
+      if (!stage.contains(document.activeElement) && !container.contains(document.activeElement)) {
+        stage.tabIndex = -1;
+        stage.focus({ preventScroll: true });
+      }
       dress();
       if (this._stageObserver) this._stageObserver.disconnect();
       let dressing = false;
@@ -922,12 +928,12 @@ class NgsApp {
       this._stageObserver.observe(stage, { childList: true, subtree: true, characterData: true });
     };
 
-    const enterPlay = () => {
+    const enterPlay = (startsNow) => {
       StorageService.markBriefingSeen(game.id);
-      renderGame();
+      renderGame(startsNow === true);
     };
 
-    // First open shows the briefing. After one play or one skip, later opens
+    // First open shows the briefing. After starting once, later opens
     // go straight in. BRAIN NOTE still holds the full note.
     if (this.knowsGame(game.id)) enterPlay();
     else renderBriefing();
@@ -1003,8 +1009,8 @@ class NgsApp {
 function bootApp() {
   new NgsApp();
 }
-if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', bootApp);
-} else {
-  bootApp();
+// Node reads the same catalog for the inventory without booting the floor.
+if (typeof document !== 'undefined') {
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bootApp);
+  else bootApp();
 }

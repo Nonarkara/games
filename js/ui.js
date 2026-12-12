@@ -8,7 +8,7 @@
 import { soundFx } from './audio.js';
 import { StorageService } from './storage.js';
 import { explainScore, isNewPersonalBest, resultMark } from './scoreReadouts.js';
-import { escapeHtml, sanitizeBoard } from './scoreGate.js';
+import { escapeHtml } from './scoreGate.js';
 
 export class ScopedKeyboard {
   constructor() {
@@ -101,7 +101,7 @@ GameSession.active = null;
  * showResult — polished result overlay (Play Again / Close).
  * Now triggers session teardown BEFORE restart so no timers leak.
  * ========================================================================== */
-export function showResult({ container, title = 'GAME OVER', message = '', score = null, gameId = null, onRestart = null, onClose = null, tone = 'over' }) {
+export function showResult({ container, title = 'GAME OVER', message = '', score = null, gameId = null, onRestart = null, onClose = null, tone = 'over', compact = false }) {
   // Auto-record the score into the active session (set up by app.js#launchGame)
   // so analytics tracks the final number, not just the duration.
   if (score !== null && typeof container?._recordScore === 'function') {
@@ -109,10 +109,11 @@ export function showResult({ container, title = 'GAME OVER', message = '', score
   }
 
   let isNewHigh = false;
+  let save;
   if (gameId !== null && score !== null) {
     const previous = StorageService.getHighScore(gameId);
     isNewHigh = isNewPersonalBest(previous, score);
-    StorageService.updateHighScore(gameId, score);
+    save = StorageService.updateHighScore(gameId, score);
   }
   // soundFx has no generic play(name) dispatcher — call the method directly.
   soundFx[tone === 'win' ? 'playWin' : 'playGameOver']();
@@ -120,13 +121,12 @@ export function showResult({ container, title = 'GAME OVER', message = '', score
   const qualifies = gameId !== null && score !== null && StorageService.qualifiesForBoard(gameId, score);
   const readout = explainScore(gameId, score);
 
-  const boardHtml = () => {
-    const board = gameId !== null ? sanitizeBoard(StorageService.getLeaderboard(gameId)) : [];
-    if (!board.length) return '';
+  const boardHtml = (title = 'TOP 5', rows = gameId !== null ? StorageService.getLeaderboard(gameId) : []) => {
+    if (!rows.length) return '';
     return `
       <div class="axiom-board">
-        <div class="axiom-board-title">TOP 5</div>
-        ${board.map((e, n) => `
+        <div class="axiom-board-title">${title}</div>
+        ${rows.map((e, n) => `
           <div class="axiom-board-row">
             <span class="axiom-board-rank">${n + 1}</span>
             <span class="axiom-board-initials">${escapeHtml(e.i)}</span>
@@ -137,35 +137,42 @@ export function showResult({ container, title = 'GAME OVER', message = '', score
   };
 
   const overlay = document.createElement('div');
-  overlay.className = 'axiom-result-overlay';
+  overlay.className = compact ? 'axiom-result-overlay march-result' : 'axiom-result-overlay';
   overlay.innerHTML = `
-    <div class="axiom-result-card axiom-result-${tone}" role="dialog" aria-modal="true">
-      <div class="axiom-result-glyph" aria-hidden="true">${resultMark(tone, score, readout?.showScale ? readout.band : undefined)}</div>
-      <h3 class="axiom-result-title">${title}</h3>
+    <div class="axiom-result-card axiom-result-${tone}" ${compact ? '' : 'role="dialog" aria-modal="true" aria-labelledby="result-title"'}>
+      ${compact ? '' : `<div class="axiom-result-glyph" aria-hidden="true">${resultMark(tone, score, readout?.showScale ? readout.band : undefined)}</div>`}
+      <h3 id="result-title" class="axiom-result-title" tabindex="-1">${title}</h3>
       ${message ? `<p class="axiom-result-msg">${message}</p>` : ''}
       ${score !== null ? `<div class="axiom-result-score"><span class="axiom-result-score-label">FINAL SCORE</span><span class="axiom-result-score-value">${score}</span></div>` : ''}
-      ${readout ? `
-        <aside class="axiom-result-readout axiom-result-readout--${readout.tone}" aria-label="What this score means">
+      ${compact && save ? `<p class="march-save">${save.persisted ? 'Best saved in this browser' : 'Browser storage unavailable. Best for this page'}: ${save.score}.</p>` : ''}
+      ${isNewHigh ? `<div class="axiom-result-high">NEW BEST</div>` : ''}
+      <div class="axiom-result-actions">
+        ${onRestart ? `<button type="button" class="axiom-btn axiom-btn-primary" id="result-restart">Play again</button>` : ''}
+        ${onClose ? `<button type="button" id="result-close">Back to arcade</button>` : ''}
+      </div>
+      ${readout && !compact ? `
+        <details class="result-explanation"><summary>What this score means</summary>
+          <div class="axiom-result-readout axiom-result-readout--${readout.tone}">
           <p class="axiom-result-readout-band">${readout.title}</p>
           <p class="axiom-result-readout-skill">Skill in play: ${readout.skill}</p>
           ${readout.showScale === false || !readout.range ? '' : `<p class="axiom-result-readout-range">${readout.range}</p>`}
           <p class="axiom-result-readout-feel">${readout.feel}</p>
           <p class="axiom-result-readout-tip"><span>NEXT</span> ${readout.tip}</p>
-        </aside>` : ''}
-      ${isNewHigh ? `<div class="axiom-result-high">NEW BEST</div>` : ''}
+          </div>
+        </details>` : ''}
+      ${gameId !== null && score !== null ? `<details class="march-board"${qualifies ? ' open' : ''}><summary>${qualifies ? 'You made the top five in this browser' : 'Scoreboard'}</summary>` : ''}
       ${qualifies ? `
         <form class="axiom-initials" id="initials-form">
-          <label class="axiom-initials-label" for="initials-input">YOU MADE THE BOARD — SIGN IT</label>
+          <label class="axiom-initials-label" for="initials-input">Post with up to four public initials</label>
           <div class="axiom-initials-row">
             <input id="initials-input" class="axiom-initials-input" maxlength="4" autocomplete="off"
                    spellcheck="false" placeholder="AAAA" value="${escapeHtml(String(StorageService.getLastInitials() || '').replace(/[^A-Z0-9]/gi, '').slice(0, 4))}" />
             <button type="submit" class="axiom-btn axiom-btn-primary axiom-initials-submit">SIGN</button>
           </div>
         </form>` : ''}
+      ${qualifies ? `<div class="axiom-post" id="result-post" hidden><p role="status" tabindex="-1"></p><button type="button">Try again</button></div>` : ''}
       <div id="result-board">${qualifies ? '' : boardHtml()}</div>
-      <div class="axiom-result-actions">
-        ${onRestart ? `<button class="axiom-btn axiom-btn-primary" id="result-restart">PLAY AGAIN</button>` : ''}
-      </div>
+      ${gameId !== null && score !== null ? '</details>' : ''}
     </div>`;
   container.appendChild(overlay);
 
@@ -176,35 +183,32 @@ export function showResult({ container, title = 'GAME OVER', message = '', score
     form.onsubmit = (e) => {
       e.preventDefault();
       StorageService.submitScore(gameId, input.value, score);
+      const initials = StorageService.getLastInitials();
       soundFx.playCoin();
       form.remove();
-      overlay.querySelector('#result-board').innerHTML = boardHtml();
-      // After the local board paints, try the canonical server board. On
-      // success paint the SERVER rows (the old code fetched them and then
-      // re-rendered local data, so the fetch result was thrown away). On
-      // failure, the local board stays.
-      if (typeof StorageService.fetchLeaderboardFromServer === 'function') {
-        const paintBoard = (board) => {
-          const boardEl = overlay.querySelector('#result-board');
-          if (!boardEl) return;
-          const rows = sanitizeBoard(board);
-          if (!rows.length) return;
-          boardEl.innerHTML = `
-            <div class="axiom-board">
-              <div class="axiom-board-title">TOP 5 · GLOBAL</div>
-              ${rows.map((e, n) => `
-                <div class="axiom-board-row">
-                  <span class="axiom-board-rank">${n + 1}</span>
-                  <span class="axiom-board-initials">${escapeHtml(e.i)}</span>
-                  <span class="axiom-board-date">${escapeHtml(e.d)}</span>
-                  <span class="axiom-board-score">${escapeHtml(e.s)}</span>
-                </div>`).join('')}
-            </div>`;
-        };
-        StorageService.fetchLeaderboardFromServer(gameId)
-          .then(serverBoard => { if (serverBoard) paintBoard(serverBoard); })
-          .catch(() => { /* keep local */ });
-      }
+      const boardEl = overlay.querySelector('#result-board');
+      const panel = overlay.querySelector('#result-post');
+      const status = panel.querySelector('p');
+      const retry = panel.querySelector('button');
+      const attempt = {};
+      boardEl.innerHTML = boardHtml();
+      panel.hidden = false;
+      const post = async () => {
+        retry.hidden = true;
+        status.textContent = 'Posting to the global board…';
+        status.focus({ preventScroll: true });
+        const sent = await StorageService.submitScoreToServer(gameId, initials, score, attempt);
+        if (sent.ok) {
+          status.textContent = `Posted.${sent.rank ? ` You are number ${sent.rank} on the global board.` : sent.board.length ? ' The global top five is higher.' : ''}`;
+          boardEl.innerHTML = boardHtml('TOP 5 · GLOBAL', sent.board) || boardHtml();
+          return;
+        }
+        const kept = save.persisted ? 'It is saved in this browser.' : 'It stays here until you close this page.';
+        status.textContent = `${sent.retryable ? 'The global board has not confirmed your score.' : 'The global board did not accept this score.'} ${kept}`;
+        retry.hidden = !sent.retryable;
+      };
+      retry.onclick = post;
+      post();
     };
   }
 
@@ -215,8 +219,7 @@ export function showResult({ container, title = 'GAME OVER', message = '', score
   const cBtn = overlay.querySelector('#result-close');
   if (rBtn) rBtn.onclick = restart;
   if (cBtn) cBtn.onclick = close;
-  const primary = overlay.querySelector('#initials-input') || rBtn || cBtn;
-  if (primary) setTimeout(() => primary.focus(), 30);
+  overlay.querySelector('#result-title').focus({ preventScroll: true });
 }
 
 /**
@@ -251,6 +254,10 @@ export function attachReady(root, onGo) {
   root.style.position = root.style.position || 'relative';
   root.appendChild(gate);
   gate.focus({ preventScroll: true });
+  return () => {
+    window.removeEventListener('keydown', onKey);
+    gate.remove();
+  };
 }
 
 /* ===========================================================================
