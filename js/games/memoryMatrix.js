@@ -141,8 +141,6 @@ export function renderMemoryMatrix(container, onClose) {
     } else {
       lives--;
       soundFx.playHit();
-      // Partial credit: 50% if mostly right
-      if (correct >= pattern.size - 1 && wrong <= 1) score += round * 5;
     }
 
     draw();

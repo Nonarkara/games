@@ -145,6 +145,17 @@ export function renderTrailMaking(container, onClose) {
  * Two shapes side by side. Decide SAME (one is rotated) or MIRROR (reflected).
  * 20 trials, 8s per trial. Score = max(0, correct*10 - wrong*5).
  * ======================================================================== */
+// Every shape must differ from its own mirror image under all four rotations.
+// The W staircase did not, so its mirror rounds had no right answer.
+export const ROTATION_SHAPES = [
+  [{x:0,y:0},{x:1,y:0},{x:2,y:0},{x:0,y:1}],     // L
+  [{x:0,y:0},{x:1,y:0},{x:2,y:0},{x:2,y:1}],     // J
+  [{x:0,y:0},{x:1,y:0},{x:1,y:1},{x:2,y:1}],     // S
+  [{x:0,y:1},{x:1,y:1},{x:1,y:0},{x:2,y:0}],     // Z
+  [{x:0,y:0},{x:1,y:0},{x:2,y:0},{x:3,y:0},{x:0,y:1}],   // long L (pentomino)
+  [{x:0,y:0},{x:1,y:0},{x:1,y:1},{x:2,y:1},{x:3,y:1}],   // N (pentomino)
+];
+
 export function renderMentalRotation(container, onClose) {
   start();
   function start() {
@@ -159,14 +170,7 @@ export function renderMentalRotation(container, onClose) {
     // Chiral shapes ONLY. A mirror-symmetric shape (O, T, I) reflects onto a
     // rotation of itself, which makes a MIRROR trial visually identical to a
     // SAME trial — the correct answer would be undecidable.
-    const SHAPES = [
-      [{x:0,y:0},{x:1,y:0},{x:2,y:0},{x:0,y:1}],     // L
-      [{x:0,y:0},{x:1,y:0},{x:2,y:0},{x:2,y:1}],     // J
-      [{x:0,y:0},{x:1,y:0},{x:1,y:1},{x:2,y:1}],     // S
-      [{x:0,y:1},{x:1,y:1},{x:1,y:0},{x:2,y:0}],     // Z
-      [{x:0,y:0},{x:1,y:0},{x:2,y:0},{x:3,y:0},{x:0,y:1}],   // long L (pentomino)
-      [{x:0,y:0},{x:0,y:1},{x:1,y:1},{x:1,y:2},{x:2,y:2}],   // W staircase (pentomino)
-    ];
+    const SHAPES = ROTATION_SHAPES;
     function rotate(shape, k) {
       let s = shape;
       for (let i = 0; i < k; i++) s = s.map(p => ({ x: -p.y, y: p.x }));

@@ -138,6 +138,13 @@ export function renderDualNBack(container, onClose) {
 /* ===========================================================================
  * 2. SCHULTE TABLE — find 1→25 as fast as your peripheral vision allows
  * ======================================================================== */
+// One point per second under a minute; past 50 seconds it tapers instead of
+// dropping to zero, so a slow first table still scores.
+export const schulteScore = (secs, errors) => {
+  const t = secs + errors * 2;
+  return Math.max(1, Math.round(t <= 50 ? 60 - t : 500 / t));
+};
+
 export function renderSchulteTable(container, onClose) {
   start();
 
@@ -207,7 +214,7 @@ export function renderSchulteTable(container, onClose) {
       const secs = (performance.now() - startedAt) / 1000;
       // Sub-25s is a strong adult time on a 5x5; errors cost 2s each.
       // Units match GAME_MAX (60): one point per second saved, errors cost two.
-      const score = Math.max(0, Math.round(60 - secs - errors * 2));
+      const score = schulteScore(secs, errors);
       showResult({
         container,
         title: secs < 25 ? 'FAST EYES' : 'TABLE CLEARED',

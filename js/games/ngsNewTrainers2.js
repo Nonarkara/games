@@ -470,6 +470,9 @@ function drawDots(svg, count, cx, cy) {
   }
 }
 
+// Two choices: without the penalty, mashing one button outscored looking.
+export const numberSenseScore = (correct, wrong) => Math.max(0, (correct - wrong) * 10);
+
 export function renderNumberSense(container, onClose) {
   start();
   function start() {
@@ -547,7 +550,7 @@ export function renderNumberSense(container, onClose) {
     function endGame() {
       clearTimeout(trialTimer);
       clearInterval(timer);
-      const score = correct * 10;
+      const score = numberSenseScore(correct, total - correct);
       const acc = total ? Math.round((correct / total) * 100) : 0;
       showResult({ container, title: 'NUMBER SENSE COMPLETE', message: `${correct}/${total} correct · ${acc}% accuracy.`, score, gameId: 'number-sense', tone: acc >= 70 ? 'win' : 'over', onRestart: start, onClose });
     }

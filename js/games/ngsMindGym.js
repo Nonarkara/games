@@ -268,6 +268,9 @@ export function digitFor(key, shape) {
   return key.get(shape) ?? null;
 }
 
+// A miss cancels a hit, so holding down one digit scores nothing.
+export const symbolScore = (correct, wrong) => Math.max(0, correct - wrong);
+
 export function renderSymbolCoding(container, onClose) {
   start();
   function start() {
@@ -336,7 +339,7 @@ export function renderSymbolCoding(container, onClose) {
         container,
         title: correct >= 55 ? 'FAST LOOKUP' : 'ROUND COMPLETE',
         message: `${correct} correct, ${wrong} missed in ${SECONDS}s. Speed here is lookup speed — it is the one score that moves with sleep and caffeine more than with practice.`,
-        score: correct,
+        score: symbolScore(correct, wrong),
         gameId: 'digit-symbol',
         tone: correct >= 55 ? 'win' : 'over',
         onRestart: () => start(),
@@ -439,6 +442,9 @@ export function pickReversiMove(board, player) {
   return best;
 }
 
+// Standard scoring: empty squares go to the winner, so a wipe-out is worth 64.
+export const reversiScore = ({ black, white }) => black > white ? 64 - white : black;
+
 export function renderReversi(container, onClose) {
   start();
   function start() {
@@ -492,7 +498,7 @@ export function renderReversi(container, onClose) {
         container,
         title: won ? 'BOARD IS YOURS' : black === white ? 'DEAD EVEN' : 'MACHINE TOOK IT',
         message: `${black}–${white}. Reversi punishes grabbing discs early: the pieces you own in the middle are the ones your opponent flips last.`,
-        score: black,
+        score: reversiScore({ black, white }),
         gameId: 'reversi',
         tone: won ? 'win' : 'over',
         onRestart: () => start(),

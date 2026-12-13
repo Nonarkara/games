@@ -272,6 +272,9 @@ function alphabeta2(board, depth, side, alpha, beta) {
 /* ──────────────────────────────────────────────────────────────────────────
  * Renderer
  * ──────────────────────────────────────────────────────────────────────── */
+// You play Black; the machine is White.
+export const goResult = ({ black, white }) => black > white ? { score: 1000, tone: 'win' } : { score: 200, tone: 'over' };
+
 export function renderGo(container, onClose) {
   start();
 
@@ -360,8 +363,7 @@ export function renderGo(container, onClose) {
       setTimeout(() => {
         showResult({
           container, title, message: msg,
-          gameId: 'go', score: score.white > score.black ? 1000 : 200,
-          tone: score.white > score.black ? 'win' : 'over',
+          gameId: 'go', ...goResult(score),
           onRestart: () => start(SIZE, LEVEL), onClose
         });
       }, 400);

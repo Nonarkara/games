@@ -40,6 +40,10 @@ const head = (icon, title, sub) => `
  * valid. The measure is the cueing effect: invalid-RT minus valid-RT. A
  * positive effect means attention really did move to the cued side.
  * ======================================================================== */
+// Right answers first, then speed. Paying for the cueing effect rewarded being
+// slow after a false cue, and an idle round still scored.
+export const posnerScore = (correct, meanMs) => correct ? Math.max(correct, Math.round(correct * 50 - meanMs)) : 0;
+
 export function renderPosnerCueing(container, onClose) {
   start();
 
@@ -73,7 +77,7 @@ export function renderPosnerCueing(container, onClose) {
           <div class="text-amber-400 text-3xl font-black select-none">+</div>
           <div id="pc-right" class="w-20 h-20 border-2 border-zinc-700 flex items-center justify-center"></div>
         </div>
-        <p id="pc-status" class="text-center text-amber-500/80 text-[11px] uppercase mt-3">Press SPACE to begin</p>
+        <p id="pc-status" class="text-center text-amber-500/80 text-[11px] uppercase mt-3">Tap a side to begin</p>
         <div class="flex justify-center gap-3 mt-3">
           <button id="pc-l" class="axiom-dpad-btn px-8 py-3">← LEFT</button>
           <button id="pc-r" class="axiom-dpad-btn px-8 py-3">RIGHT →</button>
@@ -110,8 +114,9 @@ export function renderPosnerCueing(container, onClose) {
           shownAt = performance.now();
           status.innerText = 'RESPOND';
           // Miss deadline: ignoring a target used to freeze the round forever.
+          const asked = trial;
           later(() => {
-            if (phase !== 'target') return;
+            if (phase !== 'target' || trial !== asked) return;
             phase = 'idle';
             errors++;
             container.querySelector('#pc-err').innerText = errors;
@@ -153,8 +158,7 @@ export function renderPosnerCueing(container, onClose) {
       kb.destroy();
       const mv = Math.round(mean(validRT)), mi = Math.round(mean(invalidRT));
       const effect = mi - mv;
-      // Score rewards speed and a real (positive) cueing effect; errors cost.
-      const score = Math.max(0, Math.round((700 - mv) + Math.max(0, effect) * 2 - errors * 25));
+      const score = posnerScore(validRT.length + invalidRT.length, mean([...validRT, ...invalidRT]));
       showResult({
         container,
         title: effect > 0 ? 'ATTENTION MOVED' : 'SESSION COMPLETE',

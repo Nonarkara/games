@@ -742,8 +742,8 @@ export const BRAIN_GUIDES = {
   'buzz-21': {
     label: 'Counting game', minutes: '2–5 min',
     practice: 'Count from 1 to 21. Each turn, advance by 1, 2, or 3. Whoever says 21 drinks.',
-    why: 'Classic bar game. The strategy is to leave your opponent a multiple of 4 (so any 1/2/3 lands on 20, 21, or 22).',
-    tip: 'The optimal move keeps the current count at 17, 13, 9, 5, or 1. Memorize the sequence.',
+    why: 'Classic bar game. Leave your opponent a multiple of 4 and you can always answer back to the next one, until they face 20.',
+    tip: 'Stop on 4, 8, 12, 16, then 20. The computer opens, so the first 4 is yours to take.',
     stack: ['thaler', 'kahneman', 'clear']
   },
   'truth-or-dare': {

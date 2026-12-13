@@ -13,8 +13,11 @@ import { ScopedKeyboard, showResult, attachReady } from '../ui.js';
 
 const FRAME = 'relative bg-black border border-amber-500/40 p-4 sm:p-6 text-white max-w-xl mx-auto font-mono-hud';
 
-export function scoreReactionGate({ hits, falseStarts, trials = 20 }) {
-  return Math.max(0, hits * 20 - falseStarts * 15 + Math.max(0, trials - hits - falseStarts) * 0);
+// 20 for a 200 ms tap, a point less per 50 ms after that, never under 5. A flat
+// 20 a hit gave every careful player the same 400.
+export function scoreReactionGate({ reactions, falseStarts }) {
+  const points = reactions.reduce((sum, ms) => sum + Math.max(5, Math.min(20, Math.round(24 - ms / 50))), 0);
+  return Math.max(0, points - falseStarts * 15);
 }
 
 export function isOneBackMatch(previous, current) {
@@ -134,7 +137,7 @@ export function renderReactionGate(container, onClose) {
       over = true;
       clearTimeout(waitTimer);
       const avg = reactions.length ? Math.round(reactions.reduce((a, b) => a + b, 0) / reactions.length) : 0;
-      const score = scoreReactionGate({ hits, falseStarts, trials: TRIALS });
+      const score = scoreReactionGate({ reactions, falseStarts });
       showResult({
         container,
         title: falseStarts === 0 && hits >= 16 ? 'CLEAN GATE' : 'SESSION COMPLETE',

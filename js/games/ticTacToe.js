@@ -92,6 +92,9 @@ export function easyMove(board, aiPlayer = 'O') {
   return empty[Math.floor(Math.random() * empty.length)];
 }
 
+// Perfect play can only draw in hard mode, so a draw has to beat a loss.
+export const ticTacToeScore = (wins, draws) => wins * 100 + draws * 40;
+
 export function renderTicTacToe(container, onClose) {
   let board = Array(9).fill(null);
   let playerWins = 0, cpuWins = 0, draws = 0;
@@ -175,7 +178,7 @@ export function renderTicTacToe(container, onClose) {
     pending = setTimeout(() => {
       const total = playerWins + cpuWins + draws;
       if (total >= 5) {
-        const score = playerWins * 100;
+        const score = ticTacToeScore(playerWins, draws);
         const title = playerWins > cpuWins ? 'STRATEGY WIN' : playerWins === cpuWins ? 'EVEN MATCH' : 'CPU HOLDS';
         showResult({
           container, title, message: `${playerWins}–${cpuWins}–${draws} across five rounds. In hard mode, perfect play means at best a draw — the lesson is detecting the pattern.`,

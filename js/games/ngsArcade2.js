@@ -599,7 +599,7 @@ export function renderConnectFour(container, onClose) {
           message: won
             ? `Beaten in ${moves} moves. It searched five plies with alpha-beta pruning and centre-first ordering — you out-planned an actual search tree.`
             : `${moves} moves. It looks five moves ahead and values blocking above building, so the trap is usually set two moves before you see it. Watch the centre column.`,
-          score: won ? Math.max(10, 200 - moves * 4) : 0,
+          score: won ? 200 - moves * 4 : title === 'DRAW' ? 10 : 0, // at most 21 moves, so a win is 116 or more
           gameId: 'connect-four',
           tone: won ? 'win' : (title === 'DRAW' ? 'draw' : 'over'),
           onRestart: () => { board = fresh(); over = false; moves = 0; render(); },

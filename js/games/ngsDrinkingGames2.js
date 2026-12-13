@@ -299,7 +299,9 @@ export function renderBuzz(container, onClose) {
   start();
   function start() {
     const TARGET = 21;
-    let current = 0, rounds = 0, playerWins = 0;
+    // The computer opens. From 0 its reply always reaches the next multiple of 4,
+    // and you could never win.
+    let current = 1 + Math.floor(Math.random() * 3), rounds = 0;
     let timer = null;
     function playerMove(advance) {
       current += advance;

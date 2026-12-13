@@ -306,7 +306,7 @@ function runTrivia(container, onClose, trivia) {
       title,
       message: msg,
       score,
-      gameId: `labs-${trivia.id}`,
+      gameId: 'non-trivial',
       tone,
       onRestart: () => runTrivia(container, onClose, trivia),
       onClose

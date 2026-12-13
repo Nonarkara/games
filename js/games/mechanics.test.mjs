@@ -3,7 +3,18 @@ import { readFileSync } from 'node:fs';
 import { applyToLMove, eyesMarkup, minimumToLMoves, prepareEyesTrial, TOL_CAPACITIES, wcstBucketFor } from './ngsNewTrainers3.js';
 import { higherLowerScore, renderTwoTruths, rideTheBusScore } from './ngsDrinkingGames2.js';
 import { minesweeperScore } from './casualArcade.js';
+import { posnerScore } from './ngsAttentionSuite.js';
+import { goResult } from './go.js';
+import { sudokuScore } from './sudoku.js';
+import { fifteenScore } from './openSourceGames.js';
+import { schulteScore } from './trainerGames.js';
+import { numberSenseScore } from './ngsNewTrainers2.js';
+import { symbolScore, reversiScore } from './ngsMindGym.js';
+import { ticTacToeScore } from './ticTacToe.js';
+import { memoryMatchBonus, wordSearchScore } from './kidsEdu.js';
+import { ROTATION_SHAPES } from './ngsNewTrainers.js';
 import { GAME_MAX } from '../../functions/_shared/games.js';
+import { SCORE_CUTS } from '../scoreReadouts.js';
 import {
   WAREHOUSE_LEVELS,
   lightsSolved,
@@ -196,8 +207,9 @@ function canMake24(values) {
 }
 MAKE_24_PUZZLES.forEach(numbers => assert.ok(canMake24(numbers), `Make 24 puzzle ${numbers.join(',')} must be solvable`));
 
-assert.equal(scoreReactionGate({ hits: 20, falseStarts: 0 }), 400);
-assert.equal(scoreReactionGate({ hits: 10, falseStarts: 4 }), 140);
+assert.equal(scoreReactionGate({ reactions: Array(20).fill(200), falseStarts: 0 }), 400);
+assert.ok(scoreReactionGate({ reactions: Array(20).fill(250), falseStarts: 0 }) > scoreReactionGate({ reactions: Array(20).fill(400), falseStarts: 0 }));
+assert.equal(scoreReactionGate({ reactions: Array(10).fill(200), falseStarts: 4 }), 140);
 assert.equal(isOneBackMatch(3, 3), true);
 assert.equal(isOneBackMatch(3, 4), false);
 assert.equal(isOneBackMatch(null, 0), false);
@@ -1195,4 +1207,43 @@ assert.ok(minesweeperScore(53, false) < minesweeperScore(54, true), 'a lost mine
 assert.ok(minesweeperScore(54, true) <= GAME_MAX.minesweeper);
 for (let d = 1; d <= 3; d++) assert.ok(rideTheBusScore(4, d) < rideTheBusScore(4, d - 1));
 for (let c = 1; c <= 4; c++) assert.ok(rideTheBusScore(c, c === 4 ? 3 : 4) > rideTheBusScore(c - 1, 4));
-console.log('scoring: Higher or Lower, Ride the Bus and Minesweeper reward better play, within the server ceiling');
+assert.equal(posnerScore(0, 0), 0, 'an idle round scores nothing');
+assert.ok(posnerScore(24, 300) > posnerScore(24, 340), 'slower answers never pay');
+for (let n = 1; n <= 24; n++) assert.ok(posnerScore(n, 400) > posnerScore(n - 1, 400));
+assert.ok(posnerScore(24, 0) <= GAME_MAX['posner-cueing']);
+assert.ok(goResult({ black: 50, white: 37.5 }).score > goResult({ black: 40, white: 47.5 }).score, 'Black is the player');
+for (const level of ['easy', 'medium', 'hard', 'expert']) {
+  assert.ok(sudokuScore(level, 600, 0) > sudokuScore(level, 1200, 0), 'a 10-minute grid beats a 20-minute one');
+  assert.ok(sudokuScore(level, 600, 0) > sudokuScore(level, 600, 1));
+  assert.ok(sudokuScore(level, 0, 0) <= GAME_MAX.sudoku);
+}
+assert.ok(fifteenScore(150, 180) > fifteenScore(250, 300) && fifteenScore(250, 300) > 50, 'ordinary solves are told apart');
+assert.ok(fifteenScore(0, 0) <= GAME_MAX['fifteen-puzzle']);
+for (let s = 1; s <= 300; s++) assert.ok(schulteScore(s, 0) <= schulteScore(s - 1, 0) && schulteScore(s, 0) > 0);
+assert.equal(schulteScore(0, 0), GAME_MAX['schulte-table']);
+assert.equal(numberSenseScore(60, 60), 0, 'mashing one side scores nothing');
+assert.equal(symbolScore(80, 640), 0, 'holding one digit scores nothing');
+assert.equal(reversiScore({ black: 20, white: 0 }), 64);
+assert.ok(reversiScore({ black: 33, white: 31 }) > reversiScore({ black: 31, white: 33 }));
+assert.ok(ticTacToeScore(0, 5) > ticTacToeScore(0, 4) && ticTacToeScore(1, 4) > ticTacToeScore(0, 5) && ticTacToeScore(5, 0) <= GAME_MAX['tic-tac-toe']);
+assert.ok(wordSearchScore(0) <= GAME_MAX['word-search'] && wordSearchScore(60) > wordSearchScore(90) && wordSearchScore(999) === 100);
+for (let m = 9; m <= 24; m++) assert.ok(memoryMatchBonus(m) < memoryMatchBonus(m - 1));
+assert.ok(160 + memoryMatchBonus(8) <= GAME_MAX['memory-match']);
+{
+  const turn = cells => cells.map(({ x, y }) => ({ x: -y, y: x }));
+  const key = cells => {
+    const left = Math.min(...cells.map(c => c.x)), top = Math.min(...cells.map(c => c.y));
+    return cells.map(c => `${c.x - left},${c.y - top}`).sort().join(' ');
+  };
+  for (const shape of ROTATION_SHAPES) {
+    let spun = shape;
+    const mirror = key(shape.map(({ x, y }) => ({ x: -x, y })));
+    for (let k = 0; k < 4; k++) { assert.notEqual(key(spun), mirror, 'a shape equal to its own mirror has no right answer'); spun = turn(spun); }
+  }
+}
+// Every verdict band has to be reachable, or the top one is a promise nobody can collect.
+// The toys score 0 or 1 and have no bands to climb.
+for (const [id, cuts] of Object.entries(SCORE_CUTS)) {
+  if (GAME_MAX[id] > 1) assert.ok(cuts[2] <= GAME_MAX[id], `${id}: top band ${cuts[2]} is above the ceiling ${GAME_MAX[id]}`);
+}
+console.log('scoring: better play never scores lower, idle and mashed rounds score nothing, bands and ceilings agree');

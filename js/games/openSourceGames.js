@@ -244,7 +244,7 @@ export function renderArcadePong(container, onClose) {
 
   function scoreText() {
     container.querySelector('#oss-score').textContent = `${playerScore}–${cpuScore}`;
-    container.querySelector('#oss-high').textContent = Math.max(high, playerScore * 100 - cpuScore * 25);
+    container.querySelector('#oss-high').textContent = Math.max(high, pongScore(playerScore, cpuScore));
   }
 
   function resetBall(direction) {
@@ -286,7 +286,7 @@ export function renderArcadePong(container, onClose) {
     cancelAnimationFrame(raf);
     const won = playerScore >= 7;
     // First to seven against ceiling 21: a 7-0 sweep is the perfect game.
-    const score = Math.max(0, playerScore * 3 - cpuScore);
+    const score = pongScore(playerScore, cpuScore);
     showResult({
       container,
       title: won ? 'MATCH WON' : 'CPU WINS',
@@ -552,6 +552,10 @@ function shuffleFifteen() {
   return order;
 }
 
+// People take 150–250 moves; the old 12 points a move put every one of them on the floor.
+export const fifteenScore = (moves, secs) => Math.max(50, Math.round(1500 - moves * 3 - secs));
+export const pongScore = (player, cpu) => Math.max(0, player * 3 - cpu);
+
 export function renderFifteenPuzzle(container, onClose) {
   const credit = { name: 'IMSHUBHAMSINGH / 15-PUZZLE', url: 'https://github.com/imshubhamsingh/15-puzzle' };
   let tiles = shuffleFifteen();
@@ -607,7 +611,7 @@ export function renderFifteenPuzzle(container, onClose) {
     paint();
     if (tiles.every((v, idx) => v === ((idx + 1) % 16))) {
       const secs = (performance.now() - startedAt) / 1000;
-      const score = Math.max(50, Math.round(2000 - moves * 12 - secs * 4));
+      const score = fifteenScore(moves, secs);
       high = Math.max(high, score);
       showResult({
         container,

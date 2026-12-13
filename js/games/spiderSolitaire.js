@@ -228,7 +228,7 @@ export function renderSpiderSolitaire(container, onClose) {
           showResult({
             container, title: 'NO MOVES',
             message: 'No legal moves remain and the stock is empty. New deal.',
-            gameId: 'spider-solitaire', score: 100,
+            gameId: 'spider-solitaire', score: state.foundations.filter(f => f.length).length * 10,
             tone: 'over',
             onRestart: () => start(), onClose
           });

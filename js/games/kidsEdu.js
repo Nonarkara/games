@@ -117,6 +117,9 @@ export function renderMathSafari(container, onClose) {
 /* ===========================================================================
  * 2. MEMORY MATCH MANIA
  * ======================================================================== */
+// 20 a pair, plus a bonus that still tells a 16-move game from a 22-move one.
+export const memoryMatchBonus = moves => Math.max(20, 500 - moves * 20);
+
 export function renderMemoryMatch(container, onClose) {
   start();
 
@@ -184,7 +187,7 @@ export function renderMemoryMatch(container, onClose) {
                 flipped = [];
                 score += 20;
                 if (matched.length === cards.length) {
-                  const bonus = Math.max(100 - moves * 5, 20);
+                  const bonus = memoryMatchBonus(moves);
                   const finalScore = score + bonus;
                   showResult({
                     container,
@@ -221,10 +224,14 @@ export function renderMemoryMatch(container, onClose) {
 /* ===========================================================================
  * 3. WORD SEARCH QUEST
  * ======================================================================== */
+// 100 for the five words, plus a point for every second under 200.
+export const wordSearchScore = secs => 100 + Math.max(0, Math.round(200 - secs));
+
 export function renderWordSearch(container, onClose) {
   start();
 
   function start() {
+    const startedAt = performance.now();
     const words = ['LION', 'TIGER', 'MATH', 'GAME', 'STAR'];
     const grid = [
       ['L', 'I', 'O', 'N', 'X'],
@@ -324,7 +331,7 @@ export function renderWordSearch(container, onClose) {
                 title: 'ALL WORDS FOUND!',
                 message: 'Vocabulary mastered.',
                 gameId: 'word-search',
-                score: 100,
+                score: wordSearchScore((performance.now() - startedAt) / 1000),
                 tone: 'win',
                 onRestart: () => start(),
                 onClose
