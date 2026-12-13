@@ -241,7 +241,8 @@ function renderHub(container, onClose) {
 function runTrivia(container, onClose, trivia) {
   // Shuffle questions so each play differs
   const qs = shuffle(trivia.questions).slice(0, 10);
-  let i = 0, score = 0, answered = false;
+  let i = 0, score = 0, answered = false, reveal = null;
+  container._beforeClose = () => clearTimeout(reveal);
 
   function renderQ() {
     answered = false;
@@ -273,7 +274,7 @@ function runTrivia(container, onClose, trivia) {
       </div>
     `;
     $('#labs-close', container).onclick = onClose;
-    $('#labs-back-hub', container).onclick = () => { soundFx.playClick(); renderHub(container, onClose); };
+    $('#labs-back-hub', container).onclick = () => { clearTimeout(reveal); soundFx.playClick(); renderHub(container, onClose); };
     container.querySelectorAll('.labs-option').forEach(btn => {
       btn.onclick = () => answer(parseInt(btn.dataset.idx, 10));
     });
@@ -291,7 +292,7 @@ function runTrivia(container, onClose, trivia) {
       if (n === q.correct) btn.classList.add('is-correct');
       else if (n === idx) btn.classList.add('is-wrong');
     });
-    setTimeout(() => { i++; if (i >= qs.length) return end(); renderQ(); }, 900);
+    reveal = setTimeout(() => { i++; if (i >= qs.length) return end(); renderQ(); }, 900);
   }
 
   function end() {

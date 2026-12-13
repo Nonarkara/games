@@ -216,9 +216,6 @@ export function bestMove(board, side, level = 'intermediate', prevBoard = null) 
   const moves = generateMoves(board, side, prevBoard);
   if (moves.length === 1) return moves[0]; // only pass
   if (level === 'beginner') {
-    // 30% pass when the board is mostly empty and there are many options
-    const filled = board.flat().filter(x => x).length;
-    if (filled < 4 && Math.random() < 0.05) return moves[0];
     const real = moves.slice(1);
     return real[Math.floor(Math.random() * real.length)];
   }
@@ -272,6 +269,13 @@ function alphabeta2(board, depth, side, alpha, beta) {
 /* ──────────────────────────────────────────────────────────────────────────
  * Renderer
  * ──────────────────────────────────────────────────────────────────────── */
+// White never ran out of moves, so a game could not be finished. It now passes
+// back when it is ahead, and always on your second pass.
+export function whitePassesBack(board, blackPasses) {
+  const { black, white } = scorePosition(board);
+  return white > black || blackPasses >= 2;
+}
+
 // You play Black; the machine is White.
 export const goResult = ({ black, white }) => black > white ? { score: 1000, tone: 'win' } : { score: 200, tone: 'over' };
 
@@ -315,7 +319,7 @@ export function renderGo(container, onClose) {
     function passMove() {
       if (over || thinking) return;
       prevBoard = board;
-      history.push({ board, turn, passes, captures: { ...captures } });
+      history.push({ board, turn, passes, captures: { ...captures }, pass: true });
       turn = turn === 'B' ? 'W' : 'B';
       moveCount++;
       passes++;
@@ -346,7 +350,8 @@ export function renderGo(container, onClose) {
       render();
       // Use a small delay so the player can see their move
       setTimeout(() => {
-        const m = bestMove(board, 'W', LEVEL, prevBoard);
+        const blackPasses = history.filter(h => h.pass && h.turn === 'B').length;
+        const m = passes === 1 && whitePassesBack(board, blackPasses) ? { pass: true } : bestMove(board, 'W', LEVEL, prevBoard);
         thinking = false;
         if (!m) { endGame(); return; }
         if (m.pass) passMove();
@@ -457,6 +462,7 @@ export function renderGo(container, onClose) {
               : LEVEL === 'intermediate'
                 ? 'Intermediate: white evaluates each legal move on territory, stones, and liberties, then picks the best.'
                 : 'Pro: white searches two moves ahead with positional evaluation. Solid mid-strength — not a tournament engine.'}
+            Pass when the borders are settled: White passes back if it is ahead, and your second pass always ends the game.
           </p>
         </div>`;
 

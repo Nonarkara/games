@@ -445,12 +445,17 @@ export function pickReversiMove(board, player) {
 // Standard scoring: empty squares go to the winner, so a wipe-out is worth 64.
 export const reversiScore = ({ black, white }) => black > white ? 64 - white : black;
 
+/** Who moves next: `player` if they can, else the other side, else null (game over). */
+export function reversiNext(board, player) {
+  return [player, player === 1 ? 2 : 1].find(side => reversiLegalMoves(board, side).length) ?? null;
+}
+
 export function renderReversi(container, onClose) {
   start();
   function start() {
     let board = newReversiBoard();
     const YOU = 1, CPU = 2;
-    let turn = YOU, busy = false, passes = 0;
+    let turn = YOU, busy = false;
 
     container.innerHTML = `
       <div class="${FRAME}">
@@ -506,12 +511,20 @@ export function renderReversi(container, onClose) {
       });
     }
 
-    function advance() {
-      const mine = reversiLegalMoves(board, turn);
-      if (mine.length) { passes = 0; return; }
-      passes += 1;
-      turn = turn === YOU ? CPU : YOU;
-      if (passes >= 2) finish();
+    // Hand the turn on. Either side may have to pass, more than once in a row.
+    function advance(to) {
+      const passed = reversiNext(board, to) !== to;
+      turn = reversiNext(board, to);
+      busy = turn === CPU;
+      draw();
+      if (turn === null) return finish();
+      turnEl.innerText = turn === YOU ? (passed ? 'MACHINE PASSES · YOUR MOVE' : 'YOUR MOVE')
+        : passed ? 'YOU PASS · NO LEGAL MOVE' : 'MACHINE THINKING';
+      if (turn === CPU) reply = setTimeout(() => {
+        board = applyReversi(board, pickReversiMove(board, CPU), CPU);
+        soundFx.playHit?.();
+        advance(YOU);
+      }, passed ? 1200 : 420);
     }
 
     function play(i) {
@@ -520,24 +533,11 @@ export function renderReversi(container, onClose) {
       if (!next) return;
       board = next;
       soundFx.playClick?.();
-      turn = CPU;
-      draw();
-      advance();
-      if (passes >= 2) return;
-      if (turn !== CPU) { turnEl.innerText = 'YOUR MOVE'; draw(); return; }
-      busy = true;
-      turnEl.innerText = 'MACHINE THINKING';
-      setTimeout(() => {
-        const m = pickReversiMove(board, CPU);
-        if (m != null) { board = applyReversi(board, m, CPU); soundFx.playHit?.(); }
-        turn = YOU;
-        busy = false;
-        advance();
-        turnEl.innerText = 'YOUR MOVE';
-        draw();
-        if (passes >= 2) finish();
-      }, 420);
+      advance(CPU);
     }
+
+    let reply = null;
+    container._beforeClose = () => clearTimeout(reply);
 
     container.querySelector('#close-game-btn').onclick = onClose;
     draw();

@@ -124,7 +124,7 @@ export function applyMove(state, move, mode) {
   // Check the run is movable
   const run = from.slice(from.length - move.count);
   for (let i = 1; i < run.length; i++) {
-    if (!run[i].up || run[i].v !== run[i - 1].v + 1) return state;
+    if (!run[i].up || run[i].v !== run[i - 1].v - 1) return state;
     if (mode === '4-suit' && run[i].s !== run[i - 1].s) return state;
   }
   const first = run[0];

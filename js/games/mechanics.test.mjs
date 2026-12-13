@@ -4,7 +4,11 @@ import { applyToLMove, eyesMarkup, minimumToLMoves, prepareEyesTrial, TOL_CAPACI
 import { higherLowerScore, renderTwoTruths, rideTheBusScore } from './ngsDrinkingGames2.js';
 import { minesweeperScore } from './casualArcade.js';
 import { posnerScore } from './ngsAttentionSuite.js';
-import { goResult } from './go.js';
+import { goResult, whitePassesBack } from './go.js';
+import { nBackSequence } from './ngsDailySuite.js';
+import { flankerPoints, goNoGoScore } from './trainerGames.js';
+import { reversiNext } from './ngsMindGym.js';
+import { applyMove as spiderMove } from './spiderSolitaire.js';
 import { sudokuScore } from './sudoku.js';
 import { fifteenScore } from './openSourceGames.js';
 import { schulteScore } from './trainerGames.js';
@@ -1207,10 +1211,10 @@ assert.ok(minesweeperScore(53, false) < minesweeperScore(54, true), 'a lost mine
 assert.ok(minesweeperScore(54, true) <= GAME_MAX.minesweeper);
 for (let d = 1; d <= 3; d++) assert.ok(rideTheBusScore(4, d) < rideTheBusScore(4, d - 1));
 for (let c = 1; c <= 4; c++) assert.ok(rideTheBusScore(c, c === 4 ? 3 : 4) > rideTheBusScore(c - 1, 4));
-assert.equal(posnerScore(0, 0), 0, 'an idle round scores nothing');
-assert.ok(posnerScore(24, 300) > posnerScore(24, 340), 'slower answers never pay');
-for (let n = 1; n <= 24; n++) assert.ok(posnerScore(n, 400) > posnerScore(n - 1, 400));
-assert.ok(posnerScore(24, 0) <= GAME_MAX['posner-cueing']);
+assert.equal(posnerScore(0, 24, 0), 0, 'an idle round scores nothing');
+assert.ok(posnerScore(24, 0, 300) > posnerScore(24, 0, 340), 'slower answers never pay');
+for (let n = 1; n <= 24; n++) assert.ok(posnerScore(n, 24 - n, 400) >= posnerScore(n - 1, 25 - n, 400));
+assert.ok(posnerScore(24, 0, 0) <= GAME_MAX['posner-cueing']);
 assert.ok(goResult({ black: 50, white: 37.5 }).score > goResult({ black: 40, white: 47.5 }).score, 'Black is the player');
 for (const level of ['easy', 'medium', 'hard', 'expert']) {
   assert.ok(sudokuScore(level, 600, 0) > sudokuScore(level, 1200, 0), 'a 10-minute grid beats a 20-minute one');
@@ -1240,6 +1244,44 @@ assert.ok(160 + memoryMatchBonus(8) <= GAME_MAX['memory-match']);
     const mirror = key(shape.map(({ x, y }) => ({ x: -x, y })));
     for (let k = 0; k < 4; k++) { assert.notEqual(key(spun), mirror, 'a shape equal to its own mirror has no right answer'); spun = turn(spun); }
   }
+}
+// Guessing or mashing must lose to slow, careful play.
+assert.ok(posnerScore(13, 11, 90) < posnerScore(24, 0, 900), 'one button all round loses to careful answers');
+assert.ok(12 * flankerPoints(true, 0) + 12 * flankerPoints(false) <= 0, 'one button all round nets nothing');
+assert.equal(goNoGoScore(27, 9, 0), 0, 'tapping everything scores nothing');
+assert.ok(goNoGoScore(27, 0, 0) >= SCORE_CUTS['go-nogo'][2]);
+for (const [trials, back, matches, options, id, streams] of [[20, 1, 8, 9, 'one-back', 1], [22, 2, 7, 8, 'dual-n-back', 2]]) {
+  for (let run = 0; run < 200; run++) {
+    const seq = nBackSequence(trials, back, matches, options);
+    assert.ok(seq.every(v => Number.isInteger(v) && v >= 0 && v < options));
+    assert.equal(seq.filter((v, t) => t >= back && v === seq[t - back]).length, matches);
+  }
+  assert.equal(matches * streams * 15, GAME_MAX[id]);
+  assert.ok(matches <= trials - back - matches, 'pressing every turn nets nothing');
+}
+// Every Reversi game reaches an end, with passes and full boards on the way.
+for (let game = 0; game < 200; game++) {
+  let board = newReversiBoard(), side = 1, turns = 0;
+  while ((side = reversiNext(board, side)) !== null) {
+    const moves = reversiLegalMoves(board, side);
+    board = applyReversi(board, side === 1 ? moves[Math.floor(Math.random() * moves.length)] : pickReversiMove(board, 2), side);
+    side = side === 1 ? 2 : 1;
+    assert.ok(++turns <= 60);
+  }
+  assert.ok(!reversiLegalMoves(board, 1).length && !reversiLegalMoves(board, 2).length);
+}
+{
+  const card = (v, up = true) => ({ v, s: '♠', up });
+  const state = { tableau: [[card(8), card(7), card(6)], [card(9)], ...Array.from({ length: 8 }, () => [])], stock: [], foundations: [] };
+  const moved = spiderMove(state, { fromCol: 0, count: 3, toCol: 1 }, '1-suit');
+  assert.deepEqual(moved.tableau[1].map(c => c.v), [9, 8, 7, 6], 'a run moves as one');
+}
+{
+  const empty = Array.from({ length: 9 }, () => Array(9).fill(null));
+  assert.equal(whitePassesBack(empty, 1), true, 'White is ahead on komi');
+  const black = empty.map((row, r) => row.map((_, c) => r === 4 ? 'B' : null));
+  assert.equal(whitePassesBack(black, 1), false, 'White plays on when behind');
+  assert.equal(whitePassesBack(black, 2), true, 'the second pass always ends it');
 }
 // Every verdict band has to be reachable, or the top one is a promise nobody can collect.
 // The toys score 0 or 1 and have no bands to climb.

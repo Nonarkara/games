@@ -36,7 +36,7 @@ export const GAME_MAX = Object.freeze({
   'memory-matrix': 1200,
 
   // TRAIN
-  'dual-n-back': 400,
+  'dual-n-back': 210, // 7 squares + 7 letters
   'digit-span': 20,
   // These two and anagram-scramble run until you miss, so the ceiling only has to clear real play.
   'stroop-match': 9999,
@@ -65,7 +65,7 @@ export const GAME_MAX = Object.freeze({
   'calibration': 100,
   'stop-signal': 150,
   'reaction-gate': 400,
-  'one-back': 400,
+  'one-back': 120, // 8 matches
   'oddball': 120, // 6 targets
   'backward-span': 20,
   'monty-hall': 150,

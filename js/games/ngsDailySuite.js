@@ -20,6 +20,24 @@ export function scoreReactionGate({ reactions, falseStarts }) {
   return Math.max(0, points - falseStarts * 15);
 }
 
+/** `trials` values in 0..options-1 where exactly `matches` repeat the one `back` turns ago. */
+export function nBackSequence(trials, back, matches, options) {
+  const spots = Array.from({ length: trials - back }, (_, i) => i + back);
+  for (let i = spots.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [spots[i], spots[j]] = [spots[j], spots[i]];
+  }
+  const repeat = new Set(spots.slice(0, matches));
+  const seq = [];
+  for (let t = 0; t < trials; t++) {
+    let value = Math.floor(Math.random() * options);
+    if (repeat.has(t)) value = seq[t - back];
+    else if (t >= back && value === seq[t - back]) value = (value + 1) % options;
+    seq.push(value);
+  }
+  return seq;
+}
+
 export function isOneBackMatch(previous, current) {
   return previous !== null && previous === current;
 }
@@ -166,12 +184,7 @@ export function renderOneBack(container, onClose) {
 
   function start() {
     const TRIALS = 20;
-    const seq = [];
-    for (let i = 0; i < TRIALS; i++) {
-      let pos = Math.floor(Math.random() * 9);
-      if (i > 0 && Math.random() < 0.35) pos = seq[i - 1];
-      seq.push(pos);
-    }
+    const seq = nBackSequence(TRIALS, 1, 8, 9); // always 8 matches
 
     let t = -1, hits = 0, falseAlarms = 0, misses = 0, claimed = false, timer = null, score = 0;
 
@@ -205,9 +218,9 @@ export function renderOneBack(container, onClose) {
       if (isOneBackMatch(seq[t - 1], seq[t])) {
         hits++; score += 15; soundFx.playCoin();
       } else {
-        falseAlarms++; score = Math.max(0, score - 5); soundFx.playHit();
+        falseAlarms++; score -= 15; soundFx.playHit();
       }
-      scoreEl.textContent = score;
+      scoreEl.textContent = Math.max(0, score);
     }
 
     function step() {
@@ -232,7 +245,7 @@ export function renderOneBack(container, onClose) {
         container,
         title: acc >= 70 ? 'HOLDING THE LAST SQUARE' : 'SESSION COMPLETE',
         message: `${hits} hits · ${falseAlarms} false alarms · ${misses} missed matches. This is Dual N-Back with one square and one turn — the same muscle, less load.`,
-        score,
+        score: Math.max(0, score),
         gameId: 'one-back',
         tone: acc >= 70 ? 'win' : 'over',
         onRestart: start,

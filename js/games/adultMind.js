@@ -232,6 +232,7 @@ export function renderBlackjack(container, onClose) {
             <button id="deal-btn" class="w-full py-4 bg-amber-600 hover:bg-amber-500 text-black font-black text-base uppercase tracking-wider">
               🃏 DEAL CARDS ($${bet})
             </button>
+            ${handsPlayed ? `<button id="cash-out" class="w-full py-3 mt-3 bg-zinc-900 text-amber-400 font-bold text-sm border border-amber-500/40">CASH OUT · PEAK $${peak}</button>` : ''}
           ` : `
             <div class="flex justify-center gap-4">
               <button id="hit-btn" class="w-1/2 py-4 bg-amber-600 hover:bg-amber-500 text-black font-black text-base tracking-wider ${gameState !== 'playing' ? 'opacity-40 pointer-events-none' : ''}">
@@ -252,6 +253,7 @@ export function renderBlackjack(container, onClose) {
       };
 
       if (gameState === 'betting') {
+        if (handsPlayed) container.querySelector('#cash-out').onclick = () => cashOut('CASHED OUT');
         container.querySelector('#bet-down').onclick = () => { bet = Math.max(Math.min(25, bankroll), bet - 25); render(); };
         container.querySelector('#bet-up').onclick = () => { bet = Math.min(bankroll, bet + 25); render(); };
 
@@ -279,6 +281,7 @@ export function renderBlackjack(container, onClose) {
         };
       } else {
         container.querySelector('#hit-btn').onclick = () => {
+          if (gameState !== 'playing') return;
           soundFx.playClick();
           playerHand.push(drawCard());
           const pt = getHandTotal(playerHand);
@@ -295,6 +298,7 @@ export function renderBlackjack(container, onClose) {
         };
 
         container.querySelector('#stand-btn').onclick = () => {
+          if (gameState !== 'playing') return;
           soundFx.playClick();
           // Dealer draws to 17. Lock the buttons: each extra STAND used to
           // start another dealer and pay the same hand again.
@@ -345,7 +349,7 @@ export function renderBlackjack(container, onClose) {
       }, delay);
     }
 
-    // The session's peak bankroll is the score, whether you leave or go broke.
+    // The session's peak bankroll is the score, whether you cash out or go broke.
     function cashOut(title) {
       clearInterval(drawInterval);
       clearTimeout(nextHand);

@@ -311,6 +311,7 @@ await Promise.all(Array.from({ length: 6 }, async () => {
       const r = await play(id);
       const listed = QUICK_ROUND_SECONDS[id];
       if (listed && r.seconds > QUICK_LIMIT_SECONDS) throw new Error(`${id}: took ${r.seconds}s but Quick Play promises ${QUICK_LIMIT_SECONDS}s`);
+      if (listed && pace === 1 && r.seconds > listed + 5) throw new Error(`${id}: took ${r.seconds}s, listed ${listed}s`);
       console.log(`${id}: ${r.seconds}s, ${r.taps} taps, score ${r.score}${listed ? ` (listed ${listed}s)` : ''} · ${r.detail}`);
     } catch (error) { failed++; console.log(`FAIL ${id}: ${error.message.split('\n')[0]}`); }
   }

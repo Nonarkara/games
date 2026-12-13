@@ -42,7 +42,11 @@ const head = (icon, title, sub) => `
  * ======================================================================== */
 // Right answers first, then speed. Paying for the cueing effect rewarded being
 // slow after a false cue, and an idle round still scored.
-export const posnerScore = (correct, meanMs) => correct ? Math.max(correct, Math.round(correct * 50 - meanMs)) : 0;
+// A wrong side cancels a right one, so tapping one button all round earns nothing.
+export const posnerScore = (correct, errors, meanMs) => {
+  const net = correct - errors;
+  return net > 0 ? Math.max(net, Math.round(net * 50 - meanMs)) : 0;
+};
 
 export function renderPosnerCueing(container, onClose) {
   start();
@@ -158,7 +162,7 @@ export function renderPosnerCueing(container, onClose) {
       kb.destroy();
       const mv = Math.round(mean(validRT)), mi = Math.round(mean(invalidRT));
       const effect = mi - mv;
-      const score = posnerScore(validRT.length + invalidRT.length, mean([...validRT, ...invalidRT]));
+      const score = posnerScore(validRT.length + invalidRT.length, errors, mean([...validRT, ...invalidRT]));
       showResult({
         container,
         title: effect > 0 ? 'ATTENTION MOVED' : 'SESSION COMPLETE',
@@ -197,7 +201,7 @@ export function renderChangeBlindness(container, onClose) {
     const PALETTE = ['#f59e0b', '#e6edf3', '#6b7785', '#3fb950', '#f85149', '#9aa7b5'];
     let round = 0, score = 0, found = 0;
     let gridA = [], changeIdx = 0, showingA = true;
-    let flicker = null, startedAt = 0, roundTimer = null;
+    let flicker = null, startedAt = 0, roundTimer = null, gap = null, locked = false;
     const ROUND_MS = 20000;
 
     container.innerHTML = `
@@ -213,7 +217,7 @@ export function renderChangeBlindness(container, onClose) {
           <div><span id="cb-time" class="text-white">20.0</span>s</div>
         </div>
         <div id="cb-grid" class="grid gap-1.5 bg-zinc-950 border border-amber-500/40 p-3"
-             style="grid-template-columns:repeat(${COLS},1fr)"></div>
+             style="grid-template-columns:repeat(${COLS},minmax(0,1fr))"></div>
       </div>`;
 
     const gridEl = container.querySelector('#cb-grid');
@@ -221,7 +225,7 @@ export function renderChangeBlindness(container, onClose) {
 
     function paint(cells) {
       gridEl.innerHTML = cells.map((c, i) =>
-        `<button class="cb-cell aspect-square min-h-[44px] border border-zinc-800" data-i="${i}" style="background:${c}"></button>`
+        `<button class="cb-cell aspect-square border border-zinc-800" data-i="${i}" style="background:${c}"></button>`
       ).join('');
       gridEl.querySelectorAll('.cb-cell').forEach(b => {
         b.onclick = () => guess(parseInt(b.dataset.i, 10));
@@ -230,13 +234,14 @@ export function renderChangeBlindness(container, onClose) {
 
     function blank() {
       gridEl.innerHTML = Array.from({ length: N }, () =>
-        `<div class="aspect-square min-h-[44px] border border-zinc-900" style="background:#0a0e14"></div>`
+        `<div class="aspect-square border border-zinc-900" style="background:#0a0e14"></div>`
       ).join('');
     }
 
     function newRound() {
       round++;
       if (round > ROUNDS) return end();
+      locked = false;
       container.querySelector('#cb-round').innerText = round;
       gridA = Array.from({ length: N }, () => PALETTE[Math.floor(Math.random() * PALETTE.length)]);
       changeIdx = Math.floor(Math.random() * N);
@@ -267,6 +272,7 @@ export function renderChangeBlindness(container, onClose) {
     }
 
     function guess(i) {
+      if (locked) return; // the found square stays on screen until the next round
       if (i === changeIdx) {
         const secs = (performance.now() - startedAt) / 1000;
         score += Math.max(20, Math.round(200 - secs * 8));
@@ -281,12 +287,16 @@ export function renderChangeBlindness(container, onClose) {
     }
 
     function nextRound() {
-      clearInterval(flicker); clearInterval(roundTimer);
-      setTimeout(newRound, 350);
+      locked = true;
+      stop();
+      gap = setTimeout(newRound, 350);
     }
 
+    function stop() { clearInterval(flicker); clearInterval(roundTimer); clearTimeout(gap); }
+    container._beforeClose = stop;
+
     function end() {
-      clearInterval(flicker); clearInterval(roundTimer);
+      stop();
       showResult({
         container,
         title: found >= 4 ? 'SHARP EYES' : 'SESSION COMPLETE',
@@ -299,9 +309,7 @@ export function renderChangeBlindness(container, onClose) {
       });
     }
 
-    container.querySelector('#close-game-btn').onclick = () => {
-      clearInterval(flicker); clearInterval(roundTimer); onClose();
-    };
+    container.querySelector('#close-game-btn').onclick = () => { stop(); onClose(); };
     newRound();
   }
 }

@@ -174,7 +174,7 @@ export const BRAIN_GUIDES = {
     label: 'Read shape, weight, and timing', minutes: '20–90 min',
     practice: 'After every move, count your liberties, then your opponent\u2019s. A group with one liberty is dying.',
     why: 'Go is the deepest bounded-rationality task we ship. The branching factor is wider than chess, and the evaluation function is positional, not just material. The skill is reading shape at a glance.',
-    tip: 'Corners first, then sides, then centre. An empty corner is worth more than a centre stone; an enemy corner is worth attacking before they settle.',
+    tip: 'Corners first, then sides, then centre. An empty corner is worth more than a centre stone; an enemy corner is worth attacking before they settle. When the borders are settled, pass. White passes back if it is ahead, and your second pass always ends the game.',
     stack: ['kahneman', 'neuroplasticity', 'clear']
   },
   'ear-trainer': {

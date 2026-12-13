@@ -18,10 +18,10 @@ export const QUICK_ROUND_SECONDS = Object.freeze({
   oddball: 25,
   'one-back': 40,
   'dual-n-back': 55,
-  'posner-cueing': 60,
+  'posner-cueing': 70,
   'stop-signal': 45,
   'reaction-gate': 100,
-  'change-blindness': 120,
+  'change-blindness': 125,
   'mental-rotation': 160,
   // no clock: measured at a slow pace
   flanker: 50,
