@@ -2513,7 +2513,7 @@ export function renderPaperSoccer(container, onClose) {
     // Status / instruction line below scoreboard
     ctx.fillStyle = INK;
     ctx.font = '10px "JetBrains Mono", monospace';
-    ctx.fillText(prompt, map.cssW / 2, 42);
+    ctx.fillText(prompt, map.cssW / 2, 42, map.cssW - 8);
 
     if (state.log && !celebration) {
       ctx.fillStyle = AMBER;

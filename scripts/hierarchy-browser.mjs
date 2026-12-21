@@ -18,15 +18,34 @@ try {
   assert.ok(metrics.primary<400,'quick play must be visible without scrolling');
   assert.ok(metrics.first<height,'browsing starts inside first screen');
   assert.ok(metrics.nameBottom<height,'a real game name, not just card chrome, must be visible');
-  assert.ok(metrics.intro<400,'intro is not a second screen');
+  // The start tile now shares its rows with two other tiles, so its ceiling is a share of the screen.
+  assert.ok(metrics.intro<height*.6,'the tiles leave room to browse on the first screen');
   assert.ok(metrics.title/metrics.secondary>=1.5,'headline must outrank featured title');
   assert.equal(metrics.overflow,false);
+  // Boarding-pass law: size follows rank, and nothing unranked is louder than an answer.
+  const loudness=()=>page.evaluate(()=>{
+   const size=e=>parseFloat(getComputedStyle(e).fontSize),scope=document.querySelector('[data-hierarchy]');
+   const ranks=[1,2,3].map(n=>{const e=scope.querySelector(`[data-rank="${n}"]`),r=e.getBoundingClientRect();return {size:size(e),seen:r.top>=0&&r.bottom<=innerHeight}});
+   const rest=[...scope.querySelectorAll('*')].filter(e=>!e.closest('[data-rank]')&&e.offsetHeight&&[...e.childNodes].some(n=>n.nodeType===3&&n.data.trim())).map(size);
+   return ranks.every(r=>r.seen)&&ranks[0].size>ranks[1].size&&ranks[1].size>=ranks[2].size&&Math.max(...rest)<=ranks[2].size;
+  });
+  assert.ok(await loudness(),'size follows rank on the first screen');
+  await page.locator('.daily-date').evaluate(e=>{e.style.display='block';e.style.fontSize='28px'});
+  assert.equal(await loudness(),false,'an unranked label louder than an answer must fail');
+  await page.locator('.daily-date').evaluate(e=>e.removeAttribute('style'));
+  // Tiles: start is the largest, the house game second.
+  const areas=await page.evaluate(()=>['.attract-hero','.attract-feature','.daily-strip'].map(s=>{const r=document.querySelector(s).getBoundingClientRect();return Math.round(r.width*r.height)}));
+  assert.ok(areas[0]>areas[1]&&areas[0]>areas[2],'the start tile is the largest');
+  assert.ok(await page.locator('button[data-wing=train]').evaluate(e=>e.getBoundingClientRect().width>40),'room tabs are visible');
+  const art=()=>page.locator('.attract-feature').evaluate(e=>e.dataset.game);
+  const before=await art();await page.locator('.select-row').nth(1).hover();
+  assert.equal(await art(),before,'passing over the list does not change a tile');
   assert.equal(await page.locator('[data-discovery=recommended]').isVisible(),false);
   await page.screenshot({path:`/tmp/hierarchy-final-${width}.png`});
   if(width===1024) {
    // Restore the legacy 540px hero floor, not a made-up failure size.
    await page.locator('.attract-hero').evaluate(e=>e.style.minHeight='540px');
-   assert.ok(await page.locator('.attract-hero').evaluate(e=>e.getBoundingClientRect().height>=400),'original expanded intro must fail budget');
+   assert.ok(await page.locator('.attract-hero').evaluate(e=>e.getBoundingClientRect().height>=innerHeight*.6),'original expanded intro must fail budget');
    await page.locator('.attract-hero').evaluate(e=>e.style.minHeight='');
   }
   await page.locator('[data-discovery=quick]').click();
