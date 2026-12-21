@@ -243,7 +243,6 @@ export { gamesCatalog };
 class NgsApp {
   constructor() {
     this.activeWing = 'train';
-    this.wingChosen = false;
     this.focusChosen = false;
     this.searchQuery = '';
     // No seeded focus: the hero opens on the house game (see featuredGame).
@@ -342,35 +341,9 @@ class NgsApp {
     return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   }
 
+  // Always the house game: a tile that changes its subject has no rank.
   featuredGame() {
-    const pool = this.filteredGames();
-    // The marquee cabinet. Paper Soccer is the house game — designed and built
-    // here, not adapted — so it holds the hero on the landing view. It lives in
-    // ARCADE while the floor opens on TRAIN, so this looks past the room
-    // filter, and it sits above the focus check because renderGameBay pulls an
-    // unchosen focus onto the first visible cart before the hero ever renders.
-    // Any deliberate pick — a room, a search, a cartridge — takes the hero back.
-    // Personalised picks still drive the recommended strip.
-    if (!this.wingChosen && !this.focusChosen && !this.searchQuery.trim()) {
-      const house = gamesCatalog.find(g => g.id === 'paper-soccer');
-      if (house) return house;
-    }
-    if (this.focusId) {
-      const focused = pool.find(g => g.id === this.focusId);
-      if (focused) return focused;
-    }
-    if (AnalyticsService.hasHistory()) {
-      const rec = AnalyticsService.getRecommendations(gamesCatalog, 1)[0];
-      if (rec && pool.some(g => g.id === rec.id)) return rec;
-    }
-    // First visit: rotate a short cart (≤ ~5 min), not Dual N-Back.
-    const shortIds = ['reaction-gate', 'one-back', 'digit-span', 'flanker', 'oddball'];
-    const day = Math.floor(Date.now() / 86400000);
-    const prefer = shortIds[day % shortIds.length];
-    return pool.find(g => g.id === prefer)
-      || pool.find(g => g.id === 'digit-span')
-      || pool[0]
-      || gamesCatalog.find(g => g.id === 'digit-span');
+    return gamesCatalog.find(g => g.id === 'paper-soccer');
   }
 
   renderRailMeta() {
@@ -435,7 +408,7 @@ class NgsApp {
       <div class="arcade-tools">
         <label class="arcade-search">
           <span>FIND</span>
-          <input id="search-input" type="search" placeholder="colour, pacman, chess, memory…" value="${this.searchQuery}" aria-label="Search games" />
+          <input id="search-input" type="search" placeholder="${innerWidth <= 480 ? 'Find' : 'colour, pacman, chess, memory…'}" value="${this.searchQuery}" aria-label="Search games" />
         </label>
         <p class="arcade-play-count"${stats.gamesPlayed ? '' : ' hidden'}><b id="played-count">${stats.gamesPlayed || 0}</b><span>PLAYS</span></p>
         <button id="research-link" class="arcade-research-link" type="button" aria-label="Open Research">RESEARCH</button>
@@ -468,8 +441,7 @@ class NgsApp {
             <span class="daily-title">${game.title}</span>
             <span class="daily-meta">${getBrainGuide(game).minutes}</span>
           </button></li>`).join('')}
-      </ol>
-      <p class="daily-note">The same five for everyone. Miss a day and nothing is lost: there is no streak to break.</p>`;
+      </ol>`;
     el.querySelectorAll('[data-game]').forEach(b => {
       b.onclick = () => this.launchGame(b.dataset.game);
     });
@@ -480,7 +452,6 @@ class NgsApp {
     if (!el) return;
     const feature = this.featuredGame();
     const high = feature ? StorageService.getHighScore(feature.id) : 0;
-    const wingLabel = this.activeWing === 'all' ? 'the full floor' : (WING_META[this.activeWing]?.title || this.activeWing);
     const guide = feature ? getBrainGuide(feature) : null;
 
     // The car remembers where you parked. A returning player came back for
@@ -528,10 +499,8 @@ class NgsApp {
       </figure>
       ${feature ? `
         <button type="button" class="attract-feature" data-game="${feature.id}" aria-label="Load ${feature.title}">
-          <span class="attract-feature-art">${feature.id === 'paper-soccer'
-            ? '<img src="./public/paper-soccer-hero.webp" width="1600" height="685" alt="" decoding="async" />'
-            : spriteImg(feature.id, 'cart-sprite cart-sprite--hero')}</span>
-          <span class="attract-feature-kicker">${feature.id === 'paper-soccer' ? 'The house game' : `From ${wingLabel}`}</span>
+          <span class="attract-feature-art"><img src="./public/paper-soccer-hero.webp" width="1600" height="685" alt="" decoding="async" /></span>
+          <span class="attract-feature-kicker">The house game</span>
           <span class="attract-feature-title" data-rank="3">${feature.title}</span>
           <span class="attract-feature-skill">${feature.desc}</span>
           <span class="attract-feature-cta">${guide.minutes}${high ? ` · best ${high}` : ''}<b>Play →</b></span>
@@ -972,7 +941,6 @@ class NgsApp {
       if (wingBtn) {
         soundFx.playClick();
         this.activeWing = wingBtn.dataset.wing;
-        this.wingChosen = true;
         this.focusId = null;
         this.renderWingBar();
         this.renderGameBay();

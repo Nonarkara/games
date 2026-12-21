@@ -36,7 +36,12 @@ try {
   // Tiles: start is the largest, the house game second.
   const areas=await page.evaluate(()=>['.attract-hero','.attract-feature','.daily-strip'].map(s=>{const r=document.querySelector(s).getBoundingClientRect();return Math.round(r.width*r.height)}));
   assert.ok(areas[0]>areas[1]&&areas[0]>areas[2],'the start tile is the largest');
-  assert.ok(await page.locator('button[data-wing=train]').evaluate(e=>e.getBoundingClientRect().width>40),'room tabs are visible');
+  if(width>=768) assert.ok(areas[1]>areas[2],'the house game outranks the daily list');
+  const tabs=()=>page.locator('.cabinet-wings').evaluate(e=>e.clientWidth>=e.scrollWidth);
+  assert.ok(await tabs(),'every room tab is visible');
+  await page.locator('.cabinet-wings').evaluate(e=>e.style.flex='0 1 0%');
+  assert.equal(await tabs(),false,'the collapsed tab row must fail');
+  await page.locator('.cabinet-wings').evaluate(e=>e.style.flex='');
   const art=()=>page.locator('.attract-feature').evaluate(e=>e.dataset.game);
   const before=await art();await page.locator('.select-row').nth(1).hover();
   assert.equal(await art(),before,'passing over the list does not change a tile');
@@ -62,6 +67,7 @@ try {
   assert.equal(await page.locator('button[data-wing=labs]').getAttribute('aria-pressed'),'true');
   await page.locator('#search-input').fill('pirate');
   assert.ok(await page.locator('.select-row').count()>=1);
+  assert.equal(await page.locator('.attract-feature').getAttribute('data-game'),'paper-soccer','a search never replaces the house game');
   await page.locator('#search-input').fill('zzzzqx');
   await page.locator('.cabinet-empty').waitFor();
   await page.locator('#search-input').fill('');
