@@ -95,7 +95,7 @@ export function renderMentalMathPro(container, onClose) {
       <div class="${FRAME}">
         <div class="flex justify-between items-center mb-4">
           <div>
-            <p class="stage-line">Parse the words · 45-second sprint</p>
+            <p class="stage-line">Read the sum in words and type the answer. 45 seconds</p>
           </div>
           ${closeButton()}
         </div>

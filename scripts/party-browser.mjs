@@ -42,4 +42,6 @@ for (const width of [390,768,1024,1280,1440]) {
  }
  assert.deepEqual(errors,[]); await page.close(); console.log('party browser passes',width);
 }
-await browser.close();
+// Chrome can stall while closing when several checks run at once.
+await Promise.race([browser.close(), new Promise(done => setTimeout(done, 5000))]);
+process.exit(0);

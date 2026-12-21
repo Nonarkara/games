@@ -154,7 +154,7 @@ export function renderVerbalFluency(container, onClose) {
 
     container.innerHTML = `
       <div class="${FRAME}">
-        ${head('CATEGORY FLUENCY', 'Neuropsych staple · retrieval under a clock')}
+        ${head('CATEGORY FLUENCY', 'Type as many as you can before the clock stops')}
         <div class="stage-line text-center mb-3">
           Name as many as you can in ${SECONDS} seconds. Type one, press ENTER, keep going.
           Only words on this cartridge's list count — a real clinic has a human to judge
@@ -164,7 +164,7 @@ export function renderVerbalFluency(container, onClose) {
           <div>COUNT <span id="vf-count" class="text-amber-400 text-base">0</span></div>
           <div>TIME <span id="vf-time" class="text-white text-base">${SECONDS}</span>s</div>
         </div>
-        <p class="text-center note-text text-amber-500/80 uppercase mb-1">Name as many as you can</p>
+        <p class="text-center note-text text-amber-500/80 mb-1">Name as many as you can</p>
         <h3 id="vf-cat" class="text-center text-2xl font-black text-amber-400 tracking-wider mb-3">${set.name}</h3>
         <input id="vf-in" type="text" autocomplete="off" autocapitalize="off" spellcheck="false"
           class="w-full bg-zinc-950 border border-amber-500/40 p-3 text-center text-lg text-white"
@@ -269,7 +269,7 @@ export function renderSymbolCoding(container, onClose) {
 
     container.innerHTML = `
       <div class="${FRAME}">
-        ${head('SYMBOL CODING', 'Processing speed · the key never leaves the screen')}
+        ${head('SYMBOL CODING', 'Find the shape in the key and enter its number')}
         <div class="stage-line text-center mb-3">
           Read the key, type the digit for the shape shown. Nothing to memorise —
           this only measures how fast you can look it up and move.
@@ -290,7 +290,7 @@ export function renderSymbolCoding(container, onClose) {
         <div class="grid grid-cols-9 gap-1">
           ${[1,2,3,4,5,6,7,8,9].map(d => `<button class="sc-key axiom-dpad-btn py-3" data-d="${d}">${d}</button>`).join('')}
         </div>
-        <p class="text-center note-text text-amber-500/80 uppercase mt-3"><span class="hint-touch">Tap a number</span><span class="hint-keys">Use the keyboard</span></p>
+        <p class="text-center note-text text-amber-500/80 mt-3"><span class="hint-touch">Tap a number</span><span class="hint-keys">Use the keyboard</span></p>
       </div>`;
 
     const shapeEl = container.querySelector('#sc-shape');
@@ -446,7 +446,7 @@ export function renderReversi(container, onClose) {
 
     container.innerHTML = `
       <div class="${FRAME}">
-        ${head('REVERSI', 'Othello 1883 · corners are forever')}
+        ${head('REVERSI', 'Trap their discs between yours to flip them. Corners never flip back')}
         <div class="stage-line text-center mb-3">
           Trap a line of the machine's discs between two of yours and the whole line turns.
           Most discs at the end wins. Take corners — nothing can ever flip them back.
@@ -457,7 +457,7 @@ export function renderReversi(container, onClose) {
           <div>CPU <span id="rv-cpu" class="text-white text-base">2</span></div>
         </div>
         <div id="rv-grid" class="grid grid-cols-8 gap-[2px] bg-amber-500/30 p-[2px] max-w-[360px] mx-auto"></div>
-        <p class="text-center note-text text-amber-500/80 uppercase mt-3">Dotted square = a legal move</p>
+        <p class="text-center note-text text-amber-500/80 mt-3">Dotted square = a legal move</p>
       </div>`;
 
     const gridEl = container.querySelector('#rv-grid');
@@ -605,7 +605,7 @@ export function renderDotsBoxes(container, onClose) {
 
     container.innerHTML = `
       <div class="${FRAME}">
-        ${head('DOTS AND BOXES', 'Close the fourth side, keep the turn')}
+        ${head('DOTS AND BOXES', 'Draw a line. Close a box and you go again')}
         <div class="stage-line text-center mb-3">
           Draw one line per turn. Close a box and it is yours — and you go again.
           Late on, the trick is to hand over a small chain so you are given a big one.
@@ -899,7 +899,7 @@ export function renderPegSolitaire(container, onClose) {
 
     container.innerHTML = `
       <div class="${FRAME}">
-        ${head('PEG SOLITAIRE', 'Jump to remove · 32 down to 1')}
+        ${head('PEG SOLITAIRE', 'Jump one peg over another to remove it. Leave just one')}
         <div class="stage-line text-center mb-3">
           Tap a peg, then tap an empty hole two squares away in a straight line —
           the peg you jump over comes off. One peg left is a solved board. Two is close.
@@ -910,7 +910,7 @@ export function renderPegSolitaire(container, onClose) {
           <button id="pg-undo" class="axiom-dpad-btn px-3 py-1 note-text">RESTART</button>
         </div>
         <div id="pg-grid" class="grid grid-cols-7 gap-1 max-w-[300px] mx-auto"></div>
-        <p class="text-center note-text text-amber-500/80 uppercase mt-3">Amber ring = selected peg</p>
+        <p class="text-center note-text text-amber-500/80 mt-3">Amber ring = selected peg</p>
       </div>`;
 
     const gridEl = container.querySelector('#pg-grid');

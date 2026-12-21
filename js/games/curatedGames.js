@@ -139,7 +139,7 @@ export function renderPatternBreaker(container, onClose) {
           <div class="flex justify-between items-center mb-4">
             <div class="flex items-center gap-3">
               <div>
-                <p class="stage-line">Work out the hidden path. Adapted from BreakLock (MIT)</p>
+                <p class="stage-line">Find the hidden path of four joined cells</p>
               </div>
             </div>
             <button id="close-game-btn" class="axiom-close-btn" style="flex-shrink:0">✕ TERMINATE</button>
@@ -162,15 +162,14 @@ export function renderPatternBreaker(container, onClose) {
                 }).join('')}
               </div>
               <div class="note-text text-zinc-400 leading-relaxed">
-                Tap adjacent cells<br/>
-                TO BUILD A ${PATH_LEN}-NODE PATH<br/>
-                <span class="text-amber-500">●</span> RIGHT POS &nbsp; <span class="text-zinc-400">◐</span> WRONG POS
+                Tap ${PATH_LEN} joined cells<br/>
+                <span class="text-amber-500">●</span> Right place<br/> <span class="text-zinc-400">◐</span> Wrong place
               </div>
             </div>
 
             <div class="flex-1 overflow-y-auto" style="max-height:240px">
               <div class="text-xs text-amber-500 font-bold mb-2">Guess log</div>
-              ${history.length === 0 ? `<div class="text-xs text-zinc-600">No attempts yet.</div>` : history.map((h, i) => `
+              ${history.length === 0 ? `<div class="text-xs text-zinc-400">No attempts yet.</div>` : history.map((h, i) => `
                 <div class="flex items-center gap-2 mb-1 text-xs">
                   <span class="text-zinc-400 w-6">#${i+1}</span>
                   <div class="flex gap-1">
@@ -367,7 +366,7 @@ export function renderTypeRush(container, onClose) {
           <div class="flex justify-between items-center gap-2 mb-4">
             <div class="flex items-center gap-2 min-w-0">
               <div class="min-w-0">
-                <p class="stage-line break-words">Typing fluency. Typer/wordpluck (MIT)</p>
+                <p class="stage-line break-words">Type each word as it appears. 30 seconds</p>
               </div>
             </div>
             <button id="close-game-btn" class="axiom-close-btn" style="flex-shrink:0">CLOSE</button>

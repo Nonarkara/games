@@ -291,7 +291,7 @@ export function renderPirateTank(container, onClose) {
       <div class="flex justify-between items-center mb-4">
         <div class="flex items-center gap-3">
           <div>
-            <p class="stage-line">Mental rotation · depth in perspective</p>
+            
           </div>
         </div>
         <button id="close-game-btn" class="axiom-close-btn" style="flex-shrink:0">✕ CLOSE</button>

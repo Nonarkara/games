@@ -16,7 +16,14 @@ assert.ok(games.length > 100, 'catalog loaded');
 const inspect = ({ title, code, id }) => {
   const box = document.querySelector('#game-modal-container'), out = [];
   const same = s => s.trim().toLowerCase().replace(/[^a-z0-9]/g, '');
-  let named = 0;
+  let named = 0, help = 0;
+  const rgba = c => { const n = (c.match(/[\d.]+/g) || [0, 0, 0, 0]).map(Number); return [n[0], n[1], n[2], n[3] ?? 1]; };
+  const over = (top, under) => [0, 1, 2].map(i => top[i] * top[3] + under[i] * (1 - top[3])).concat(1);
+  const ground = e => { const layers = []; for (; e; e = e.parentElement) { const c = rgba(getComputedStyle(e).backgroundColor); layers.push(c); if (c[3] === 1) break; } return layers.reduceRight((under, c) => over(c, under), [18, 24, 32, 1]); };
+  const lum = c => { const [r, g, b] = c.map(v => (v /= 255) <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * r + .7152 * g + .0722 * b; };
+  const contrast = e => { const bg = ground(e), a = lum(over(rgba(getComputedStyle(e).color), bg)), b = lum(bg); return (Math.max(a, b) + .05) / (Math.min(a, b) + .05); };
+  // An unpressed start gate dims the game on purpose; colour games print their own ink.
+  const gated = !!box.querySelector('.ngs-ready-gate');
   for (const e of box.querySelectorAll('*')) {
     if (e.closest('[class*="pv-"]') || !e.checkVisibility({ visibilityProperty: true })) continue;
     const css = getComputedStyle(e), r = e.getBoundingClientRect();
@@ -26,9 +33,26 @@ const inspect = ({ title, code, id }) => {
     if (text && parseFloat(css.fontSize) < 12) out.push(`text under 12px: ${name} ${css.fontSize}`);
     if (text && same(text) === same(title)) named++;
     if (text === code && code !== title) out.push(`internal code shown: ${name}`);
+    if (text.length > 3 && !gated && !e.closest(':disabled') && css.opacity === '1' && contrast(e) < 3) out.push(`faint text: ${name} ${contrast(e).toFixed(1)}`);
+    const words = e.innerText?.trim() || '';
+    if (e.matches('.game-session-stage p, .game-session-stage .stage-line') && !e.querySelector('p') && words.split(/\s+/).length > 2) {
+      if (words !== words.toUpperCase()) help++;
+      else if (words.length > 14 && !/: \d/.test(words)) out.push(`help in capitals: ${name}`);
+    }
+    if (css.boxShadow !== 'none' && !/inset/.test(css.boxShadow)) out.push(`shadow: ${name}`);
+    if (r.height > 20 && r.width > r.height * 1.5 && css.borderRadius === '9999px') out.push(`pill: ${name}`);
     if (/gradient/.test(css.backgroundImage)) out.push(`gradient: ${name}`);
     if (parseFloat(css.borderRadius) > 0 && !/^(50%|9999px)$/.test(css.borderRadius)) out.push(`rounded box: ${name}`);
-    if (parseFloat(css.borderLeftWidth) >= 3 && parseFloat(css.borderRightWidth) < 2 && r.height > 24) out.push(`decorative edge: ${name}`);
+    if (parseFloat(css.borderLeftWidth) >= 3 && parseFloat(css.borderRightWidth) < 2 && r.height > 14) out.push(`decorative edge: ${name}`);
+  }
+  if (!named) out.push('the game is not named');
+  if (!help) out.push('no visible line of help');
+  const frame = box.querySelector('.game-session-stage')?.firstElementChild;
+  if (frame) {
+    const css = getComputedStyle(frame);
+    if (['Top', 'Right', 'Bottom', 'Left'].every(side => parseFloat(css[`border${side}Width`]) > 0)) out.push('a second frame inside the window');
+    const top = Math.min(...[...frame.querySelectorAll('*')].filter(e => e.checkVisibility({ visibilityProperty: true })).map(e => e.getBoundingClientRect()).filter(r => r.width > 2 && r.height > 2).map(r => r.top));
+    if (top - box.querySelector('.game-session-stage').getBoundingClientRect().top > 80) out.push('dead space above the game');
   }
   // King's Cup: drawing a King shows a rule that shares the game's name.
   if (named > (id === 'kings-cup' ? 2 : 1)) out.push(`name shown ${named} times`);

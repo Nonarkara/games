@@ -34,7 +34,7 @@ export function renderFlappyBird(container, onClose) {
         </div>
 
         <div class="relative flex justify-center mb-4">
-          <canvas id="flappy-canvas" width="360" height="400" class="w-full h-auto bg-black border border-amber-500/60 shadow-inner" style="max-width:360px"></canvas>
+          <canvas id="flappy-canvas" width="360" height="400" class="w-full h-auto bg-black border border-amber-500/60" style="max-width:360px"></canvas>
           <p class="press-start-cue" id="flap-cue">PRESS TO START</p>
         </div>
 
@@ -348,7 +348,6 @@ export function renderMinesweeper(container, onClose) {
           </div>
           </div>
 
-          <p class="note-text text-zinc-400 text-center"><span class="hint-keys">Left-click reveals · Right-click flags</span><span class="hint-touch">Tap reveals · Long-press flags</span></p>
         </div>
       `;
 

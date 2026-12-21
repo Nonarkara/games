@@ -68,7 +68,7 @@ export function renderStopSignal(container, onClose) {
   container.innerHTML = `
     <div class="${FRAME}">
       <div class="flex justify-between items-center mb-4">
-        <div>        <p class="stage-line">Start the move. Cancel it when stop appears</p></div>
+        <div><p class="stage-line">Start the move. Cancel it when stop appears</p></div>
         ${closeButton()}
       </div>
       <div class="grid grid-cols-3 gap-1 stage-hud text-center">
@@ -286,7 +286,7 @@ export function renderWarehousePush(container, onClose) {
     container.innerHTML = `
       <div class="${FRAME}">
         <div class="flex justify-between items-center mb-4">
-          <div>          <p class="stage-line">Crates move forward. Never pull</p></div>
+          <div><p class="stage-line">Crates move forward. Never pull</p></div>
           ${closeButton()}
         </div>
         <div class="flex justify-between stage-hud">
@@ -440,7 +440,7 @@ export function renderLightsOut(container, onClose) {
     container.innerHTML = `
       <div class="${FRAME}">
         <div class="flex justify-between items-center mb-4">
-          <div>          <p class="stage-line">One press flips a cross. Darken the grid</p></div>
+          <div><p class="stage-line">One press flips a cross. Darken the grid</p></div>
           ${closeButton()}
         </div>
         <div class="flex justify-between stage-hud">
@@ -458,7 +458,7 @@ export function renderLightsOut(container, onClose) {
     const grid = container.querySelector('#lights-board');
     board.forEach((on, index) => {
       const button = document.createElement('button');
-      button.className = `aspect-square border-2 font-black text-xs ${on ? 'bg-amber-400 border-amber-200 text-black' : 'bg-zinc-950 border-zinc-700 text-zinc-700'}`;
+      button.className = `aspect-square border-2 font-black text-xs ${on ? 'bg-amber-400 border-amber-200 text-black' : 'bg-zinc-950 border-zinc-700 text-zinc-400'}`;
       button.textContent = on ? 'ON' : 'OFF';
       button.setAttribute('aria-label', `Light ${index + 1}, ${on ? 'on' : 'off'}`);
       button.onclick = () => press(index);

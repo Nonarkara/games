@@ -64,7 +64,7 @@ export function renderRideTheBus(container, onClose) {
         <div class="${FRAME}">
           <div class="flex justify-between items-center mb-4">
             <div class="flex items-center gap-3">
-              <div>              <p class="stage-line">PHASE ${phase + 1} / 4 · ${ph.name}</p></div>
+              <div><p class="stage-line">Guess the next card. A miss means a drink</p></div>
             </div>
             <button id="close-game-btn" class="axiom-close-btn" style="flex-shrink:0">✕ CLOSE</button>
           </div>
@@ -214,7 +214,7 @@ export function renderPowerHour(container, onClose) {
   function start() {
     let minute = 0;
     let timer = null;
-    const totalMinutes = POWER_HOUR_PROMPTS.length;
+    const totalMinutes = 60;
     // Optional minute clock: 60s per prompt, like the real Power Hour.
     // Party hosts who prefer manual control can toggle it off.
     let auto = false;
@@ -243,20 +243,20 @@ export function renderPowerHour(container, onClose) {
       render();
     }
     function render() {
-      const prompt = POWER_HOUR_PROMPTS[minute];
+      const prompt = POWER_HOUR_PROMPTS[minute % POWER_HOUR_PROMPTS.length];
       const min = minute + 1;
       container.innerHTML = `
         <div class="${FRAME}">
           <div class="flex justify-between items-center mb-4">
             <div class="flex items-center gap-3">
-              <div>              <p class="stage-line">60 prompts. 60 minutes. 60 sips</p></div>
+              <div><p class="stage-line">60 prompts. 60 minutes. 60 sips</p></div>
             </div>
             <button id="close-game-btn" class="axiom-close-btn" style="flex-shrink:0">✕ CLOSE</button>
           </div>
           <div class="flex justify-between items-center stage-hud">
             <div>MINUTE: <span class="text-amber-400 text-base">${min}/${totalMinutes}</span></div>
             <div>DRINKS: <span class="text-red-500 text-base">${min}</span></div>
-            <button id="ph-auto" style="border:1px solid rgba(245,158,11,0.5);color:#f59e0b;font-size:12px;font-weight:700;padding:10px 14px">${auto ? 'CLOCK ON · <span id=\'ph-clock\'>60s</span>' : 'Start clock'}</button>
+            <button id="ph-auto" style="border:1px solid rgba(245,158,11,0.5);color:#f59e0b;font-size:12px;font-weight:700;padding:10px 14px">${auto ? 'Clock on · <span id=\'ph-clock\'>60s</span>' : 'Start clock'}</button>
           </div>
           <div class="bg-amber-500/10 border-2 border-amber-500 p-10 mb-4 text-center" style="min-height:200px">
             <div class="text-zinc-400 text-xs mb-3">MINUTE ${min} OF ${totalMinutes}</div>
@@ -322,7 +322,7 @@ export function renderBuzz(container, onClose) {
         <div class="${FRAME}">
           <div class="flex justify-between items-center mb-4">
             <div class="flex items-center gap-3">
-              <div>              <p class="stage-line">Count to 21. +1 +2 or +3. Whoever says 21 drinks</p></div>
+              <div><p class="stage-line">Count to 21. +1 +2 or +3. Whoever says 21 drinks</p></div>
             </div>
             <button id="close-game-btn" class="axiom-close-btn" style="flex-shrink:0">✕ CLOSE</button>
           </div>
@@ -450,7 +450,7 @@ export function renderTruthOrDare(container, onClose) {
         <div class="${FRAME}">
           <div class="flex justify-between items-center mb-4">
             <div class="flex items-center gap-3">
-              <div>              <p class="stage-line">18+. Answer or drink</p></div>
+              <div><p class="stage-line">18+. Answer or drink</p></div>
             </div>
             <button id="close-game-btn" class="axiom-close-btn" style="flex-shrink:0">✕ CLOSE</button>
           </div>
@@ -507,7 +507,7 @@ export function renderHigherLower(container, onClose) {
         <div class="${FRAME}">
           <div class="flex justify-between items-center mb-4">
             <div class="flex items-center gap-3">
-              <div>              <p class="stage-line">Keep the streak. Five misses end the round</p></div>
+              <div><p class="stage-line">Keep the streak. Five misses end the round</p></div>
             </div>
             <button id="close-game-btn" class="axiom-close-btn" style="flex-shrink:0">✕ CLOSE</button>
           </div>
@@ -640,7 +640,7 @@ export function renderTwoTruths(container, onClose) {
         <div class="${FRAME}">
           <div class="flex justify-between items-center mb-4">
             <div class="flex items-center gap-3">
-              <div>              <p class="stage-line">Group votes. The lie wins the round</p></div>
+              <div><p class="stage-line">Group votes. The lie wins the round</p></div>
             </div>
             <button id="close-game-btn" class="axiom-close-btn" style="flex-shrink:0">✕ CLOSE</button>
           </div>

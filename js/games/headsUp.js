@@ -292,7 +292,7 @@ export function renderHeadsUp(container, onClose) {
           `<button data-cat="${cat.id}" class="block w-full text-left p-3 border-2 border-amber-500/40 hover:border-amber-400 hover:bg-amber-500/10 transition-colors">
             <div class="text-amber-400 font-black tracking-widest text-base">${cat.label}</div>
             <div class="text-zinc-400 text-xs">${cat.desc}</div>
-            <div class="text-amber-500/50 note-text mt-1">${cat.words.length} words</div>
+            <div class="text-zinc-400 note-text mt-1">${cat.words.length} words</div>
           </button>`
         ).join('');
         container.innerHTML = `

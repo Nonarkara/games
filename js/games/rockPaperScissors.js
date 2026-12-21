@@ -51,7 +51,7 @@ export function renderRockPaperScissors(container, onClose) {
     container.innerHTML = `
       <div class="${FRAME}">
         <div class="flex justify-between items-center mb-4">
-          <div><p class="stage-line">FIRST TO ${TARGET} WINS</p></div>
+          <div><p class="stage-line">Pick your throw. First to ${TARGET} wins</p></div>
           ${closeButton()}
         </div>
         <div class="flex justify-between stage-hud text-center">

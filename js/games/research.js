@@ -332,13 +332,12 @@ function drnonHtml() {
   return `
     <section aria-labelledby="drnon-h">
       <h3 id="drnon-h" class="research-h">Architecture → anthropology → digital economy. Same street, three lenses.</h3>
-      <p class="research-lead">No photos here — 8-bit only, as you asked. Every face on this page is a 12×12 hand-drawn sprite in the same four-colour palette as the cartridges. The story underneath is from evidence, not praise.</p>
+      <p class="research-lead">Every face on this page is a 12×12 hand-drawn sprite in the same four-colour palette as the cartridges.</p>
 
       <div class="research-portrait">
         <div class="research-portrait-sprite">${spriteImg('about-dr-non', 'research-portrait-img')}</div>
         <div>
-          <p><strong>Non Arkaraprasertkul</strong> — Dr Non. Senior Expert, Smart City Promotion / Smart City Thailand Office at DEPA. The last posting the corpus captures is built around ~7 years in the role, 120+ projects across 77 provinces, 5,000+ decision-makers trained (LinkedIn About + Experience, repeated on stage). That title is the costume that fits right now. Underneath: someone who keeps trying to make cities legible as lived places — architect / urban designer → anthropologist in Shanghai lilongs → the person who puts FloodDash on a mayor’s Monday morning instead of another unused platform.</p>
-          <p class="research-note-sm">Source for this portrait: <code>~/Downloads/DR-NON.md</code> — canonical-from-evidence, generated 2026-09-02, updated 2026-09-08. Corpus: Otter monologues, Plaud notes, Knowledge/Corpus writing/100-days, 97 LinkedIn posts (~11h–7mo window), 363 entities / 840 edges. Claims prefer primary speech and dated corpus over summaries. Unknown where thin — no invention.</p>
+          <p><strong>Non Arkaraprasertkul</strong> — Dr Non. Senior Expert, Smart City Promotion / Smart City Thailand Office at DEPA. About 7 years in the role, 120+ projects across 77 provinces, 5,000+ decision-makers trained. That title is the costume that fits right now. Underneath: someone who keeps trying to make cities legible as lived places — architect / urban designer → anthropologist in Shanghai lilongs → the person who puts FloodDash on a mayor’s Monday morning instead of another unused platform.</p>
         </div>
       </div>
 
@@ -400,19 +399,11 @@ function drnonHtml() {
       <h4 class="research-h4">How he speaks</h4>
       <p><strong>English (private):</strong> long run-ons, mid-sentence self-correction, academic + street bluntness. <strong>Thai (public):</strong> rapid, joke-first, everyday analogies for tech. <strong>Teaching claim:</strong> does not read from a script; same syllabus, different each time (2024 finlit caravan, university/gov lectures). Values voiced: truth over mob, loyalty vs cowardice, sleep non-negotiable, remote communities when teaching, Bangkok-as-home.</p>
 
-      <h4 class="research-h4">Gaps — do not invent</h4>
-      <ul class="research-list research-list--muted">
-        <li>LinkedIn Activity older than ~7 months not captured. ResearchGate SEO paused (OTP).</li>
-        <li>Exact father death date; Plop legal name / engagement dates; “Miau Son” — no clean corpus hit.</li>
-        <li>FloodDash municipality counts conflict across posts — do not crown one number.</li>
-        <li>Plaud <code>1970-01-01</code> filenames are epoch placeholders; sensitive Otter material stays out of public summaries unless Non asks.</li>
-      </ul>
-
       <div class="research-portrait" style="margin-top: 28px;">
         <div class="research-portrait-sprite">${spriteImg('drnon-mit', 'research-portrait-img')}</div>
         <div>
-          <p><strong>What this floor borrows from him:</strong> show-don’t-tell. Live dashboard over slide deck. Four letters on a board over likes. A loop you can feel in ten minutes over a promise you cannot test. If you want the person, read the corpus — Otter, Plaud, 100 Days, shanghai.nonarkara.org, flood.nonarkara.org — not this summary.</p>
-          <p class="research-sig2">— Research tab, built from evidence, Bangkok 2026</p>
+          <p><strong>What this floor borrows from him:</strong> show-don’t-tell. Live dashboard over slide deck. Four letters on a board over likes. A loop you can feel in ten minutes over a promise you cannot test. If you want the person, read 100 Days, shanghai.nonarkara.org and flood.nonarkara.org, not this summary.</p>
+          <p class="research-sig2">— Bangkok, 2026</p>
         </div>
       </div>
     </section>

@@ -111,7 +111,7 @@ export function renderWCST(container, onClose) {
         <div class="${FRAME}">
           <div class="flex justify-between items-center mb-4">
             <div class="flex items-center gap-3">
-              <div>              <p class="stage-line">Sort by the hidden rule. It will change</p></div>
+              <div><p class="stage-line">Sort by the hidden rule. It will change</p></div>
             </div>
             <button id="close-game-btn" class="axiom-close-btn" style="flex-shrink:0">✕ CLOSE</button>
           </div>
@@ -264,7 +264,7 @@ export function renderTowerOfLondon(container, onClose) {
         <div class="${FRAME}">
           <div class="flex justify-between items-center mb-4">
             <div class="flex items-center gap-3">
-              <div>              <p class="stage-line">Match the target in the fewest moves</p></div>
+              <div><p class="stage-line">Match the target in the fewest moves</p></div>
             </div>
             <button id="close-game-btn" class="axiom-close-btn" style="flex-shrink:0">✕ CLOSE</button>
           </div>
@@ -412,7 +412,7 @@ export function renderMindEyes(container, onClose) {
         <div class="${FRAME}">
           <div class="flex justify-between items-center mb-4">
             <div class="flex items-center gap-3">
-              <div>              <p class="stage-line">Read the drawn eyes. Not the clinical RMIE test</p></div>
+              <div><p class="stage-line">Read the drawn eyes. Not the clinical RMIE test</p></div>
             </div>
             <button id="close-game-btn" class="axiom-close-btn" style="flex-shrink:0">✕ CLOSE</button>
           </div>

@@ -167,7 +167,6 @@ body.axiom-modal-open { overflow: hidden; }
   max-width: 720px;
   margin: 0 auto;
   padding: 1.5rem;
-  box-shadow: var(--shadow-lg);
   font-family: 'Jost', 'Trebuchet MS', sans-serif;
 }
 
@@ -226,7 +225,7 @@ body.axiom-modal-open { overflow: hidden; }
   font-family: 'Jost', 'Trebuchet MS', sans-serif;
   transition: all 0.15s ease;
 }
-.labs-card:hover { transform: translateY(-2px); box-shadow: var(--shadow); border-color: var(--c-labs); }
+.labs-card:hover { transform: translateY(-2px); border-color: var(--c-labs); }
 .labs-card:focus-visible { outline: 3px solid var(--c-labs); outline-offset: 2px; }
 .labs-card-icon { grid-row: 1 / span 2; font-size: 1.6rem; align-self: center; }
 .labs-card-title { font-family: 'Jost', 'Trebuchet MS', sans-serif; font-weight: 700; color: var(--ink); font-size: 1rem; line-height: 1.1; }
@@ -256,7 +255,6 @@ body.axiom-modal-open { overflow: hidden; }
   text-transform: uppercase;
   flex-wrap: wrap;
 }
-.labs-lock { color: var(--c-labs); font-weight: 700; }
 .labs-back {
   background: transparent;
   border: 0;
@@ -359,7 +357,6 @@ body.axiom-modal-open { overflow: hidden; }
  * ========================================================================== */
 .labs-modal--host { max-width: 860px; }
 
-/* Extra deck accents (the base Labs set only covers five) */
 
 /* Picker settings row */
 .host-settings {
@@ -828,7 +825,7 @@ a { color: inherit; }
   border-radius: 50% !important;
   background: var(--ax-red);
 }
-.arcade-brand > span:last-child { display: flex; flex-direction: column; gap: 3px; }
+.arcade-brand > span:last-child { display: flex; flex-direction: column; gap: 0; line-height: 1.15; }
 /* Explicit dark ink: the header bar is light paper while --ax-ink is the
    dark-well near-white — inherited, the brand name was white-on-white. */
 .arcade-brand b { font-size: 13px; font-weight: 600; letter-spacing: .02em; color: #14181f; }
@@ -866,14 +863,6 @@ main { width: min(100%, 1360px); margin: 0 auto; }
 .directory-header > div > p,
 .select-block-header > div > p,
 .evidence-strip > div > p,
-.oss-game__eyebrow {
-  margin: 0;
-  color: var(--ax-ink-3);
-  font-size: 12px;
-  line-height: 1.4;
-  font-weight: 600;
-  letter-spacing: .02em;
-}
 
 .arcade-directory { border-inline: 1px solid var(--ax-line-2); background: var(--ax-panel); }
 .directory-header,
@@ -1141,8 +1130,7 @@ main { width: min(100%, 1360px); margin: 0 auto; }
   background: transparent;
   animation: none;
 }
-.march-result .axiom-btn-primary,
-.march-result .axiom-result-high { color: #1a1206; background: var(--ax-red); }
+.march-result .axiom-btn-primary { color: #1a1206; background: var(--ax-red); }
 .march-result .axiom-btn-primary:hover { color: #1a1206; background: #fbbf24; }
 .march-result .march-save { color: #b4c0ce; margin: 8px 0; }
 .march-board { padding-top: 8px; }
@@ -1154,7 +1142,7 @@ main { width: min(100%, 1360px); margin: 0 auto; }
 .oss-game { width: min(100%, 760px); margin: 0 auto; color: var(--ax-ink); background: var(--ax-paper); border: 1px solid rgba(246,245,242,.18); }
 .oss-game__header { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 20px; padding: 17px; background: var(--ax-paper); border-bottom: 1px solid var(--ax-line-2); }
 .oss-game__header h2 { margin: 5px 0 3px; font-size: 24px; font-weight: 600; }
-.oss-game__header p:not(.oss-game__eyebrow) { margin: 0; color: var(--ax-ink-2); font-family: var(--ax-body); font-size: 12px; }
+.oss-game__header p { margin: 0; color: var(--ax-ink-2); font-family: var(--ax-body); font-size: 12px; }
 .oss-game__score { display: flex; gap: 18px; }
 .oss-game__score span { display: flex; flex-direction: column; align-items: flex-end; color: var(--ax-ink-3); font-size: 12px; letter-spacing: .02em; }
 .oss-game__score b { margin-top: 3px; color: var(--ax-ink); font-size: 17px; letter-spacing: 0; }
@@ -1456,13 +1444,6 @@ main { width: min(100%, 1360px); margin: 0 auto; }
 .edge-strip > * { background: var(--ax-panel); padding: 22px 20px; }
 .edge-strip > div:first-child { background: #0c121a; color: var(--ax-ink); }
 .edge-strip p { margin: 0; }
-.edge-strip .edge-kicker {
-  color: var(--ax-red);
-  font-family: var(--ax-pixel);
-  font-size: 12px;
-  font-weight: 400;
-  letter-spacing: .02em;
-}
 .edge-strip h2 {
   margin: 12px 0 0;
   max-width: 16ch;
@@ -2144,13 +2125,6 @@ main { width: min(100%, 1360px); margin: 0 auto; }
   color: var(--ax-ink);
 }
 .research-body p { margin: 0 0 1em; max-width: 62ch; }
-.research-kicker {
-  margin: 0 0 8px !important;
-  color: var(--ax-ink-3) !important;
-  font-family: var(--ax-pixel) !important;
-  font-size: 14px !important;
-  letter-spacing: .02em !important;
-}
 .research-h {
   margin: 0 0 18px !important;
   max-width: 30ch;
@@ -2657,8 +2631,8 @@ html[data-input="keys"] .hint-touch { display: none; }
   line-height: 1;
   cursor: pointer;
 }
-.chess-sq.is-dark { background: #2a241c; }
-.chess-sq.is-light { background: #6b5e4e; }
+.chess-sq.is-dark { background: #75624a; }
+.chess-sq.is-light { background: #a08a6c; }
 .chess-piece.is-white { color: #fff8ec; }
 .chess-piece.is-black { color: #140e09; }
 .chess-sq.is-sel { outline: 2px solid #f59e0b; outline-offset: -2px; }
@@ -2679,8 +2653,8 @@ html[data-input="keys"] .hint-touch { display: none; }
   font-family: var(--ax-body);
   font-size: 12px;
 }
-.wg-key { min-width: 44px !important; min-height: 44px !important; max-width: none !important; flex: 1 1 44px !important; }
-.game-session-stage .flex:has(> .wg-key) { flex-wrap: wrap; }
+.wg-key { min-width: 0 !important; min-height: 44px !important; padding-inline: 0 !important; max-width: none !important; flex: 1 1 0 !important; }
+.game-session-stage .flex:has(> .wg-key) { flex-wrap: nowrap; }
 .game-session-stage [data-col] {
   display: flex;
   flex-direction: column;
@@ -2807,8 +2781,6 @@ html[data-input="keys"] .hint-touch { display: none; }
   }
   .tetris-play .oss-game__header { padding: 6px 8px; gap: 4px; }
   .tetris-play .oss-game__header h2,
-  .tetris-play .oss-game__header .oss-game__eyebrow,
-  .tetris-play .oss-game__header p,
   .tetris-play .oss-game__controls { display: none; }
   .tetris-play .oss-game__score b { font-size: 13px; }
   .tetris-stage {

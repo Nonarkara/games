@@ -220,7 +220,7 @@ const MODE_LABEL = { each: 'Spin each pull', never: 'NO SPIN' };
 export function renderSixChambers(container, onClose) {
   const run = createRun();
   const options = reachableProbabilities();
-  let stated = null;
+  let stated = null, feedback = '';
 
   function chamberSvg() {
     const cyl = run.cylinder;
@@ -244,7 +244,7 @@ export function renderSixChambers(container, onClose) {
         ${label ? `<text x="${p.x.toFixed(1)}" y="${(p.y + 4).toFixed(1)}" text-anchor="middle" font-size="14" font-weight="bold" fill="#0a0e14">${label}</text>` : ''}`;
     }).join('');
     const hammer = pts[0];
-    return `<svg viewBox="0 0 140 124" width="140" height="124" role="img" aria-label="Cylinder with six chambers">
+    return `<svg viewBox="0 -12 140 148" width="140" height="148" role="img" aria-label="Cylinder with six chambers">
       <circle cx="${cx}" cy="${cy}" r="${R + 17}" fill="none" stroke="#334155" stroke-width="1.5" />
       ${cells}
       <path d="M${hammer.x} ${hammer.y - 16} l-6 -9 h12 z" fill="#f59e0b" />
@@ -253,7 +253,6 @@ export function renderSixChambers(container, onClose) {
 
   function render() {
     const cyl = run.cylinder;
-    const p = run.probability;
     const chips = options.map(opt => {
       const on = stated && stated.n === opt.n && stated.d === opt.d;
       return `<button type="button" data-p="${opt.n}/${opt.d}" class="px-2 py-3 border ${on ? 'border-amber-400 bg-amber-500/20 text-amber-300' : 'border-zinc-700 bg-zinc-900 text-zinc-300 hover:border-amber-400'} text-xs font-bold min-h-[44px]">${formatProbability(opt)}</button>`;
@@ -263,7 +262,7 @@ export function renderSixChambers(container, onClose) {
       <div class="flex justify-between items-center mb-4">
         <div class="flex items-center gap-3">
           <div>
-            <p class="stage-line">Bayesian updating · rubber toy</p>
+            <p class="stage-line">Say how likely the next pull is a squib, then pull</p>
           </div>
         </div>
         <button id="close-game-btn" class="axiom-close-btn" style="flex-shrink:0">✕ CLOSE</button>
@@ -279,7 +278,7 @@ export function renderSixChambers(container, onClose) {
       <div class="flex flex-col sm:flex-row gap-4 items-center mb-4">
         <div class="shrink-0">${chamberSvg()}</div>
         <div class="flex-1 text-xs leading-relaxed">
-          <p class="text-amber-400 font-bold uppercase mb-2">${cyl ? `${cyl.loaded} SQUIB${cyl.loaded > 1 ? 'S' : ''} · ${MODE_LABEL[cyl.spin]}` : 'READY'}</p>
+          <p class="text-amber-400 font-bold mb-2">${cyl ? `${cyl.loaded} squib${cyl.loaded > 1 ? 's' : ''} · ${MODE_LABEL[cyl.spin].toLowerCase()}` : 'Ready'}</p>
           <p class="text-zinc-300 mb-2">${cyl && cyl.spin === 'never'
             ? 'The cylinder walks one chamber at a time. Every safe pull leaves the squib among the chambers you have not reached — so the chance goes UP.'
             : 'The cylinder is spun before every pull. Each pull stands alone, so the chance never moves and a safe pull tells you nothing.'}</p>
@@ -287,14 +286,14 @@ export function renderSixChambers(container, onClose) {
         </div>
       </div>
 
-      <p class="note-text text-amber-500/80 uppercase mb-2">Chance the next pull is a squib</p>
+      <p class="note-text text-amber-500/80 mb-2">Chance the next pull is a squib</p>
       <div class="grid grid-cols-5 gap-2 mb-4">${chips}</div>
 
       <div class="flex gap-3">
         <button id="pull-btn" class="flex-1 py-4 ${stated ? 'bg-amber-500 text-black' : 'bg-zinc-800 text-zinc-500'} font-black tracking-widest text-sm min-h-[44px]" ${stated ? '' : 'disabled'}>Pull the trigger</button>
-        <button id="stop-btn" class="px-4 py-4 border border-zinc-600 text-zinc-300 font-bold text-xs tracking-widest min-h-[44px]">STOP</button>
+        <button id="stop-btn" class="px-4 py-4 border border-zinc-600 text-zinc-300 font-bold text-xs tracking-widest min-h-[44px]">Stop</button>
       </div>
-      <p id="six-feedback" class="text-xs mt-3 min-h-[1.2em] text-zinc-400">${p ? `True chance right now: ${formatProbability(p)}` : ''}</p>
+      <p id="six-feedback" class="text-xs mt-3 min-h-[1.2em] text-zinc-400">${feedback}</p>
       <p class="note-text text-zinc-400 mt-2">A rubber toy. The chambers hold a squib that only clicks — nothing fires, and no gun is drawn.</p>
     </div>`;
 
@@ -311,13 +310,10 @@ export function renderSixChambers(container, onClose) {
       const result = run.pull(stated);
       stated = null;
       soundFx[result.squib ? 'playHit' : 'playCoin']();
-      const feedback = container.querySelector('#six-feedback');
       if (result.squib) {
-        feedback.textContent = `SQUIB — the click. Your statement was ${result.correct ? 'right' : 'wrong'}. The true chance was ${formatProbability(result.probabilityBefore)}.`;
-        feedback.className = 'text-xs mt-3 min-h-[1.2em] text-amber-400';
+        feedback = `SQUIB — the click. Your statement was ${result.correct ? 'right' : 'wrong'}. The true chance was ${formatProbability(result.probabilityBefore)}.`;
       } else {
-        feedback.textContent = `Empty chamber. ${result.correct ? 'Right.' : `Wrong — the chance was ${formatProbability(result.probabilityBefore)}.`} Next pull is now ${formatProbability(result.probabilityAfter)}.`;
-        feedback.className = 'text-xs mt-3 min-h-[1.2em] text-zinc-300';
+        feedback = `Empty chamber. ${result.correct ? 'Right.' : `Wrong — the chance was ${formatProbability(result.probabilityBefore)}.`}`;
       }
       if (run.ended) finish();
       else render();
@@ -330,8 +326,8 @@ export function renderSixChambers(container, onClose) {
     const rate = (m) => (m.n ? Math.round((m.right / m.n) * 100) : null);
     const eachRate = rate(modes.each), neverRate = rate(modes.never);
     const lines = [];
-    if (eachRate !== null) lines.push(`SPIN EACH PULL: ${modes.each.right}/${modes.each.n} right (${eachRate}%) — the chance never moved, so a safe pull told you nothing about the next one.`);
-    if (neverRate !== null) lines.push(`NO SPIN: ${modes.never.right}/${modes.never.n} right (${neverRate}%) — the chance climbed on every safe pull, and the climb is the whole point.`);
+    if (eachRate !== null) lines.push(`Spin each pull: ${modes.each.right}/${modes.each.n} right (${eachRate}%) — the chance never moved, so a safe pull told you nothing about the next one.`);
+    if (neverRate !== null) lines.push(`No spin: ${modes.never.right}/${modes.never.n} right (${neverRate}%) — the chance climbed on every safe pull, and the climb is the whole point.`);
     const message = lines.join(' ')
       || 'A rubber toy cylinder. Nothing fires — the training is the arithmetic.';
     showResult({

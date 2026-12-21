@@ -4,7 +4,7 @@
 .game-modal-container:has(.game-session-stage) { width: min(100%, 42rem); }
 .game-modal-container:has(.stage-root.max-w-md) { width: min(100%, 32rem); }
 .game-modal-container:has(.max-w-2xl) { width: min(100%, 45rem); }
-.game-modal-container:has(.max-w-3xl, .max-w-4xl, .ps-board) { width: min(100%, 60rem); }
+.game-modal-container:has(.ps-board) { width: min(100%, 60rem); }
 .game-modal-container:has(.research-panel) { width: min(100%, 780px); }
 .game-modal-container:has(.about-panel) { width: min(100%, 720px); }
 .game-session-shell { background: var(--ax-panel); }
@@ -78,7 +78,7 @@
 }
 
 /* A visible second instruction replaces the first: one line of help, not two */
-.stage-root:has(.stage-line.text-center.mb-3) > .flex:first-child:has(.stage-line):not(:has(button:not(.axiom-close-btn))) { display: none; }
+.stage-root:has(.stage-line.text-center.mb-3:not(.game-help)) > .flex:first-child:has(.stage-line):not(:has(button:not(.axiom-close-btn))) { display: none; }
 
 /* Focus moved by script onto a heading is for screen readers, not a box */
 #briefing-title:focus-visible, .axiom-result-title:focus-visible { outline: none !important; }
@@ -86,12 +86,14 @@
 /* Adapted arcade games, Memory Palace, Labs and Paper Soccer share the window's frame */
 .oss-game, .palace-game, .labs-modal { width: 100%; max-width: none; padding: 0; border: 0; background: none; box-shadow: none; }
 .oss-game__header, .palace-game__head { padding: 0 0 12px; border: 0; background: none; }
-.oss-game__header p:not(.oss-game__eyebrow) { font-size: 14px; }
+.oss-game__header p { font-size: 14px; }
 .oss-game__controls { padding: 8px 0 0; background: none; font-size: 14px; font-weight: 400; }
 .sudoku-board, .fifteen-board { padding: 1px; border: 0; }
 .sudoku-pad { margin-top: 12px; padding: 0; background: none; }
 .palace-map { padding: 0; background: none; }
 .palace-choices { padding: 8px 0 0; background: none; }
+.palace-choice { border: 1px solid var(--ax-line-2, #3a4654); }
+.palace-choices { gap: 8px; }
 .palace-choices:empty { display: none; }
 .research-pixels { width: fit-content; }
 .palace-status { padding: 0 0 12px; border: 0; background: none; font-size: 14px; }
@@ -132,3 +134,12 @@
 @media (min-width: 761px) {
   .paper-soccer:has(.ps-setup) .ps-pitch { display: block; width: auto; max-width: 100%; max-height: calc(100dvh - 430px); margin-inline: auto; }
 }
+
+/* Three cards in two columns: the last one takes the row */
+.research-pgrid article:last-child:nth-child(odd) { grid-column: 1 / -1; }
+/* Score rows keep a clear gap when four values share a phone */
+.stage-hud { column-gap: 12px; }
+@media (max-width: 430px) { .stage-hud:has(#pac-status) { font-size: 12px; flex-wrap: wrap; } }
+
+/* Flappy's only help line lives in its header, so phones keep it */
+.phone-arcade--flap .phone-arcade-head { display: flex; margin-bottom: 8px; }

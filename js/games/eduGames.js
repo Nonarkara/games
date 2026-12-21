@@ -290,7 +290,6 @@ export function renderSimon(container, onClose) {
         <div class="grid grid-cols-2 gap-3 max-w-xs mx-auto">
           ${PADS.map((p,i) => `<button class="simon-pad aspect-square border-2" style="border-color:${p.hex};background:${p.hex}22;filter:brightness(0.6);transition:filter 0.1s" data-i="${i}"></button>`).join('')}
         </div>
-        <p class="note-text text-zinc-400 text-center mt-4">Watch the pattern, then repeat it</p>
       </div>`;
     container.querySelector('#close-game-btn').onclick = onClose;
     container.querySelectorAll('.simon-pad').forEach(b => b.onclick = () => tap(parseInt(b.dataset.i)));
@@ -530,7 +529,7 @@ export function renderWordBuilder(container, onClose) {
             <button class="px-6 py-3 bg-amber-500 hover:bg-amber-400 text-black font-black text-sm uppercase">Add word</button>
           </form>
           <div class="text-xs text-zinc-400 mb-1">Found words:</div>
-          <div class="flex flex-wrap gap-1 min-h-[28px]">${found.map(w=>`<span class="note-text bg-emerald-900 text-emerald-200 px-2 py-0.5 border border-emerald-600">${w}</span>`).join('') || '<span class="text-zinc-700 text-xs">none yet</span>'}</div>
+          <div class="flex flex-wrap gap-1 min-h-[28px]">${found.map(w=>`<span class="note-text bg-emerald-900 text-emerald-200 px-2 py-0.5 border border-emerald-600">${w}</span>`).join('') || '<span class="text-zinc-400 text-xs">none yet</span>'}</div>
         </div>`;
       container.querySelector('#close-game-btn').onclick = () => { clearInterval(timer); onClose(); };
       const input = container.querySelector('#wb-input'); input.focus();

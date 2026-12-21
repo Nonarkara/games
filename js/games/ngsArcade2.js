@@ -65,7 +65,7 @@ export function renderAsteroids(container, onClose) {
 
     container.innerHTML = `
       <div class="${FRAME}">
-        ${head('ASTEROIDS', 'Atari 1979 · rotate, thrust, fire')}
+        ${head('ASTEROIDS', 'Turn, thrust and fire. Break every rock and hit none')}
         <div class="stage-line text-center mb-3">
           ← → rotate · ↑ thrust · SPACE fire. The screen wraps: fly off one edge, arrive at the other.
           Big rocks split into smaller, faster ones.
@@ -517,7 +517,7 @@ export function renderConnectFour(container, onClose) {
       const hl = new Set((highlight || []).map(([r, c]) => `${r},${c}`));
       container.innerHTML = `
         <div class="${FRAME}">
-          ${head('CONNECT FOUR', 'Minimax opponent · it is actually thinking')}
+          ${head('CONNECT FOUR', 'Line up four before the computer does')}
           <div class="stage-line text-center mb-3">
             Drop a disc into any column. Four in a row — any direction — wins.
             The machine searches five moves ahead, so a careless drop gets punished.

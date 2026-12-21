@@ -205,7 +205,7 @@ export function renderMentalRotation(container, onClose) {
         <div class="${FRAME}">
           <div class="flex justify-between items-center mb-4">
             <div class="flex items-center gap-3">
-              <div>              <p class="stage-line">Same: the right shape is rotated. Mirror: it is flipped</p></div>
+              <div><p class="stage-line">Same: the right shape is rotated. Mirror: it is flipped</p></div>
             </div>
             <button id="close-game-btn" class="axiom-close-btn" style="flex-shrink:0">✕ CLOSE</button>
           </div>
@@ -311,7 +311,7 @@ export function renderIowaGambling(container, onClose) {
         <div class="${FRAME}">
           <div class="flex justify-between items-center mb-4">
             <div class="flex items-center gap-3">
-              <div>              <p class="stage-line">40 trials. Some decks are better than others. Learn which</p></div>
+              <div><p class="stage-line">40 trials. Some decks are better than others. Learn which</p></div>
             </div>
             <button id="close-game-btn" class="axiom-close-btn" style="flex-shrink:0">✕ CLOSE</button>
           </div>
@@ -332,10 +332,9 @@ export function renderIowaGambling(container, onClose) {
             ${DECKS.map(d => `
               <button class="igt-deck py-8 border-2 font-black text-2xl" style="border-color:${d.color};color:${d.color}" data-deck="${d.id}">
                 ${d.id}
-                <div class="note-text font-normal opacity-60">${counts[d.id]} picks</div>
+                <div class="note-text font-normal">${counts[d.id]} picks</div>
               </button>`).join('')}
           </div>
-          <div class="text-center text-zinc-400 note-text">Two decks are good · Two decks are bad · Figure out which</div>
         </div>`;
       container.querySelector('#close-game-btn').onclick = () => { clearTimeout(timer); onClose(); };
       container.querySelectorAll('.igt-deck').forEach(b => b.onclick = () => onPick(b.dataset.deck));

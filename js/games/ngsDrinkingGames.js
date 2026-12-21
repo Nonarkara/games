@@ -78,7 +78,7 @@ export function renderKingsCup(container, onClose) {
         <div class="${FRAME}">
           <div class="flex justify-between items-center mb-4">
             <div class="flex items-center gap-3">
-              <div>              <p class="stage-line">Draw a card. Apply the rule. Drink or deal</p></div>
+              <div><p class="stage-line">Draw a card. Apply the rule. Drink or deal</p></div>
             </div>
             <button id="close-game-btn" class="axiom-close-btn" style="flex-shrink:0">✕ CLOSE</button>
           </div>
@@ -189,7 +189,7 @@ export function renderNeverHaveIEver(container, onClose) {
         <div class="${FRAME}">
           <div class="flex justify-between items-center mb-4">
             <div class="flex items-center gap-3">
-              <div>              <p class="stage-line">Fingers down if you've done it. Last finger up wins</p></div>
+              <div><p class="stage-line">Fingers down if you've done it. Last finger up wins</p></div>
             </div>
             <button id="close-game-btn" class="axiom-close-btn" style="flex-shrink:0">✕ CLOSE</button>
           </div>
@@ -283,7 +283,7 @@ export function renderMostLikelyTo(container, onClose) {
         <div class="${FRAME}">
           <div class="flex justify-between items-center mb-4">
             <div class="flex items-center gap-3">
-              <div>              <p class="stage-line">Everyone points. Most fingers drinks</p></div>
+              <div><p class="stage-line">Everyone points. Most fingers drinks</p></div>
             </div>
             <button id="close-game-btn" class="axiom-close-btn" style="flex-shrink:0">✕ CLOSE</button>
           </div>

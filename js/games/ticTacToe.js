@@ -131,8 +131,8 @@ export function renderTicTacToe(container, onClose) {
           ${winner === 'X' ? 'You won! Starting next round…' : winner === 'O' ? 'CPU wins. Starting next round…' : winner === 'draw' ? 'Draw. Starting next round…' : locked ? 'CPU is thinking…' : 'Tap an empty cell to place X.'}
         </p>
         <div class="flex items-center justify-center gap-3 mt-3">
-          <span class="note-text text-zinc-400 uppercase">Mode</span>
-          <button id="ttt-mode" class="px-3 border border-amber-500 text-amber-400 text-xs">${hardMode ? 'Hard (unbeatable)' : 'EASY'}</button>
+          <span class="note-text text-zinc-400">Mode</span>
+          <button id="ttt-mode" class="px-3 border border-amber-500 text-amber-400 text-xs">${hardMode ? 'Hard (unbeatable)' : 'Easy'}</button>
         </div>
       </div>`;
     container.querySelector('#close-game-btn').onclick = onClose;

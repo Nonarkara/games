@@ -316,5 +316,6 @@ await Promise.all(Array.from({ length: 6 }, async () => {
     } catch (error) { failed++; console.log(`FAIL ${id}: ${error.message.split('\n')[0]}`); }
   }
 }));
-await browser.close();
-process.exitCode = failed ? 1 : 0;
+// Chrome can stall while closing when several checks run at once.
+await Promise.race([browser.close(), new Promise(done => setTimeout(done, 5000))]);
+process.exit(failed ? 1 : 0);

@@ -37,7 +37,7 @@ export function renderRetroSnake(container, onClose) {
         <div class="stage-line text-center mb-3"><span class="hint-keys">Arrow keys to turn</span><span class="hint-touch">Use the pad below to turn</span> · eat the red square · don't hit a wall or your own tail</div>
 
         <div class="relative flex justify-center mb-4" style="min-width:0;width:100%">
-          <canvas id="snake-canvas" width="400" height="400" class="w-full h-auto bg-black border border-amber-500/60 shadow-inner" style="max-width:min(400px,100%);min-width:0;width:100%;aspect-ratio:1"></canvas>
+          <canvas id="snake-canvas" width="400" height="400" class="w-full h-auto bg-black border border-amber-500/60" style="max-width:min(400px,100%);min-width:0;width:100%;aspect-ratio:1"></canvas>
           <p class="press-start-cue" id="snake-cue">PRESS TO START</p>
         </div>
 
@@ -238,7 +238,7 @@ export function renderSpaceDefender(container, onClose) {
         <div class="stage-line text-center mb-3"><span class="hint-keys">Arrow keys to move · space to shoot</span><span class="hint-touch">The buttons below to move and shoot</span> · clear every alien before they land</div>
 
         <div class="relative flex justify-center mb-4">
-          <canvas id="space-canvas" width="400" height="400" class="w-full h-auto bg-black border border-amber-500/60 shadow-inner" style="max-width:400px;aspect-ratio:1"></canvas>
+          <canvas id="space-canvas" width="400" height="400" class="w-full h-auto bg-black border border-amber-500/60" style="max-width:400px;aspect-ratio:1"></canvas>
         </div>
 
         <div class="grid grid-cols-3 gap-2">

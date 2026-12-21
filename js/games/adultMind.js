@@ -181,7 +181,7 @@ export function renderBlackjack(container, onClose) {
           <div class="flex justify-between items-center mb-6">
             <div class="flex items-center gap-3">
               <div>
-                <p class="stage-line">Get closer to 21 than the dealer without going over · face cards = 10 · ace = 11 or 1 · dealer must draw to 17</p>
+                <p class="stage-line">Get closer to 21 than the dealer without going over</p>
               </div>
             </div>
             <button id="close-game-btn" class="axiom-close-btn" style="flex-shrink:0">✕ TERMINATE</button>

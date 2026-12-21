@@ -281,12 +281,12 @@ export function renderSudoku(container, onClose) {
         <div class="${FRAME}">
           <div class="flex justify-between items-center mb-3">
             <div>
-              <p class="stage-line">${diff.label} · ${fixed.filter(Boolean).length} clues · fresh board every play</p>
+              <p class="stage-line">Fill every row, column and box with 1 to 9</p>
             </div>
             ${closeButton()}
           </div>
           <div class="flex justify-between stage-hud text-center">
-            <span>FILLED<br><b data-filled class="text-amber-400 text-base">0</b><span class="text-amber-500/50 note-text">/81</span></span>
+            <span>FILLED<br><b data-filled class="text-amber-400 text-base">0</b><span class="text-zinc-400 note-text">/81</span></span>
             <span>MISTAKES<br><b data-mistakes class="text-red-400 text-base">0</b></span>
             <span>TIME<br><b data-time class="text-amber-400 text-base">${elapsed}s</b></span>
           </div>
@@ -298,7 +298,7 @@ export function renderSudoku(container, onClose) {
           </div>
           <div class="flex flex-wrap gap-2 mt-3 justify-center">
             ${Object.keys(DIFFICULTY).map(d =>
-              `<button type="button" data-diff="${d}" class="sdk-diff px-2 py-1 note-text border ${d === difficulty ? 'border-amber-400 text-amber-400' : 'border-amber-500/30 text-amber-500/60'}">${DIFFICULTY[d].label}</button>`
+              `<button type="button" data-diff="${d}" class="sdk-diff px-2 py-1 note-text border ${d === difficulty ? 'border-amber-400 text-amber-400' : 'border-amber-500/30 text-zinc-300'}">${DIFFICULTY[d].label}</button>`
             ).join('')}
             <button type="button" data-new class="sdk-diff px-2 py-1 note-text border border-amber-500 text-amber-400">New puzzle</button>
           </div>

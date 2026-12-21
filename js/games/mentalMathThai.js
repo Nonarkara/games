@@ -98,7 +98,7 @@ export function renderMentalMathThai(container, onClose) {
       <div class="${FRAME}">
         <div class="flex justify-between items-center mb-4">
           <div>
-            <p class="stage-line">Read both scripts · 45-second sprint</p>
+            <p class="stage-line">Read the Thai or Arabic digits and solve the sum. 45 seconds</p>
           </div>
           ${closeButton()}
         </div>

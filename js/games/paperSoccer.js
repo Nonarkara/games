@@ -1261,7 +1261,7 @@ export function renderPaperSoccer(container, onClose) {
         <div class="flex justify-between items-center pb-2">
           <div class="flex items-center gap-3">
             <div>
-              <p class="stage-line">Point · hold for weight · release · first to three</p>
+              <p class="stage-line">Drag to aim and set power, then let go. First to three goals</p>
             </div>
           </div>
           <button id="close-game-btn" class="axiom-close-btn" style="flex-shrink:0">CLOSE</button>
@@ -2487,7 +2487,7 @@ export function renderPaperSoccer(container, onClose) {
                 : moverTeam(state)
                   ? `${moverTeam(state).toUpperCase()} TO MOVE · RUN ANYWHERE IN REACH · OFFSIDE LIVE`
                   : 'MATCH OVER')
-      : 'CHOOSE FORMATION & KICK OFF';
+      : '';
 
     // Broadcast Top Scoreboard
     ctx.fillStyle = 'rgba(6,10,16,0.88)';

@@ -425,7 +425,6 @@ export function renderGo(container, onClose) {
       }
 
       const statusText = over ? 'GAME OVER' : thinking ? 'WHITE THINKING…' : turn === 'B' ? 'YOUR MOVE (B)' : 'WHITE TO MOVE';
-      const levelLabel = LEVEL === 'beginner' ? 'BEGINNER' : LEVEL === 'intermediate' ? 'INTERMEDIATE' : 'PRO';
 
       // Header now carries size + level selectors so the player can change them mid-game
       // (each click restarts the game with the new settings).
@@ -440,7 +439,7 @@ export function renderGo(container, onClose) {
         <div class="${FRAME}">
           <div class="flex justify-between items-center gap-2 mb-3">
             <div class="min-w-0 flex-1">
-              <p class="stage-line">${SIZE}×${SIZE} · ${levelLabel} · komi 6.5</p>
+              <p class="stage-line">Surround more of the board than the computer. White gets 6.5 points</p>
               <div class="flex flex-wrap gap-1 mt-1">${sizeBtns}</div>
               <div class="flex flex-wrap gap-1 mt-1">${levelBtns}</div>
             </div>

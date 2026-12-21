@@ -77,7 +77,7 @@ export function renderCognitiveReflection(container, onClose) {
         <div class="${FRAME}">
           <div class="flex justify-between items-center mb-4">
             <div class="flex items-center gap-3">
-              <div>              <p class="stage-line">The first guess is usually wrong · pause, then tap</p></div>
+              <div><p class="stage-line">The first guess is usually wrong · pause, then tap</p></div>
             </div>
             <button id="close-game-btn" class="axiom-close-btn" style="flex-shrink:0">✕ CLOSE</button>
           </div>
@@ -113,7 +113,7 @@ export function renderCognitiveReflection(container, onClose) {
       container.innerHTML = `
         <div class="${FRAME}">
           <div class="flex justify-between items-center mb-4">
-            <div><h2 class="text-xl font-black ${right ? 'text-green-400' : 'text-red-500'} tracking-wider">${right ? '✓ CORRECT' : '✕ LURED'}</h2></div>
+            <div><h2 class="text-xl font-black ${right ? 'text-green-400' : 'text-red-500'} tracking-wider">${right ? 'Correct' : 'You took the bait'}</h2></div>
           </div>
           <div class="bg-zinc-900 border border-amber-500/60 p-4 mb-4 text-sm text-zinc-200">${q.why}</div>
           <div class="bg-amber-500/10 border border-amber-500/60 p-3 mb-4 text-center">
@@ -229,7 +229,7 @@ export function renderRavenMatrices(container, onClose) {
         <div class="${FRAME}">
           <div class="flex justify-between items-center mb-4">
             <div class="flex items-center gap-3">
-              <div>              <p class="stage-line">Complete the pattern. Pick the missing cell</p></div>
+              <div><p class="stage-line">Complete the pattern. Pick the missing cell</p></div>
             </div>
             <button id="close-game-btn" class="axiom-close-btn" style="flex-shrink:0">✕ CLOSE</button>
           </div>
@@ -338,7 +338,7 @@ export function renderSternberg(container, onClose) {
         <div class="${FRAME}">
           <div class="flex justify-between items-center mb-4">
             <div class="flex items-center gap-3">
-              <div>              <p class="stage-line">Remember ${setSize} letters · then one letter will ask YES or NO</p></div>
+              <div><p class="stage-line">Remember ${setSize} letters · then one letter will ask YES or NO</p></div>
             </div>
             <button id="close-game-btn" class="axiom-close-btn" style="flex-shrink:0">✕ CLOSE</button>
           </div>
@@ -350,7 +350,7 @@ export function renderSternberg(container, onClose) {
           <div class="bg-zinc-900 border border-amber-500/60 p-6 mb-4 flex justify-center items-center" style="min-height:120px">
             <div class="flex gap-3">${memSet.map(c => `<div data-memory-letter class="text-4xl sm:text-5xl font-black text-amber-400">${c}</div>`).join('')}</div>
           </div>
-          <div class="text-center text-zinc-400 note-text">MEMORIZE · LETTERS WILL HIDE IN 2s</div>
+          <div class="text-center text-zinc-400 note-text">The letters hide in 2 seconds</div>
         </div>`;
       container.querySelector('#close-game-btn').onclick = () => { clearTimeout(timer); onClose(); };
       clearTimeout(timer);
@@ -363,7 +363,7 @@ export function renderSternberg(container, onClose) {
         <div class="${FRAME}">
           <div class="flex justify-between items-center mb-4">
             <div class="flex items-center gap-3">
-              <div>              <p class="stage-line">Hold the letters · a YES / NO question is next</p></div>
+              <div><p class="stage-line">Hold the letters · a YES / NO question is next</p></div>
             </div>
             <button id="close-game-btn" class="axiom-close-btn" style="flex-shrink:0">✕ CLOSE</button>
           </div>
@@ -382,7 +382,7 @@ export function renderSternberg(container, onClose) {
         <div class="${FRAME}">
           <div class="flex justify-between items-center mb-4">
             <div class="flex items-center gap-3">
-              <div>              <p class="stage-line">Was<b>${probe}</b> IN THE LIST?</p></div>
+              <div><p class="stage-line">Was <b>${probe}</b> in the list?</p></div>
             </div>
             <button id="close-game-btn" class="axiom-close-btn" style="flex-shrink:0">✕ CLOSE</button>
           </div>
@@ -479,7 +479,7 @@ export function renderNumberSense(container, onClose) {
         <div class="${FRAME}">
           <div class="flex justify-between items-center mb-4">
             <div class="flex items-center gap-3">
-              <div>              <p class="stage-line">Tap the side with more dots. Do not count</p></div>
+              <div><p class="stage-line">Tap the side with more dots. Do not count</p></div>
             </div>
             <button id="close-game-btn" class="axiom-close-btn" style="flex-shrink:0">✕ CLOSE</button>
           </div>

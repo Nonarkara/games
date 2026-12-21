@@ -68,7 +68,7 @@ export function renderMathSafari(container, onClose) {
 
           <div class="grid grid-cols-3 gap-4">
             ${currentProblem.choices.map(choice => `
-              <button class="math-choice-btn py-5 text-2xl font-bold bg-zinc-900 hover:bg-amber-600 hover:text-black border border-amber-500/50 transition shadow-lg" data-choice="${choice}">
+              <button class="math-choice-btn py-5 text-2xl font-bold bg-zinc-900 hover:bg-amber-600 hover:text-black border border-amber-500/50 transition" data-choice="${choice}">
                 ${choice}
               </button>
             `).join('')}

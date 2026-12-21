@@ -31,7 +31,7 @@ h1, h2, h3, h4 { font-weight: 600; }
 
 .edge-strip h2 { font-size: 22px; font-weight: 600; line-height: 1.2; }
 .edge-strip article p { font-size: 15px; line-height: 1.45; }
-.edge-strip article small, .edge-strip .edge-kicker { font-size: 12px; letter-spacing: .02em; }
+.edge-strip article small { font-size: 12px; letter-spacing: .02em; }
 .directory-header h2, .select-block-header h2 { font-size: 26px; font-weight: 600; }
 .directory-header > p, .select-block-header > p { font-size: 15px; line-height: 1.5; max-width: 65ch; }
 .cabinet-wing-copy b { font-size: 13px; letter-spacing: .04em; }

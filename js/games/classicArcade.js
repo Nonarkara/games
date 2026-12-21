@@ -329,7 +329,7 @@ export function renderCyberPacman(container, onClose) {
         <div class="stage-line text-center mb-3"><span class="hint-keys">Arrow keys to turn</span><span class="hint-touch">Use the pad below to turn</span> · eat every dot · avoid ghosts, or eat them during power mode</div>
 
         <div class="relative flex justify-center mb-4" style="min-width:0;width:100%">
-          <canvas id="pac-canvas" width="360" height="360" class="w-full h-auto bg-black border border-amber-500/60 shadow-inner" style="max-width:min(360px,100%);min-width:0;width:100%"></canvas>
+          <canvas id="pac-canvas" width="360" height="360" class="w-full h-auto bg-black border border-amber-500/60" style="max-width:min(360px,100%);min-width:0;width:100%"></canvas>
           <p class="press-start-cue" id="pac-cue">PRESS TO START</p>
         </div>
 

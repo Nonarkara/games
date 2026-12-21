@@ -138,7 +138,7 @@ export function showResult({ container, title = 'GAME OVER', message = '', score
 
   // Games shout their own endings; the card says them in a normal voice.
   if (/[A-Z]{2}/.test(title) && title === title.toUpperCase()) {
-    title = (title[0] + title.slice(1).toLowerCase()).replace(/\bcpu\b/g, 'CPU');
+    title = (title[0] + title.slice(1).toLowerCase()).replace(/\bcpu\b/gi, 'CPU');
   }
 
   const overlay = document.createElement('div');

@@ -237,7 +237,7 @@ export function renderAimTrainer(container, onClose) {
         <div class="flex justify-between items-center mb-4">
           <div class="flex items-center gap-3">
             <div>
-              <p class="stage-line">Hand-eye speed drill · 30 seconds</p>
+              <p class="stage-line">Hit each target before it moves. 30 seconds</p>
             </div>
           </div>
           <button id="close-game-btn" class="axiom-close-btn" style="flex-shrink:0">✕ CLOSE</button>
@@ -610,7 +610,7 @@ export function renderMentalMath(container, onClose) {
       <div class="${FRAME}">
         <div class="flex justify-between items-center mb-4">
           <div>
-            <p class="stage-line">Arithmetic fluency · 45-second sprint</p>
+            <p class="stage-line">Solve as many as you can in 45 seconds</p>
           </div>
           <button id="close-game-btn" class="axiom-close-btn" style="flex-shrink:0">✕ CLOSE</button>
         </div>
@@ -798,7 +798,7 @@ export function renderCorsiBlocks(container, onClose) {
       <div class="${FRAME}">
         <div class="flex justify-between items-center mb-4">
           <div>
-            <p class="stage-line">Visuospatial working memory · Corsi 1972</p>
+            <p class="stage-line">Watch the blocks light up. Tap them in the same order</p>
           </div>
           <button id="close-game-btn" class="axiom-close-btn" style="flex-shrink:0">✕ CLOSE</button>
         </div>
@@ -1054,7 +1054,7 @@ export function renderMemoryPalace(container, onClose) {
       <section class="palace-game" aria-label="Memory Palace">
         <header class="palace-game__head">
           <div>
-            <p class="stage-line">Method of loci · Yates 1966</p>
+            <p class="stage-line">Walk the house and remember what is in each place</p>
           </div>
           <div class="palace-game__stats">
             <span>SPAN <b id="mp-span">3</b></span>
@@ -1139,7 +1139,7 @@ export function renderMemoryPalace(container, onClose) {
       paintItems(false);
       const el = lociEls[target.locus];
       el.classList.add('is-ask');
-      status.textContent = `WHAT WAS AT THE ${PALACE_LOCI[target.locus].label}?`;
+      status.textContent = `What was at the ${PALACE_LOCI[target.locus].label.toLowerCase()}?`;
 
       const decoys = pickItems(3).filter(x => x !== target.item);
       while (decoys.length < 3) {
@@ -1184,7 +1184,7 @@ export function renderMemoryPalace(container, onClose) {
       }
       placed = items.map((item, i) => ({ locus: lociOrder[i], item }));
       paintItems(false);
-      status.textContent = 'Encode — watch each locus';
+      status.textContent = 'Watch each place';
       let step = 0;
 
       const showStep = () => {

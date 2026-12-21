@@ -55,7 +55,7 @@ export function renderAIGameStudio(container, onClose) {
             </label>
             <div class="flex flex-col sm:flex-row gap-2 mb-4">
               <input id="ai-prompt-input" type="text" value="${safePrompt}" class="w-full bg-black border border-amber-500/60 px-4 py-3 text-xs text-white focus:outline-none focus:border-amber-400" placeholder="e.g. A cyber knight dodging falling meteors..." />
-              <button id="ai-generate-btn" class="w-full sm:w-auto px-4 sm:px-6 py-3 bg-amber-500 hover:bg-amber-400 text-black font-black text-xs uppercase whitespace-nowrap shadow-lg">
+              <button id="ai-generate-btn" class="w-full sm:w-auto px-4 sm:px-6 py-3 bg-amber-500 hover:bg-amber-400 text-black font-black text-xs uppercase whitespace-nowrap">
                 Build and play
               </button>
             </div>
@@ -96,7 +96,7 @@ export function renderAIGameStudio(container, onClose) {
           </div>
 
           <div class="relative flex justify-center mb-4">
-            <canvas id="ai-canvas" width="500" height="320" class="w-full h-auto bg-black border border-amber-500/60 shadow-inner" style="max-width:500px;aspect-ratio:25/16"></canvas>
+            <canvas id="ai-canvas" width="500" height="320" class="w-full h-auto bg-black border border-amber-500/60" style="max-width:500px;aspect-ratio:25/16"></canvas>
           </div>
 
           <div class="flex justify-center">
