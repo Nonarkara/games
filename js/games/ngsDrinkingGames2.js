@@ -206,6 +206,8 @@ const POWER_HOUR_PROMPTS = [
   'Take a sip',
   'Take a sip',
   'Take a sip',
+  'Take a sip',
+  'Take a sip',
   'Take a sip — you survived Power Hour'
 ];
 
@@ -214,7 +216,7 @@ export function renderPowerHour(container, onClose) {
   function start() {
     let minute = 0;
     let timer = null;
-    const totalMinutes = 60;
+    const totalMinutes = POWER_HOUR_PROMPTS.length;
     // Optional minute clock: 60s per prompt, like the real Power Hour.
     // Party hosts who prefer manual control can toggle it off.
     let auto = false;
@@ -243,7 +245,7 @@ export function renderPowerHour(container, onClose) {
       render();
     }
     function render() {
-      const prompt = POWER_HOUR_PROMPTS[minute % POWER_HOUR_PROMPTS.length];
+      const prompt = POWER_HOUR_PROMPTS[minute];
       const min = minute + 1;
       container.innerHTML = `
         <div class="${FRAME}">

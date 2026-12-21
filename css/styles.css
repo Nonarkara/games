@@ -860,10 +860,6 @@ main { width: min(100%, 1360px); margin: 0 auto; }
   border-top: 0;
 }
 
-.directory-header > div > p,
-.select-block-header > div > p,
-.evidence-strip > div > p,
-
 .arcade-directory { border-inline: 1px solid var(--ax-line-2); background: var(--ax-panel); }
 .directory-header,
 .select-block-header {

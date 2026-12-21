@@ -164,7 +164,6 @@ export function renderVerbalFluency(container, onClose) {
           <div>COUNT <span id="vf-count" class="text-amber-400 text-base">0</span></div>
           <div>TIME <span id="vf-time" class="text-white text-base">${SECONDS}</span>s</div>
         </div>
-        <p class="text-center note-text text-amber-500/80 mb-1">Name as many as you can</p>
         <h3 id="vf-cat" class="text-center text-2xl font-black text-amber-400 tracking-wider mb-3">${set.name}</h3>
         <input id="vf-in" type="text" autocomplete="off" autocapitalize="off" spellcheck="false"
           class="w-full bg-zinc-950 border border-amber-500/40 p-3 text-center text-lg text-white"

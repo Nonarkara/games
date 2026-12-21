@@ -17,6 +17,7 @@ const inspect = ({ title, code, id }) => {
   const box = document.querySelector('#game-modal-container'), out = [];
   const same = s => s.trim().toLowerCase().replace(/[^a-z0-9]/g, '');
   let named = 0, help = 0;
+  const solid = e => { let o = 1; for (; e; e = e.parentElement) o *= +getComputedStyle(e).opacity; return o > .6; };
   const rgba = c => { const n = (c.match(/[\d.]+/g) || [0, 0, 0, 0]).map(Number); return [n[0], n[1], n[2], n[3] ?? 1]; };
   const over = (top, under) => [0, 1, 2].map(i => top[i] * top[3] + under[i] * (1 - top[3])).concat(1);
   const ground = e => { const layers = []; for (; e; e = e.parentElement) { const c = rgba(getComputedStyle(e).backgroundColor); layers.push(c); if (c[3] === 1) break; } return layers.reduceRight((under, c) => over(c, under), [18, 24, 32, 1]); };
@@ -36,7 +37,7 @@ const inspect = ({ title, code, id }) => {
     if (text.length > 3 && !gated && !e.closest(':disabled') && css.opacity === '1' && contrast(e) < 3) out.push(`faint text: ${name} ${contrast(e).toFixed(1)}`);
     const words = e.innerText?.trim() || '';
     if (e.matches('.game-session-stage p, .game-session-stage .stage-line') && !e.querySelector('p') && words.split(/\s+/).length > 2) {
-      if (words !== words.toUpperCase()) help++;
+      if (words !== words.toUpperCase()) help += r.height >= 14 && r.left >= 0 && r.top >= 0 && solid(e) ? 1 : 0;
       else if (words.length > 14 && !/: \d/.test(words)) out.push(`help in capitals: ${name}`);
     }
     if (css.boxShadow !== 'none' && !/inset/.test(css.boxShadow)) out.push(`shadow: ${name}`);

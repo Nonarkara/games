@@ -202,7 +202,6 @@ export function renderOneBack(container, onClose) {
           ${Array.from({ length: 9 }, (_, i) => `<div class="ob-cell aspect-square bg-zinc-900 border border-amber-500/30" data-i="${i}"></div>`).join('')}
         </div>
         <button id="ob-match" type="button" class="axiom-dpad-btn w-full py-4">Match — same as last</button>
-        <p class="mt-3 note-text leading-relaxed text-zinc-400">Do nothing if the lit square moved. Tap MATCH only when it stayed put.</p>
       </div>`;
 
     const cells = [...container.querySelectorAll('.ob-cell')];
@@ -290,7 +289,6 @@ export function renderOddball(container, onClose) {
         <button id="od-stage" type="button" class="w-full h-[220px] bg-zinc-950 border border-amber-500/40 flex items-center justify-center" aria-label="Tap only the diamond">
           <span id="od-glyph" class="text-6xl text-zinc-600">·</span>
         </button>
-        <p class="mt-3 note-text leading-relaxed text-zinc-400">Most flashes are a square. Tap only when you see a diamond.</p>
       </div>`;
 
     const stage = container.querySelector('#od-stage');
