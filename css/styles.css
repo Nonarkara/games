@@ -2097,7 +2097,7 @@ main { width: min(100%, 1360px); margin: 0 auto; }
  * Goal: less text per element, no floating whitespace, every control
  * still passes §11.8 (44px tap targets). The desktop view is untouched.
  * ========================================================================== */
-@media (max-width: 420px) {
+@media (max-width: 480px) {
   /* Cart card: 218 → 60. The desktop card has 6 children; on phone we
      show sprite + title + brain (one line). Everything else is one
      tap away in the briefing. */

@@ -5,8 +5,8 @@ const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || 'playwright-c
 const browser = await chromium.launch({executablePath: process.env.CHROME_PATH || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless:true});
 const base = process.env.HIERARCHY_URL || 'http://127.0.0.1:4197';
 try {
- for (const width of [390,768,1024,1440]) {
-  const height = width === 390 ? 844 : width === 1024 ? 768 : 900;
+ for (const width of [390,430,768,1024,1440]) {
+  const height = width === 390 ? 844 : width === 430 ? 932 : width === 1024 ? 768 : 900;
   const page = await browser.newPage({viewport:{width,height}});
   const errors=[]; page.on('pageerror',e=>errors.push(e.message));
   await page.goto(base); await page.waitForSelector('.select-row'); await page.evaluate(()=>document.fonts.ready);
@@ -33,6 +33,7 @@ try {
   await page.locator('.daily-date').evaluate(e=>{e.style.display='block';e.style.fontSize='28px'});
   assert.equal(await loudness(),false,'an unranked label louder than an answer must fail');
   await page.locator('.daily-date').evaluate(e=>e.removeAttribute('style'));
+  if(width<=480) assert.ok(await page.locator('.select-row').first().evaluate(e=>e.offsetHeight<100),'phone rows stay compact');
   // Tiles: start is the largest, the house game second.
   const areas=await page.evaluate(()=>['.attract-hero','.attract-feature','.daily-strip'].map(s=>{const r=document.querySelector(s).getBoundingClientRect();return Math.round(r.width*r.height)}));
   assert.ok(areas[0]>areas[1]&&areas[0]>areas[2],'the start tile is the largest');

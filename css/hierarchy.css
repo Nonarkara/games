@@ -151,3 +151,4 @@
   .attract-hero { display: grid; grid-template-columns: minmax(0, 1fr) 34%; }
   .attract-hero > img { display: block; }
 }
+@media (max-width: 360px) { .attract-continue-label { display: none; } }
