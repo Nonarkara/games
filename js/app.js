@@ -243,7 +243,6 @@ export { gamesCatalog };
 class NgsApp {
   constructor() {
     this.activeWing = 'train';
-    this.wingChosen = false;
     this.focusChosen = false;
     this.searchQuery = '';
     // No seeded focus: the hero opens on the house game (see featuredGame).
@@ -342,40 +341,17 @@ class NgsApp {
     return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   }
 
+  // Always the house game: a tile that changes its subject has no rank.
   featuredGame() {
-    const pool = this.filteredGames();
-    // The marquee cabinet. Paper Soccer is the house game — designed and built
-    // here, not adapted — so it holds the hero on the landing view. It lives in
-    // ARCADE while the floor opens on TRAIN, so this looks past the room
-    // filter, and it sits above the focus check because renderGameBay pulls an
-    // unchosen focus onto the first visible cart before the hero ever renders.
-    // Any deliberate pick — a room, a search, a cartridge — takes the hero back.
-    // Personalised picks still drive the recommended strip.
-    if (!this.wingChosen && !this.focusChosen && !this.searchQuery.trim()) {
-      const house = gamesCatalog.find(g => g.id === 'paper-soccer');
-      if (house) return house;
-    }
-    if (this.focusId) {
-      const focused = pool.find(g => g.id === this.focusId);
-      if (focused) return focused;
-    }
-    if (AnalyticsService.hasHistory()) {
-      const rec = AnalyticsService.getRecommendations(gamesCatalog, 1)[0];
-      if (rec && pool.some(g => g.id === rec.id)) return rec;
-    }
-    // First visit: rotate a short cart (≤ ~5 min), not Dual N-Back.
-    const shortIds = ['reaction-gate', 'one-back', 'digit-span', 'flanker', 'oddball'];
-    const day = Math.floor(Date.now() / 86400000);
-    const prefer = shortIds[day % shortIds.length];
-    return pool.find(g => g.id === prefer)
-      || pool.find(g => g.id === 'digit-span')
-      || pool[0]
-      || gamesCatalog.find(g => g.id === 'digit-span');
+    return gamesCatalog.find(g => g.id === 'paper-soccer');
   }
 
   renderRailMeta() {
     const played = document.querySelector('#played-count');
-    if (played) played.textContent = StorageService.getData().gamesPlayed || 0;
+    if (!played) return;
+    const count = StorageService.getData().gamesPlayed || 0;
+    played.textContent = count;
+    played.closest('.arcade-play-count').hidden = !count;
   }
 
   /**
@@ -432,9 +408,9 @@ class NgsApp {
       <div class="arcade-tools">
         <label class="arcade-search">
           <span>FIND</span>
-          <input id="search-input" type="search" placeholder="colour, pacman, chess, memory…" value="${this.searchQuery}" aria-label="Search games" />
+          <input id="search-input" type="search" placeholder="${innerWidth <= 480 ? 'Find' : 'colour, pacman, chess, memory…'}" value="${this.searchQuery}" aria-label="Search games" />
         </label>
-        <p class="arcade-play-count"><b id="played-count">${stats.gamesPlayed || 0}</b><span>PLAYS</span></p>
+        <p class="arcade-play-count"${stats.gamesPlayed ? '' : ' hidden'}><b id="played-count">${stats.gamesPlayed || 0}</b><span>PLAYS</span></p>
         <button id="research-link" class="arcade-research-link" type="button" aria-label="Open Research">RESEARCH</button>
         <button id="about-link" class="arcade-about-link" type="button" aria-label="Open the About panel">WHY</button>
         <button id="sound-toggle-btn" class="arcade-sound" type="button" aria-label="Toggle sound">${soundFx.muted ? 'MUTED' : 'SOUND'}</button>
@@ -455,20 +431,15 @@ class NgsApp {
     el.className = 'daily-strip';
     el.innerHTML = `
       <header class="daily-head">
-        <div>
-          <p class="daily-kicker">TODAY'S FIVE · ${dailyLabel()}</p>
-          <h2>Five carts, picked by the date.</h2>
-        </div>
-        <p class="daily-note">The same five for everyone today, a different five tomorrow.
-          Miss a day and nothing is lost — there is no streak here to break.</p>
+        <h2>Today's five</h2>
+        <p class="daily-date">${dailyLabel()}</p>
       </header>
       <ol class="daily-list">
-        ${picks.map((game, i) => `
+        ${picks.map(game => `
           <li><button type="button" data-game="${game.id}" aria-label="Play ${game.title}">
-            <span class="daily-n">${i + 1}</span>
             ${spriteImg(game.id, 'daily-sprite')}
             <span class="daily-title">${game.title}</span>
-            <span class="daily-meta">${getBrainGuide(game).minutes} · ${WING_META[game.wing]?.title || game.wing.toUpperCase()}</span>
+            <span class="daily-meta">${getBrainGuide(game).minutes}</span>
           </button></li>`).join('')}
       </ol>`;
     el.querySelectorAll('[data-game]').forEach(b => {
@@ -481,7 +452,6 @@ class NgsApp {
     if (!el) return;
     const feature = this.featuredGame();
     const high = feature ? StorageService.getHighScore(feature.id) : 0;
-    const wingLabel = this.activeWing === 'all' ? 'FULL FLOOR' : (WING_META[this.activeWing]?.title || this.activeWing.toUpperCase());
     const guide = feature ? getBrainGuide(feature) : null;
 
     // The car remembers where you parked. A returning player came back for
@@ -492,10 +462,10 @@ class NgsApp {
     const cont = last ? `
       <button type="button" class="attract-continue" data-game="${last.id}" aria-label="Continue ${last.title}">
         ${spriteImg(last.id, 'cart-sprite cart-sprite--continue')}
-        <span class="attract-continue-label">CONTINUE</span>
+        <span class="attract-continue-label">Continue</span>
         <span class="attract-continue-title">${last.title}</span>
-        <span class="attract-continue-meta">HI ${StorageService.getHighScore(last.id)} · ${getBrainGuide(last).minutes}</span>
-        <span class="attract-continue-cta">PLAY ▶</span>
+        <span class="attract-continue-meta">${getBrainGuide(last).minutes}${StorageService.getHighScore(last.id) ? ` · best ${StorageService.getHighScore(last.id)}` : ''}</span>
+        <span class="attract-continue-cta">Play →</span>
       </button>` : '';
 
     el.innerHTML = cont + `
@@ -510,10 +480,10 @@ class NgsApp {
         />
         <figcaption class="attract-copy" id="top">
           <p class="attract-kicker">DR NON’S NON-GAMING SYSTEM · INSERT COIN</p>
-          <h1>Pick a game.<br> Take a break.</h1>
+          <h1 data-rank="1">Pick a game.<br> Take a break.</h1>
           <p class="attract-line">Memory, puzzles, arcade and party games. Free to play, no account. Every game explains its rules.</p>
           <div class="attract-picks" aria-label="Fast ways to choose a game">
-            <button type="button" data-discovery="quick"><b>PLAY A QUICK GAME <span aria-hidden="true">→</span></b><span>A solo round, up to 3 minutes</span></button>
+            <button type="button" data-discovery="quick"><b data-rank="2">Play a quick game <span aria-hidden="true">→</span></b><span>A solo round, up to 3 minutes</span></button>
           </div>
           <details class="discovery-options"><summary>More ways to pick</summary>
           <div class="discovery-secondary">
@@ -528,13 +498,12 @@ class NgsApp {
         </figcaption>
       </figure>
       ${feature ? `
-        <button type="button" class="attract-feature${feature.id === 'paper-soccer' ? ' has-art' : ''}" data-game="${feature.id}" aria-label="Load ${feature.title}">
-          <span class="attract-feature-kicker">${feature.id === 'paper-soccer' ? 'THE HOUSE GAME' : `FEATURED · ${wingLabel}`}</span>
-          ${spriteImg(feature.id, 'cart-sprite cart-sprite--hero', 'ink')}
-          <span class="attract-feature-code">${feature.code}</span>
-          <span class="attract-feature-title">${feature.title}</span>
-          <span class="attract-feature-skill">${feature.desc} · ${guide.minutes}${high ? ` · Best ${high}` : ''}</span>
-          <span class="attract-feature-cta">PLAY ${feature.title} →</span>
+        <button type="button" class="attract-feature" data-game="${feature.id}" aria-label="Load ${feature.title}">
+          <span class="attract-feature-art"><img src="./public/paper-soccer-hero.webp" width="1600" height="685" alt="" decoding="async" /></span>
+          <span class="attract-feature-kicker">The house game</span>
+          <span class="attract-feature-title" data-rank="3">${feature.title}</span>
+          <span class="attract-feature-skill">${feature.desc}</span>
+          <span class="attract-feature-cta">${guide.minutes}${high ? ` · best ${high}` : ''}<b>Play →</b></span>
         </button>
       ` : ''}
     `;
@@ -637,7 +606,7 @@ class NgsApp {
       .map(wing => ({ wing, games: filtered.filter(g => g.wing === wing) }))
       .filter(g => g.games.length > 0);
 
-    const showGroupLabels = this.activeWing === 'all' && groups.length > 1;
+    const showGroupLabels = this.activeWing === 'all' || Boolean(this.searchQuery.trim());
 
     // A search spans every room, so say so — otherwise the still-highlighted
     // room chip contradicts the list underneath it.
@@ -651,8 +620,8 @@ class NgsApp {
 
     gridEl.innerHTML = summary + groups.map(({ wing, games }) => `
       <section class="select-block route-${wing}" data-wing="${wing}">
-        <header class="select-block-header">
-          <div><p>ROOM ${String(order.indexOf(wing) + 1).padStart(2, '0')}</p><h2>${WING_META[wing]?.title || wing}</h2></div>
+        <header class="select-block-header${showGroupLabels ? '' : ' select-block-header--quiet'}">
+          ${showGroupLabels ? `<div><h2>${WING_META[wing]?.title || wing}</h2></div>` : ''}
           <p>${WING_META[wing]?.sub || ''}</p>
         </header>
         <ul class="select-list" role="listbox" aria-label="${WING_META[wing]?.title || 'Games'}">
@@ -681,17 +650,10 @@ class NgsApp {
     }
 
     gridEl.querySelectorAll('[data-game]').forEach(row => {
-      row.addEventListener('mouseenter', () => {
-        this.focusId = row.dataset.game;
-        this.focusChosen = true;
-        this.paintFocus();
-        this.renderAttract();
-      });
       row.addEventListener('focus', () => {
         this.focusId = row.dataset.game;
         this.focusChosen = true;
         this.paintFocus();
-        this.renderAttract();
       });
       const launch = () => this.launchGame(row.dataset.game);
       row.addEventListener('click', launch);
@@ -706,26 +668,31 @@ class NgsApp {
 
   selectRow(game) {
     const high = StorageService.getHighScore(game.id);
-    const isFocus = game.id === this.focusId;
+    const isFocus = this.focusChosen && game.id === this.focusId;
     const guide = getBrainGuide(game);
     const isNew = ['color-march-pro', 'verbal-fluency', 'digit-symbol',
       'reversi', 'dots-boxes', 'flood-it', 'peg-solitaire'].includes(game.id);
     const hasPlayed = this._playedIds?.has(game.id);
     const difficulty = GAME_DIFFICULTY[game.id] || 'beginner';
+    const facts = [
+      guide.minutes,
+      difficulty[0].toUpperCase() + difficulty.slice(1),
+      game.age.toLowerCase() !== 'all' && game.age,
+      high ? `Best ${high}` : hasPlayed && 'Played'
+    ].filter(Boolean).join(' · ');
     return `
       <li class="select-row ${isFocus ? 'is-focus' : ''}" data-game="${game.id}" tabindex="0" role="option" aria-selected="${isFocus}" aria-label="${game.title}">
-        <span class="select-card-top"><span class="select-code">${game.code}</span><span class="select-state">${isNew ? '<b>NEW</b>' : (hasPlayed ? '<i>PLAYED</i>' : '')}<span class="select-age">${game.age}</span><span class="select-difficulty ${difficulty}" title="Difficulty">${difficulty}</span></span></span>
         ${spriteImg(game.id, 'cart-sprite')}
-        <span class="select-name">${game.title}</span>
+        <span class="select-name">${game.title}${isNew && !hasPlayed ? ' <b class="select-new">New</b>' : ''}</span>
         <span class="select-desc">${game.desc}</span>
-        <span class="select-brain"><small>TRAINS</small>${guide.label}</span>
-        <span class="select-card-bottom"><span>${guide.minutes}</span><span>HI ${high}</span><b>LOAD</b></span>
+        <span class="select-brain">${guide.label}</span>
+        <span class="select-card-bottom"><span>${facts}</span><b>Play</b></span>
       </li>`;
   }
 
   paintFocus() {
     document.querySelectorAll('.select-row').forEach(row => {
-      const on = row.dataset.game === this.focusId;
+      const on = this.focusChosen && row.dataset.game === this.focusId;
       row.classList.toggle('is-focus', on);
       row.setAttribute('aria-selected', on ? 'true' : 'false');
     });
@@ -840,7 +807,7 @@ class NgsApp {
             <header class="cart-label">
               ${spriteImg(game.id, 'cart-label-sprite')}
               <div>
-                <p class="march-meta">${game.code} · ${isMarch ? '20 prompts' : isTool ? 'Tool' : `${guide.minutes} · ${game.age}`}</p>
+                <p class="march-meta">${isMarch ? '20 prompts' : isTool ? 'Tool' : [guide.minutes, game.age.toLowerCase() !== 'all' && game.age].filter(Boolean).join(' · ')}</p>
                 <h2 id="briefing-title" tabindex="-1">${game.title}</h2>
               </div>
             </header>
@@ -974,7 +941,6 @@ class NgsApp {
       if (wingBtn) {
         soundFx.playClick();
         this.activeWing = wingBtn.dataset.wing;
-        this.wingChosen = true;
         this.focusId = null;
         this.renderWingBar();
         this.renderGameBay();

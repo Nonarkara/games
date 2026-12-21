@@ -23,9 +23,9 @@
        4h browser TTL, so a new URL is the only thing that reaches an
        already-open tab. Drop this once the zone respects existing headers. -->
   <link rel="stylesheet" href="./css/tailwind.static.css?v=12" />
-  <link rel="stylesheet" href="./css/styles.css?v=37" />
-  <link rel="stylesheet" href="./css/typography.css?v=2" />
-  <link rel="stylesheet" href="./css/hierarchy.css?v=2" />
+  <link rel="stylesheet" href="./css/styles.css?v=38" />
+  <link rel="stylesheet" href="./css/typography.css?v=3" />
+  <link rel="stylesheet" href="./css/hierarchy.css?v=3" />
   <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -51,7 +51,20 @@
   <header id="app-header" class="arcade-header"></header>
 
   <main>
-    <section id="ngs-hud" class="cabinet-attract" aria-label="Featured game"></section>
+    <div class="bento" data-hierarchy>
+      <section id="ngs-hud" class="cabinet-attract" aria-label="Featured game"></section>
+      <section id="recommended-strip" hidden></section>
+    </div>
+
+    <section class="arcade-directory" aria-labelledby="directory-title">
+      <header class="directory-header">
+        <div><p>CARTRIDGE DIRECTORY</p><h2 id="directory-title">Browse games</h2></div>
+        <p>Four rooms. Every drill opens with a plain-language Brain Briefing. Free to play, no account, no ads.</p>
+      </header>
+      <nav id="category-bar" class="cabinet-wings" aria-label="Game rooms"></nav>
+    </section>
+
+    <section id="game-grid" class="game-library" aria-label="Game cartridges"></section>
 
     <details class="stack-details">
       <summary>What these games practise <span>Skills, evidence, and the limits of the claim</span></summary>
@@ -79,17 +92,6 @@
     </section>
 
     </details>
-
-    <section class="arcade-directory" aria-labelledby="directory-title">
-      <header class="directory-header">
-        <div><p>CARTRIDGE DIRECTORY</p><h2 id="directory-title">Browse games</h2></div>
-        <p>Four rooms. Every drill opens with a plain-language Brain Briefing. Free to play, no account, no ads.</p>
-      </header>
-      <nav id="category-bar" class="cabinet-wings" aria-label="Game rooms"></nav>
-    </section>
-
-    <section id="recommended-strip" hidden></section>
-    <section id="game-grid" class="game-library" aria-label="Game cartridges"></section>
 
     <section class="evidence-strip" aria-labelledby="evidence-title">
       <div>
@@ -135,6 +137,6 @@
     <div id="game-modal-container" class="game-modal-container"></div>
   </div>
 
-  <script type="module" src="./js/app.js?v=35"></script>
+  <script type="module" src="./js/app.js?v=36"></script>
 </body>
 </html>

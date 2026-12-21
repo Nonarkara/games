@@ -5,8 +5,8 @@ const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || 'playwright-c
 const browser = await chromium.launch({executablePath: process.env.CHROME_PATH || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless:true});
 const base = process.env.HIERARCHY_URL || 'http://127.0.0.1:4197';
 try {
- for (const width of [390,768,1024,1440]) {
-  const height = width === 390 ? 844 : width === 1024 ? 768 : 900;
+ for (const width of [390,430,768,1024,1440]) {
+  const height = width === 390 ? 844 : width === 430 ? 932 : width === 1024 ? 768 : 900;
   const page = await browser.newPage({viewport:{width,height}});
   const errors=[]; page.on('pageerror',e=>errors.push(e.message));
   await page.goto(base); await page.waitForSelector('.select-row'); await page.evaluate(()=>document.fonts.ready);
@@ -18,15 +18,40 @@ try {
   assert.ok(metrics.primary<400,'quick play must be visible without scrolling');
   assert.ok(metrics.first<height,'browsing starts inside first screen');
   assert.ok(metrics.nameBottom<height,'a real game name, not just card chrome, must be visible');
-  assert.ok(metrics.intro<400,'intro is not a second screen');
+  // The start tile now shares its rows with two other tiles, so its ceiling is a share of the screen.
+  assert.ok(metrics.intro<height*.6,'the tiles leave room to browse on the first screen');
   assert.ok(metrics.title/metrics.secondary>=1.5,'headline must outrank featured title');
   assert.equal(metrics.overflow,false);
+  // Boarding-pass law: size follows rank, and nothing unranked is louder than an answer.
+  const loudness=()=>page.evaluate(()=>{
+   const size=e=>parseFloat(getComputedStyle(e).fontSize),scope=document.querySelector('[data-hierarchy]');
+   const ranks=[1,2,3].map(n=>{const e=scope.querySelector(`[data-rank="${n}"]`),r=e.getBoundingClientRect();return {size:size(e),seen:r.top>=0&&r.bottom<=innerHeight}});
+   const rest=[...scope.querySelectorAll('*')].filter(e=>!e.closest('[data-rank]')&&e.offsetHeight&&[...e.childNodes].some(n=>n.nodeType===3&&n.data.trim())).map(size);
+   return ranks.every(r=>r.seen)&&ranks[0].size>ranks[1].size&&ranks[1].size>=ranks[2].size&&Math.max(...rest)<=ranks[2].size;
+  });
+  assert.ok(await loudness(),'size follows rank on the first screen');
+  await page.locator('.daily-date').evaluate(e=>{e.style.display='block';e.style.fontSize='28px'});
+  assert.equal(await loudness(),false,'an unranked label louder than an answer must fail');
+  await page.locator('.daily-date').evaluate(e=>e.removeAttribute('style'));
+  if(width<=480) assert.ok(await page.locator('.select-row').first().evaluate(e=>e.offsetHeight<100),'phone rows stay compact');
+  // Tiles: start is the largest, the house game second.
+  const areas=await page.evaluate(()=>['.attract-hero','.attract-feature','.daily-strip'].map(s=>{const r=document.querySelector(s).getBoundingClientRect();return Math.round(r.width*r.height)}));
+  assert.ok(areas[0]>areas[1]&&areas[0]>areas[2],'the start tile is the largest');
+  if(width>=768) assert.ok(areas[1]>areas[2],'the house game outranks the daily list');
+  const tabs=()=>page.locator('.cabinet-wings').evaluate(e=>e.clientWidth>=e.scrollWidth);
+  assert.ok(await tabs(),'every room tab is visible');
+  await page.locator('.cabinet-wings').evaluate(e=>e.style.flex='0 1 0%');
+  assert.equal(await tabs(),false,'the collapsed tab row must fail');
+  await page.locator('.cabinet-wings').evaluate(e=>e.style.flex='');
+  const art=()=>page.locator('.attract-feature').evaluate(e=>e.dataset.game);
+  const before=await art();await page.locator('.select-row').nth(1).hover();
+  assert.equal(await art(),before,'passing over the list does not change a tile');
   assert.equal(await page.locator('[data-discovery=recommended]').isVisible(),false);
   await page.screenshot({path:`/tmp/hierarchy-final-${width}.png`});
   if(width===1024) {
    // Restore the legacy 540px hero floor, not a made-up failure size.
    await page.locator('.attract-hero').evaluate(e=>e.style.minHeight='540px');
-   assert.ok(await page.locator('.attract-hero').evaluate(e=>e.getBoundingClientRect().height>=400),'original expanded intro must fail budget');
+   assert.ok(await page.locator('.attract-hero').evaluate(e=>e.getBoundingClientRect().height>=innerHeight*.6),'original expanded intro must fail budget');
    await page.locator('.attract-hero').evaluate(e=>e.style.minHeight='');
   }
   await page.locator('[data-discovery=quick]').click();
@@ -43,6 +68,7 @@ try {
   assert.equal(await page.locator('button[data-wing=labs]').getAttribute('aria-pressed'),'true');
   await page.locator('#search-input').fill('pirate');
   assert.ok(await page.locator('.select-row').count()>=1);
+  assert.equal(await page.locator('.attract-feature').getAttribute('data-game'),'paper-soccer','a search never replaces the house game');
   await page.locator('#search-input').fill('zzzzqx');
   await page.locator('.cabinet-empty').waitFor();
   await page.locator('#search-input').fill('');

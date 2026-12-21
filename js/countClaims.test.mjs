@@ -149,11 +149,6 @@ const total = rows.length;
 // ── Claims that are true but are not about the floor's inventory ─────────────
 // Each needs a reason. Adding an entry is a decision to review, not a silencer.
 const ALLOWLIST = [
-  {
-    file: 'js/app.js',
-    phrase: 'five carts',
-    reason: "Today's Five heading — it counts the day's pick (js/daily.js DAILY_COUNT), not the floor.",
-  },
 ];
 
 // ── Scan ─────────────────────────────────────────────────────────────────────
