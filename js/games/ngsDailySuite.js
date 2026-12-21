@@ -11,7 +11,7 @@
 import { soundFx } from '../audio.js';
 import { ScopedKeyboard, showResult, attachReady } from '../ui.js';
 
-const FRAME = 'relative bg-black border border-amber-500/40 p-4 sm:p-6 text-white max-w-xl mx-auto font-mono-hud';
+const FRAME = 'stage-root relative text-white max-w-xl mx-auto font-mono-hud';
 
 // 20 for a 200 ms tap, a point less per 50 ms after that, never under 5. A flat
 // 20 a hit gave every careful player the same 400.
@@ -76,19 +76,18 @@ export function renderReactionGate(container, onClose) {
 
     container.innerHTML = `
       <div class="${FRAME}">
-        <div class="flex justify-between items-center mb-4 border-b border-amber-500/40 pb-3">
+        <div class="flex justify-between items-center mb-4">
           <div>
-            <h2 class="text-xl font-black text-amber-400 tracking-wider">REACTION GATE</h2>
-            <p class="text-[10px] text-amber-500/80 uppercase">Wait for orange. Tap. Early taps miss</p>
+            <p class="stage-line">Wait for orange. Tap. Early taps miss</p>
           </div>${closeButton()}
         </div>
-        <div class="flex justify-between bg-zinc-950 border border-amber-500/40 p-3 mb-4 text-xs font-bold">
+        <div class="flex justify-between stage-hud">
           <span>TRIAL <b id="rg-trial" class="text-white">0</b> / ${TRIALS}</span>
           <span>HITS <b id="rg-hits" class="text-amber-400">0</b></span>
           <span>EARLY <b id="rg-fa" class="text-white">0</b></span>
         </div>
         <button id="rg-stage" type="button" class="w-full h-[220px] bg-zinc-950 border border-amber-500/40 flex items-center justify-center text-2xl font-black tracking-widest text-zinc-400" aria-label="Tap when orange">WAIT</button>
-        <p class="mt-3 text-[11px] leading-relaxed text-zinc-400">Do nothing until the box turns orange. Then tap it as soon as you see the colour change.</p>
+        <p class="mt-3 note-text leading-relaxed text-zinc-400">Do nothing until the box turns orange. Then tap it as soon as you see the colour change.</p>
       </div>`;
 
     const stage = container.querySelector('#rg-stage');
@@ -190,21 +189,20 @@ export function renderOneBack(container, onClose) {
 
     container.innerHTML = `
       <div class="${FRAME}">
-        <div class="flex justify-between items-center mb-4 border-b border-amber-500/40 pb-3">
+        <div class="flex justify-between items-center mb-4">
           <div>
-            <h2 class="text-xl font-black text-amber-400 tracking-wider">ONE-BACK</h2>
-            <p class="text-[10px] text-amber-500/80 uppercase">Same square as last turn? Tap MATCH · Kirchner 1958</p>
+            <p class="stage-line">Same square as last turn? Tap MATCH · Kirchner 1958</p>
           </div>${closeButton()}
         </div>
-        <div class="flex justify-between bg-zinc-950 border border-amber-500/40 p-3 mb-4 text-xs font-bold">
+        <div class="flex justify-between stage-hud">
           <span>TRIAL <b id="ob-trial" class="text-white">0</b> / ${TRIALS}</span>
           <span>SCORE <b id="ob-score" class="text-amber-400">0</b></span>
         </div>
         <div class="grid grid-cols-3 gap-2 max-w-[264px] mx-auto mb-4">
           ${Array.from({ length: 9 }, (_, i) => `<div class="ob-cell aspect-square bg-zinc-900 border border-amber-500/30" data-i="${i}"></div>`).join('')}
         </div>
-        <button id="ob-match" type="button" class="axiom-dpad-btn w-full py-4">MATCH — SAME AS LAST</button>
-        <p class="mt-3 text-[11px] leading-relaxed text-zinc-400">Do nothing if the lit square moved. Tap MATCH only when it stayed put.</p>
+        <button id="ob-match" type="button" class="axiom-dpad-btn w-full py-4">Match — same as last</button>
+        <p class="mt-3 note-text leading-relaxed text-zinc-400">Do nothing if the lit square moved. Tap MATCH only when it stayed put.</p>
       </div>`;
 
     const cells = [...container.querySelectorAll('.ob-cell')];
@@ -279,13 +277,12 @@ export function renderOddball(container, onClose) {
 
     container.innerHTML = `
       <div class="${FRAME}">
-        <div class="flex justify-between items-center mb-4 border-b border-amber-500/40 pb-3">
+        <div class="flex justify-between items-center mb-4">
           <div>
-            <h2 class="text-xl font-black text-amber-400 tracking-wider">ODDBALL</h2>
-            <p class="text-[10px] text-amber-500/80 uppercase">Tap the diamond. Ignore the square · Squires 1975</p>
+            <p class="stage-line">Tap the diamond. Ignore the square · Squires 1975</p>
           </div>${closeButton()}
         </div>
-        <div class="flex justify-between bg-zinc-950 border border-amber-500/40 p-3 mb-4 text-xs font-bold">
+        <div class="flex justify-between stage-hud">
           <span>TRIAL <b id="od-trial" class="text-white">0</b> / ${TRIALS}</span>
           <span>HITS <b id="od-hits" class="text-amber-400">0</b></span>
           <span>FALSE <b id="od-fa" class="text-white">0</b></span>
@@ -293,7 +290,7 @@ export function renderOddball(container, onClose) {
         <button id="od-stage" type="button" class="w-full h-[220px] bg-zinc-950 border border-amber-500/40 flex items-center justify-center" aria-label="Tap only the diamond">
           <span id="od-glyph" class="text-6xl text-zinc-600">·</span>
         </button>
-        <p class="mt-3 text-[11px] leading-relaxed text-zinc-400">Most flashes are a square. Tap only when you see a diamond.</p>
+        <p class="mt-3 note-text leading-relaxed text-zinc-400">Most flashes are a square. Tap only when you see a diamond.</p>
       </div>`;
 
     const stage = container.querySelector('#od-stage');
@@ -358,14 +355,13 @@ export function renderBackwardSpan(container, onClose) {
 
     container.innerHTML = `
       <div class="${FRAME}">
-        <div class="flex justify-between items-center mb-4 border-b border-amber-500/40 pb-3">
+        <div class="flex justify-between items-center mb-4">
           <div>
-            <h2 class="text-xl font-black text-amber-400 tracking-wider">BACKWARD SPAN</h2>
-            <p class="text-[10px] text-amber-500/80 uppercase">Type the digits in reverse · Miller 1956</p>
+            <p class="stage-line">Type the digits in reverse · Miller 1956</p>
           </div>${closeButton()}
         </div>
-        <p class="text-amber-500/80 text-[10px] uppercase text-center mb-3">Watch the digits. Type them back last-to-first. Span grows on success.</p>
-        <div class="flex justify-between bg-zinc-950 border border-amber-500/40 p-3 mb-4 text-xs font-bold">
+        <p class="stage-line text-center mb-3">Watch the digits. Type them back last-to-first. Span grows on success.</p>
+        <div class="flex justify-between stage-hud">
           <span>SPAN <b id="bs-span" class="text-amber-400">2</b></span>
           <span>PEAK <b id="bs-peak" class="text-white">0</b></span>
           <span>LIVES <b id="bs-lives" class="text-white">3</b></span>

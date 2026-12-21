@@ -21,7 +21,7 @@
 import { soundFx } from '../audio.js';
 import { ScopedKeyboard, showResult } from '../ui.js';
 
-const FRAME = 'relative bg-black border border-amber-500/40 p-4 sm:p-6 text-white max-w-xl mx-auto font-mono-hud';
+const FRAME = 'stage-root relative text-white max-w-xl mx-auto font-mono-hud';
 const closeButton = () => '<button id="close-game-btn" class="axiom-close-btn" style="flex-shrink:0">✕ CLOSE</button>';
 
 /** U+0E50 (THAI DIGIT ZERO) through U+0E59 (THAI DIGIT NINE). */
@@ -96,14 +96,13 @@ export function renderMentalMathThai(container, onClose) {
 
     container.innerHTML = `
       <div class="${FRAME}">
-        <div class="flex justify-between items-center mb-4 border-b border-amber-500/40 pb-3">
+        <div class="flex justify-between items-center mb-4">
           <div>
-            <h2 class="text-xl font-black text-amber-400 tracking-wider">MENTAL MATH THAI</h2>
-            <p class="text-[10px] text-amber-500/80 uppercase">Read both scripts · 45-second sprint</p>
+            <p class="stage-line">Read both scripts · 45-second sprint</p>
           </div>
           ${closeButton()}
         </div>
-        <div class="flex justify-between items-center bg-zinc-950 border border-amber-500/40 p-3 mb-4 text-xs font-bold">
+        <div class="flex justify-between items-center stage-hud">
           <div>SCORE <span id="mmt-score" class="text-amber-400 text-base">0</span></div>
           <div><span id="mmt-time" class="text-white text-base">${DURATION}</span>s</div>
           <div>OK <span id="mmt-ok" class="text-white">0</span> · X <span id="mmt-bad" class="text-white">0</span></div>

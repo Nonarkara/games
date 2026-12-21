@@ -19,7 +19,7 @@
 import { soundFx } from '../audio.js';
 import { ScopedKeyboard, showResult, gameHead as head } from '../ui.js';
 
-const FRAME = 'relative bg-black border border-amber-500/40 p-6 text-white max-w-xl mx-auto font-mono-hud';
+const FRAME = 'stage-root relative text-white max-w-xl mx-auto font-mono-hud';
 
 const AMBER = '#f59e0b';
 const INK = '#e6edf3';
@@ -66,11 +66,11 @@ export function renderAsteroids(container, onClose) {
     container.innerHTML = `
       <div class="${FRAME}">
         ${head('ASTEROIDS', 'Atari 1979 · rotate, thrust, fire')}
-        <div class="text-amber-500/80 text-[10px] uppercase text-center mb-3">
+        <div class="stage-line text-center mb-3">
           ← → rotate · ↑ thrust · SPACE fire. The screen wraps: fly off one edge, arrive at the other.
           Big rocks split into smaller, faster ones.
         </div>
-        <div class="flex justify-between items-center bg-zinc-950 border border-amber-500/40 p-3 mb-3 text-xs font-bold">
+        <div class="flex justify-between items-center stage-hud">
           <div>SCORE <span id="as-score" class="text-amber-400 text-base">0</span></div>
           <div>ROCKS <span id="as-rocks" class="text-white text-base">0</span></div>
           <div>SHIPS <span id="as-lives" class="text-white text-base">▲▲▲</span></div>
@@ -297,11 +297,11 @@ export function renderFrogger(container, onClose) {
     container.innerHTML = `
       <div class="${FRAME}">
         ${head('FROGGER', 'Konami 1981 · cross the road, mind the gaps')}
-        <div class="text-amber-500/80 text-[10px] uppercase text-center mb-3">
+        <div class="stage-line text-center mb-3">
           <span class="hint-keys">Arrow keys.</span><span class="hint-touch">Use the pad below.</span> Reach the far bank — every crossing scores and the traffic gets faster.
           The green strip in the middle is safe: wait there and read the next gap. Touch a car and you lose a frog.
         </div>
-        <div class="flex justify-between items-center bg-zinc-950 border border-amber-500/40 p-3 mb-3 text-xs font-bold">
+        <div class="flex justify-between items-center stage-hud">
           <div>SCORE <span id="fr-score" class="text-amber-400 text-base">0</span></div>
           <div>CROSSED <span id="fr-cross" class="text-white text-base">0</span></div>
           <div>FROGS <span id="fr-lives" class="text-white text-base">●●●</span></div>
@@ -518,11 +518,11 @@ export function renderConnectFour(container, onClose) {
       container.innerHTML = `
         <div class="${FRAME}">
           ${head('CONNECT FOUR', 'Minimax opponent · it is actually thinking')}
-          <div class="text-amber-500/80 text-[10px] uppercase text-center mb-3">
+          <div class="stage-line text-center mb-3">
             Drop a disc into any column. Four in a row — any direction — wins.
             The machine searches five moves ahead, so a careless drop gets punished.
           </div>
-          <div class="flex justify-between items-center bg-zinc-950 border border-amber-500/40 p-3 mb-3 text-xs font-bold">
+          <div class="flex justify-between items-center stage-hud">
             <div>YOU <span class="text-amber-400 text-base">${wins}</span></div>
             <div id="c4-status" class="text-white">${over ? 'ROUND OVER' : thinking ? 'THINKING…' : 'YOUR MOVE'}</div>
             <div>MOVES <span class="text-white text-base">${moves}</span></div>
@@ -725,19 +725,19 @@ export function renderSolitaire(container, onClose) {
       container.innerHTML = `
         <div class="${FRAME}">
           ${head('KLONDIKE', 'Draw one · click a card, then click where it goes')}
-          <div class="text-amber-500/80 text-[10px] uppercase text-center mb-3">
+          <div class="stage-line text-center mb-3">
             Tableau builds down in alternating colours. Foundations build up by suit from the Ace.
             Only a King moves into an empty column. Click the deck to draw.
           </div>
-          <div class="flex justify-between items-center bg-zinc-950 border border-amber-500/40 p-3 mb-3 text-xs font-bold">
+          <div class="flex justify-between items-center stage-hud">
             <div>MOVES <span class="text-white text-base">${moves}</span></div>
             <div>HOME <span class="text-amber-400 text-base">${foundations.reduce((n, f) => n + f.length, 0)}/52</span></div>
             <div>STOCK <span class="text-white text-base">${stock.length}</span></div>
-            <button id="sol-new-deal" class="go-choice" style="border:1px solid rgba(245,158,11,0.5);color:#f59e0b;font-size:10px;font-weight:700">NEW DEAL</button>
+            <button id="sol-new-deal" class="go-choice" style="border:1px solid rgba(245,158,11,0.5);color:#f59e0b;font-size:12px;font-weight:700">New deal</button>
           </div>
 
           <div class="grid grid-cols-7 gap-1 mb-3">
-            <button id="sol-stock" class="aspect-[2/3]" style="border:1px solid rgba(245,158,11,0.5);background:${stock.length ? '#1b2430' : 'transparent'};color:#f59e0b;font-size:10px;font-weight:700">
+            <button id="sol-stock" class="aspect-[2/3]" style="border:1px solid rgba(245,158,11,0.5);background:${stock.length ? '#1b2430' : 'transparent'};color:#f59e0b;font-size:12px;font-weight:700">
               ${stock.length ? 'DECK' : '↻'}
             </button>
             <button class="sol-pick aspect-[2/3]" data-from="waste" data-pile="0" data-idx="0" style="border:0;padding:0;background:transparent">
@@ -759,7 +759,7 @@ export function renderSolitaire(container, onClose) {
                     ${cardFace(card, selKey === `t-${c}-${i}`)}
                   </button>`).join('') : ''}
                 <button class="sol-drop" data-kind="t" data-pile="${c}"
-                        style="border:1px dashed rgba(245,158,11,0.28);min-height:44px;color:#f59e0b;font-size:9px">${pile.length ? '' : 'K'}</button>
+                        style="border:1px dashed rgba(245,158,11,0.28);min-height:44px;color:#f59e0b;font-size:12px">${pile.length ? '' : 'K'}</button>
               </div>`).join('')}
           </div>
         </div>`;

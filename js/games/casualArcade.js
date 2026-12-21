@@ -18,18 +18,17 @@ export function renderFlappyBird(container, onClose) {
     let over = false;
 
     container.innerHTML = `
-      <div class="phone-arcade phone-arcade--flap relative bg-black border border-amber-500/40 p-6 text-white max-w-xl mx-auto font-mono-hud">
-        <div class="phone-arcade-head flex justify-between items-center mb-4 border-b border-amber-500/40 pb-3">
+      <div class="phone-arcade phone-arcade--flap stage-root relative text-white max-w-xl mx-auto font-mono-hud">
+        <div class="phone-arcade-head flex justify-between items-center mb-4">
           <div class="flex items-center gap-3">
             <div>
-              <h2 class="text-2xl font-black text-amber-400 tracking-wider">FLAPPY CYBER BIRD</h2>
-              <p class="text-[10px] text-amber-500/80 uppercase">TAP TO FLY · MISS THE PIPES</p>
+              <p class="stage-line">Tap to fly. Miss the pipes</p>
             </div>
           </div>
           <button id="close-game-btn" class="axiom-close-btn" style="flex-shrink:0">✕ TERMINATE</button>
         </div>
 
-        <div class="flex justify-between items-center bg-zinc-950 border border-amber-500/40 p-3 mb-4 text-xs font-bold">
+        <div class="flex justify-between items-center stage-hud">
           <div>SCORE: <span id="bird-score" class="text-white text-base">0</span></div>
           <div>HIGH SCORE: <span id="bird-high" class="text-amber-400 text-base">${high}</span></div>
         </div>
@@ -40,8 +39,8 @@ export function renderFlappyBird(container, onClose) {
         </div>
 
         <div class="phone-arcade-controls">
-          <button id="flap-btn" class="w-full py-4 bg-amber-600 hover:bg-amber-500 text-black font-black text-lg tracking-wider border border-amber-400">
-            <span class="hint-touch">TAP TO FLAP</span><span class="hint-keys">SPACEBAR TO FLAP</span>
+          <button id="flap-btn" class="w-full py-4 bg-amber-500 hover:bg-amber-400 text-black font-black text-lg tracking-wider border border-amber-400">
+            <span class="hint-touch">Tap to flap</span><span class="hint-keys">Spacebar to flap</span>
           </button>
         </div>
       </div>
@@ -317,18 +316,17 @@ export function renderMinesweeper(container, onClose) {
     function render() {
       const safeTiles = rows * cols - minesCount;
       container.innerHTML = `
-        <div class="mine-play relative bg-black border border-amber-500/40 p-6 text-white max-w-md mx-auto font-mono-hud">
-          <div class="flex justify-between items-center mb-4 border-b border-amber-500/40 pb-3">
+        <div class="mine-play stage-root relative text-white max-w-md mx-auto font-mono-hud">
+          <div class="flex justify-between items-center mb-4">
             <div class="flex items-center gap-3">
               <div>
-                <h2 class="text-2xl font-black text-amber-400 tracking-wider">MINESWEEPER PRO</h2>
-                <p class="text-[10px] text-amber-500/80 uppercase"><span class="hint-touch">TAP TO OPEN · LONG-PRESS TO FLAG</span><span class="hint-keys">CLICK TO OPEN · RIGHT-CLICK TO FLAG</span></p>
+                <p class="stage-line"><span class="hint-touch">Tap to open · Long-press to flag</span><span class="hint-keys">Click to open · Right-click to flag</span></p>
               </div>
             </div>
             <button id="close-game-btn" class="axiom-close-btn" style="flex-shrink:0">✕ TERMINATE</button>
           </div>
 
-          <div class="flex justify-between items-center bg-zinc-950 border border-amber-500/40 p-3 mb-4 text-xs font-bold">
+          <div class="flex justify-between items-center stage-hud">
             <div>FLAGS: <span id="mine-flags" class="text-amber-400">${flagsLeft}</span></div>
             <div>SAFE: <span class="text-white">${revealedCount}/${safeTiles}</span></div>
           </div>
@@ -350,7 +348,7 @@ export function renderMinesweeper(container, onClose) {
           </div>
           </div>
 
-          <p class="text-[10px] text-zinc-400 text-center"><span class="hint-keys">LEFT-CLICK REVEALS · RIGHT-CLICK FLAGS</span><span class="hint-touch">TAP REVEALS · LONG-PRESS FLAGS</span></p>
+          <p class="note-text text-zinc-400 text-center"><span class="hint-keys">Left-click reveals · Right-click flags</span><span class="hint-touch">Tap reveals · Long-press flags</span></p>
         </div>
       `;
 

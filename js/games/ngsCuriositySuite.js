@@ -17,7 +17,7 @@
 import { soundFx } from '../audio.js';
 import { showResult, gameHead as head } from '../ui.js';
 
-const FRAME = 'relative bg-black border border-amber-500/40 p-6 text-white max-w-xl mx-auto font-mono-hud';
+const FRAME = 'stage-root relative text-white max-w-xl mx-auto font-mono-hud';
 
 function shuffle(arr) {
   const a = arr.slice();
@@ -58,10 +58,10 @@ export function renderChimpTest(container, onClose) {
       container.innerHTML = `
         <div class="${FRAME}">
           ${head('CHIMP TEST', 'Tap the numbers in order after they hide')}
-          <div class="text-amber-500/80 text-[10px] uppercase text-center mb-3">
+          <div class="stage-line text-center mb-3">
             Numbers appear, then hide. Tap 1, then 2, then 3… from memory.
           </div>
-          <div class="flex justify-between items-center bg-zinc-950 border border-amber-500/40 p-3 mb-4 text-xs font-bold">
+          <div class="flex justify-between items-center stage-hud">
             <div>DIGITS <span class="text-amber-400 text-base">${level}</span></div>
             <div>LIVES <span class="text-red-500 text-base">${'●'.repeat(lives)}${'○'.repeat(3 - lives)}</span></div>
             <div>SCORE <span class="text-white text-base">${score}</span></div>
@@ -161,11 +161,11 @@ export function renderCalibration(container, onClose) {
       container.innerHTML = `
         <div class="${FRAME}">
           ${head('CALIBRATION', 'Type a low number and a high number · trap the answer between them')}
-          <div class="text-amber-500/80 text-[10px] uppercase text-center mb-3">
+          <div class="stage-line text-center mb-3">
             Type a LOW guess and a HIGH guess. You want the true number to sit between them.
             If you are not sure, make the range wider.
           </div>
-          <div class="flex justify-between items-center bg-zinc-950 border border-amber-500/40 p-3 mb-4 text-xs font-bold">
+          <div class="flex justify-between items-center stage-hud">
             <div>QUESTION <span class="text-white">${i + 1}</span> / ${ROUNDS}</div>
             <div>TRAPPED <span class="text-amber-400">${hits}</span></div>
           </div>
@@ -173,15 +173,15 @@ export function renderCalibration(container, onClose) {
             <div class="text-amber-400 text-lg font-black leading-snug">${item.q}</div>
           </div>
           <form id="cal-form" class="grid grid-cols-2 gap-3">
-            <label class="text-[10px] text-amber-500/80 uppercase" style="min-width:0">Low bound
+            <label class="note-text text-amber-500/80 uppercase" style="min-width:0">Low bound
               <input id="cal-lo" type="number" step="any" inputmode="decimal" required
                      class="w-full mt-1 bg-zinc-950 border border-amber-500/40 text-white text-lg p-3 font-bold" style="min-width:0" />
             </label>
-            <label class="text-[10px] text-amber-500/80 uppercase" style="min-width:0">High bound
+            <label class="note-text text-amber-500/80 uppercase" style="min-width:0">High bound
               <input id="cal-hi" type="number" step="any" inputmode="decimal" required
                      class="w-full mt-1 bg-zinc-950 border border-amber-500/40 text-white text-lg p-3 font-bold" style="min-width:0" />
             </label>
-            <button type="submit" class="col-span-2 py-4 bg-amber-500 text-black font-black tracking-widest text-sm hover:opacity-90">LOCK IT IN</button>
+            <button type="submit" class="col-span-2 py-4 bg-amber-500 text-black font-black tracking-widest text-sm hover:opacity-90">Lock it in</button>
           </form>
           <div id="cal-reveal" class="mt-4" hidden></div>
         </div>`;
@@ -202,7 +202,7 @@ export function renderCalibration(container, onClose) {
           <div class="border ${trapped ? 'border-green-500/60 bg-green-500/10' : 'border-red-500/60 bg-red-500/10'} p-4 text-center">
             <div class="text-xs ${trapped ? 'text-green-400' : 'text-red-400'} font-black tracking-widest mb-1">${trapped ? 'TRAPPED IT' : 'MISSED'}</div>
             <div class="text-white text-2xl font-black">${item.a.toLocaleString()}${item.unit ? ' ' + item.unit : ''}</div>
-            <button id="cal-next" class="mt-3 px-8 py-3 bg-amber-500 text-black font-black text-xs tracking-widest">${i + 1 >= ROUNDS ? 'SEE VERDICT' : 'NEXT'}</button>
+            <button id="cal-next" class="mt-3 px-8 py-3 bg-amber-500 text-black font-black text-xs tracking-widest">${i + 1 >= ROUNDS ? 'See verdict' : 'NEXT'}</button>
           </div>`;
         form.querySelectorAll('input,button').forEach(el => el.disabled = true);
         container.querySelector('#cal-next').onclick = () => { i++; i >= ROUNDS ? end() : ask(); };
@@ -268,7 +268,7 @@ export function renderMontyHall(container, onClose) {
             ? 'border-amber-400 bg-amber-500/20'
             : 'border-zinc-600 bg-zinc-900 hover:border-amber-400';
       return `<button class="mh-door aspect-[2/3] border-2 ${cls} text-lg font-black flex flex-col items-center justify-center gap-2" data-i="${i}" ${isOpen || revealed ? 'disabled' : ''}>
-        <span>${label}</span>${picked === i && !revealed ? '<span class="text-[9px] text-amber-400 tracking-widest">YOUR PICK</span>' : ''}
+        <span>${label}</span>${picked === i && !revealed ? '<span class="note-text text-amber-400 tracking-widest">YOUR PICK</span>' : ''}
       </button>`;
     };
 
@@ -278,11 +278,11 @@ export function renderMontyHall(container, onClose) {
       container.innerHTML = `
         <div class="${FRAME}">
           ${head('MONTY HALL', 'Stay or switch · Selvin 1975 · vos Savant 1990')}
-          <div class="text-amber-500/80 text-[10px] uppercase text-center mb-3">
+          <div class="stage-line text-center mb-3">
             One door hides the prize. Pick one; the host — who knows where the prize is — opens a losing door.
             Then the only question that ever mattered: stay, or switch?
           </div>
-          <div class="flex justify-between items-center bg-zinc-950 border border-amber-500/40 p-3 mb-4 text-xs font-bold">
+          <div class="flex justify-between items-center stage-hud">
             <div>ROUND <span class="text-white">${round}</span> / ${ROUNDS}</div>
             <div>STAY <span class="text-white">${tally.stay.w}/${tally.stay.n}</span>${stayRate !== null ? ` <span class="text-zinc-400">(${stayRate}%)</span>` : ''}</div>
             <div>SWITCH <span class="text-amber-400">${tally.switch.w}/${tally.switch.n}</span>${swRate !== null ? ` <span class="text-zinc-400">(${swRate}%)</span>` : ''}</div>
@@ -294,7 +294,7 @@ export function renderMontyHall(container, onClose) {
       const controls = container.querySelector('#mh-controls');
 
       if (state === 'pick') {
-        controls.innerHTML = '<p class="text-[11px] text-amber-500/80 uppercase">Pick a door</p>';
+        controls.innerHTML = '<p class="note-text text-amber-500/80 uppercase">Pick a door</p>';
         container.querySelectorAll('.mh-door').forEach(d => {
           d.onclick = () => {
             picked = parseInt(d.dataset.i, 10);
@@ -307,7 +307,7 @@ export function renderMontyHall(container, onClose) {
         });
       } else if (state === 'decide') {
         controls.innerHTML = `
-          <p class="text-[11px] text-amber-500/80 uppercase mb-3">The host opened door ${opened + 1} — a goat. Now:</p>
+          <p class="note-text text-amber-500/80 uppercase mb-3">The host opened door ${opened + 1} — a goat. Now:</p>
           <div class="flex justify-center gap-3">
             <button id="mh-stay" class="axiom-dpad-btn px-8 py-3">STAY ON ${picked + 1}</button>
             <button id="mh-switch" class="axiom-dpad-btn px-8 py-3">SWITCH</button>
@@ -324,7 +324,7 @@ export function renderMontyHall(container, onClose) {
             <div class="border ${won ? 'border-green-500/60 bg-green-500/10' : 'border-red-500/60 bg-red-500/10'} p-3 mb-1">
               <span class="text-xs font-black tracking-widest ${won ? 'text-green-400' : 'text-red-400'}">${won ? 'PRIZE' : 'GOAT'} — you ${choice === 'stay' ? 'stayed' : 'switched'}</span>
             </div>
-            <button id="mh-next" class="mt-2 px-8 py-3 bg-amber-500 text-black font-black text-xs tracking-widest">${round >= ROUNDS ? 'SEE THE MATH' : 'NEXT ROUND'}</button>`;
+            <button id="mh-next" class="mt-2 px-8 py-3 bg-amber-500 text-black font-black text-xs tracking-widest">${round >= ROUNDS ? 'See the math' : 'Next round'}</button>`;
           container.querySelector('#mh-next').onclick = () => round >= ROUNDS ? end() : newRound();
         };
         container.querySelector('#mh-stay').onclick = () => finish('stay');

@@ -11,7 +11,7 @@
 import { soundFx } from '../audio.js';
 import { showResult } from '../ui.js';
 
-const FRAME = 'relative bg-black border border-amber-500/40 p-4 sm:p-6 text-white max-w-xl mx-auto font-mono-hud';
+const FRAME = 'stage-root relative text-white max-w-xl mx-auto font-mono-hud';
 
 function closeButton() {
   return '<button id="close-game-btn" class="axiom-close-btn" style="flex-shrink:0">CLOSE</button>';
@@ -67,12 +67,11 @@ export function renderStopSignal(container, onClose) {
 
   container.innerHTML = `
     <div class="${FRAME}">
-      <div class="flex justify-between items-center mb-4 border-b border-amber-500/40 pb-3">
-        <div><h2 class="text-xl font-black text-amber-400 tracking-wider">STOP SIGNAL</h2>
-        <p class="text-[10px] text-amber-500/80 uppercase">START THE MOVE · CANCEL IT WHEN STOP APPEARS</p></div>
+      <div class="flex justify-between items-center mb-4">
+        <div>        <p class="stage-line">Start the move. Cancel it when stop appears</p></div>
         ${closeButton()}
       </div>
-      <div class="grid grid-cols-3 gap-1 bg-zinc-950 border border-amber-500/40 p-3 mb-4 text-[10px] font-bold text-center">
+      <div class="grid grid-cols-3 gap-1 stage-hud text-center">
         <div>TRIAL<br><span id="sst-trial" class="text-amber-400 text-base">0/${TRIALS}</span></div>
         <div>GO<br><span id="sst-go" class="text-green-400 text-base">0</span></div>
         <div>STOPS<br><span id="sst-stop" class="text-blue-400 text-base">0/0</span></div>
@@ -86,7 +85,7 @@ export function renderStopSignal(container, onClose) {
         <button class="sst-key py-5 border-2 border-amber-500 text-amber-400 font-black" data-dir="right">RIGHT</button>
       </div>
       <button id="sst-start" class="w-full mt-3 py-4 bg-amber-500 text-black font-black">START 24 TRIALS</button>
-      <p class="mt-3 text-[10px] text-zinc-400">Adaptive stop delay aims for a useful mix of saves and escapes. Practice variant; not a diagnostic test.</p>
+      <p class="mt-3 note-text text-zinc-400">Adaptive stop delay aims for a useful mix of saves and escapes. Practice variant; not a diagnostic test.</p>
     </div>`;
 
   const signal = container.querySelector('#sst-signal');
@@ -171,14 +170,14 @@ export function renderStopSignal(container, onClose) {
       signalStartedAt = Date.now();
       signal.textContent = direction === 'left' ? '←' : '→';
       signal.className = 'text-8xl text-amber-400';
-      note.textContent = 'PRESS THE MATCHING DIRECTION';
+      note.textContent = 'Press the matching direction';
       if (isStop) {
         later(() => {
           if (responded) return;
           stopShown = true;
           signal.textContent = 'STOP';
           signal.className = 'text-6xl text-red-500';
-          note.textContent = 'DO NOT PRESS';
+          note.textContent = 'Do not press';
         }, stopDelay);
         later(settleStop, 900);
       } else {
@@ -286,12 +285,11 @@ export function renderWarehousePush(container, onClose) {
   function draw() {
     container.innerHTML = `
       <div class="${FRAME}">
-        <div class="flex justify-between items-center mb-4 border-b border-amber-500/40 pb-3">
-          <div><h2 class="text-xl font-black text-amber-400 tracking-wider">WAREHOUSE PUSH</h2>
-          <p class="text-[10px] text-amber-500/80 uppercase">CRATES MOVE FORWARD · NEVER PULL</p></div>
+        <div class="flex justify-between items-center mb-4">
+          <div>          <p class="stage-line">Crates move forward. Never pull</p></div>
           ${closeButton()}
         </div>
-        <div class="flex justify-between bg-zinc-950 border border-amber-500/40 p-3 mb-4 text-xs font-bold">
+        <div class="flex justify-between stage-hud">
           <span>ROOM <b class="text-amber-400">${level + 1}/${WAREHOUSE_LEVELS.length}</b></span>
           <span>MOVES <b class="text-white">${moves}</b></span>
           <span>CRATES <b class="text-green-400">${[...state.crates].filter(c => state.goals.has(c)).length}/${state.goals.size}</b></span>
@@ -304,8 +302,8 @@ export function renderWarehousePush(container, onClose) {
           <button class="warehouse-key py-3 border-2 border-amber-500 text-amber-400" data-dr="0" data-dc="1">RIGHT</button>
           <span></span><button class="warehouse-key py-3 border-2 border-amber-500 text-amber-400" data-dr="1" data-dc="0">DOWN</button><span></span>
         </div>
-        <button id="warehouse-reset" class="w-full mt-3 py-3 border border-zinc-600 text-zinc-300 text-xs">RESET ROOM</button>
-        <p class="mt-3 text-[10px] text-zinc-400">Planning lesson: a legal push can still create an unwinnable corner. Inspect the destination before committing.</p>
+        <button id="warehouse-reset" class="w-full mt-3 py-3 border border-zinc-600 text-zinc-300 text-xs">Reset room</button>
+        <p class="mt-3 note-text text-zinc-400">Planning lesson: a legal push can still create an unwinnable corner. Inspect the destination before committing.</p>
       </div>`;
     const board = container.querySelector('#warehouse-board');
     for (let r = 0; r < state.rows; r++) {
@@ -441,22 +439,21 @@ export function renderLightsOut(container, onClose) {
     const size = SIZES[round];
     container.innerHTML = `
       <div class="${FRAME}">
-        <div class="flex justify-between items-center mb-4 border-b border-amber-500/40 pb-3">
-          <div><h2 class="text-xl font-black text-amber-400 tracking-wider">LIGHTS OUT</h2>
-          <p class="text-[10px] text-amber-500/80 uppercase">ONE PRESS FLIPS A CROSS · DARKEN THE GRID</p></div>
+        <div class="flex justify-between items-center mb-4">
+          <div>          <p class="stage-line">One press flips a cross. Darken the grid</p></div>
           ${closeButton()}
         </div>
-        <div class="flex justify-between bg-zinc-950 border border-amber-500/40 p-3 mb-4 text-xs font-bold">
+        <div class="flex justify-between stage-hud">
           <span>BOARD <b class="text-amber-400">${round + 1}/${SIZES.length}</b></span>
           <span>SIZE <b class="text-white">${size}X${size}</b></span>
           <span>MOVES <b class="text-green-400">${moves}</b></span>
         </div>
         <div id="lights-board" class="grid gap-2 mx-auto" style="grid-template-columns:repeat(${size},minmax(42px,64px));width:max-content;max-width:100%"></div>
         <div class="grid grid-cols-2 gap-2 mt-4">
-          <button id="lights-hint" class="py-3 border-2 border-amber-500 text-amber-400 text-xs">REVEAL ONE PRESS</button>
-          <button id="lights-reset" class="py-3 border-2 border-zinc-600 text-zinc-300 text-xs">RESET BOARD</button>
+          <button id="lights-hint" class="py-3 border-2 border-amber-500 text-amber-400 text-xs">Reveal one press</button>
+          <button id="lights-reset" class="py-3 border-2 border-zinc-600 text-zinc-300 text-xs">Reset board</button>
         </div>
-        <p id="lights-note" class="mt-3 text-[10px] text-zinc-400">A press is its own inverse, and press order does not matter. This is parity disguised as a toy.</p>
+        <p id="lights-note" class="mt-3 note-text text-zinc-400">A press is its own inverse, and press order does not matter. This is parity disguised as a toy.</p>
       </div>`;
     const grid = container.querySelector('#lights-board');
     board.forEach((on, index) => {

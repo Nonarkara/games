@@ -593,8 +593,7 @@ export function renderChess(container, onClose) {
       container.innerHTML = `
         <div class="chess-play">
           <header class="chess-head">
-            <h2>CHESS</h2>
-            <p>FULL RULES · DEPTH ${DEPTH}</p>
+            <p class="stage-line">Full rules. The computer looks ${DEPTH} moves ahead</p>
           </header>
           <div class="chess-meta">
             <span>YOU (W)<b>${capturesB}</b></span>

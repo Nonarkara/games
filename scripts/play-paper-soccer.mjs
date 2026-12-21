@@ -58,7 +58,7 @@ for (let attempt = 0; attempt < 60; attempt++) {
 await ev(`document.querySelector('#game-modal-container .briefing-play').click()`);
 await delay(800);
 await ev(`(()=>{const m=document.querySelector('#game-modal-container');
-  [...m.querySelectorAll('button')].find(b=>b.textContent.trim().startsWith('KICK OFF'))?.click();})()`);
+  [...m.querySelectorAll('button')].find(b=>b.textContent.trim().startsWith('Kick off'))?.click();})()`);
 await delay(900);
 await ev(`document.querySelector('#game-modal-container .ngs-ready-gate')?.click()`);
 await delay(700);

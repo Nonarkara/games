@@ -1203,7 +1203,7 @@ export function pickCpuMove(state) {
  * own it after one run each. Default seat is you (red) vs the machine.
  * ======================================================================== */
 
-const FRAME = 'paper-soccer relative bg-black border border-amber-500/40 text-white font-mono-hud select-none';
+const FRAME = 'paper-soccer relative text-white font-mono-hud select-none';
 const RED = '#c45c4a';
 const BLUE = '#6f93c2';
 const AMBER = '#f59e0b';
@@ -1258,12 +1258,10 @@ export function renderPaperSoccer(container, onClose) {
   function mount() {
     container.innerHTML = `
       <div class="${FRAME}">
-        <div class="flex justify-between items-center px-3 pt-2.5 pb-2 border-b border-amber-500/40">
+        <div class="flex justify-between items-center pb-2">
           <div class="flex items-center gap-3">
-            <span class="text-xl text-amber-400" aria-hidden="true">PS</span>
             <div>
-              <h2 class="text-sm font-black text-amber-400 tracking-wider">PAPER SOCCER</h2>
-              <p class="text-[10px] text-amber-500/80 uppercase">Point · hold for weight · release · first to three</p>
+              <p class="stage-line">Point · hold for weight · release · first to three</p>
             </div>
           </div>
           <button id="close-game-btn" class="axiom-close-btn" style="flex-shrink:0">CLOSE</button>
@@ -1277,19 +1275,19 @@ export function renderPaperSoccer(container, onClose) {
         <div class="ps-setup" id="ps-setup">
           <p class="ps-setup-lead">Tactical soccer at chess speed. Each turn, move one runner anywhere inside his reach circle. Go round a marker, drop into space, whatever gets him free; you just cannot finish standing on someone, and nobody may crowd the man on the ball. Offside is strictly active. Drag to set direction and weight, or double-click to shoot. Hit it hard and a defender's shin will not hold it — the ball squirms through, and a team-mate in the box does not trap it, it comes off him at goal.</p>
           <div class="ps-setup-row">
-            <span>SEATS</span>
-            <button type="button" class="ps-seat is-on" data-seat="cpu">YOU vs MACHINE</button>
-            <button type="button" class="ps-seat" data-seat="two">TWO SEATS (SHARED PAD)</button>
+            <span>Seats</span>
+            <button type="button" class="ps-seat is-on" data-seat="cpu">You vs machine</button>
+            <button type="button" class="ps-seat" data-seat="two">Two seats (shared pad)</button>
           </div>
           <div class="ps-setup-row">
-            <span>RED SHAPE</span>
+            <span>Red shape</span>
             ${FORMATION_NAMES.map(name => `<button type="button" class="ps-shape" data-team="red" data-shape="${name}">${name}</button>`).join('')}
           </div>
           <div class="ps-setup-row ps-setup-row-blue">
-            <span>BLUE SHAPE</span>
+            <span>Blue shape</span>
             ${FORMATION_NAMES.map(name => `<button type="button" class="ps-shape" data-team="blue" data-shape="${name}">${name}</button>`).join('')}
           </div>
-          <button type="button" class="ps-play" id="ps-play">KICK OFF MATCH</button>
+          <button type="button" class="ps-play" id="ps-play">Kick off match</button>
         </div>
       </div>`;
 

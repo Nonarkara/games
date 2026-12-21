@@ -5,7 +5,7 @@
 import { soundFx } from '../audio.js';
 import { showResult } from '../ui.js';
 
-const FRAME = 'relative bg-black border border-amber-500/40 p-4 sm:p-6 text-white max-w-xl mx-auto font-mono-hud';
+const FRAME = 'stage-root relative text-white max-w-xl mx-auto font-mono-hud';
 const closeButton = () => '<button id="close-game-btn" class="axiom-close-btn" style="flex-shrink:0">CLOSE</button>';
 
 export const LINES = [
@@ -112,11 +112,11 @@ export function renderTicTacToe(container, onClose) {
 
     container.innerHTML = `
       <div class="${FRAME}">
-        <div class="flex justify-between items-center mb-4 border-b border-amber-500/40 pb-3">
-          <div><h2 class="text-xl font-black text-amber-400 tracking-wider">TIC-TAC-TOE</h2><p class="text-[10px] text-amber-500/80 uppercase">PLACE THREE IN A ROW</p></div>
+        <div class="flex justify-between items-center mb-4">
+          <div><p class="stage-line">Place three in a row</p></div>
           ${closeButton()}
         </div>
-        <div class="flex justify-between bg-zinc-950 border border-amber-500/40 p-3 mb-4 text-xs font-bold text-center">
+        <div class="flex justify-between stage-hud text-center">
           <span>YOU (X)<br><b class="text-green-400">${playerWins}</b></span>
           <span>DRAWS<br><b class="text-zinc-400">${draws}</b></span>
           <span>CPU (O)<br><b class="text-red-400">${cpuWins}</b></span>
@@ -127,12 +127,12 @@ export function renderTicTacToe(container, onClose) {
             return `<button data-cell="${i}" class="aspect-square min-h-[80px] border-2 ${isWinning ? 'border-green-400 bg-green-400/20' : 'border-amber-500/60 bg-zinc-950'} text-4xl font-black flex items-center justify-center ${cell === 'X' ? 'text-green-400' : cell === 'O' ? 'text-red-400' : 'text-zinc-700'}" ${cell || locked ? 'disabled' : ''} aria-label="Cell ${i + 1}, ${cell || 'empty'}">${cell || ''}</button>`;
           }).join('')}
         </div>
-        <p class="mt-4 text-[11px] leading-relaxed text-zinc-400 text-center">
+        <p class="mt-4 note-text leading-relaxed text-zinc-400 text-center">
           ${winner === 'X' ? 'You won! Starting next round…' : winner === 'O' ? 'CPU wins. Starting next round…' : winner === 'draw' ? 'Draw. Starting next round…' : locked ? 'CPU is thinking…' : 'Tap an empty cell to place X.'}
         </p>
         <div class="flex items-center justify-center gap-3 mt-3">
-          <span class="text-[10px] text-zinc-400 uppercase">Mode</span>
-          <button id="ttt-mode" class="px-3 border border-amber-500 text-amber-400 text-xs">${hardMode ? 'HARD (UNBEATABLE)' : 'EASY'}</button>
+          <span class="note-text text-zinc-400 uppercase">Mode</span>
+          <button id="ttt-mode" class="px-3 border border-amber-500 text-amber-400 text-xs">${hardMode ? 'Hard (unbeatable)' : 'EASY'}</button>
         </div>
       </div>`;
     container.querySelector('#close-game-btn').onclick = onClose;

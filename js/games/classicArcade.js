@@ -25,8 +25,6 @@ export function renderCyberTetris(container, onClose) {
       <section class="oss-game tetris-play" aria-label="Cyber Tetris">
         <header class="oss-game__header">
           <div>
-            <p class="oss-game__eyebrow">CLASSIC WELL · 10×20</p>
-            <h2>CYBER TETRIS</h2>
             <p>Rotate, stack, clear. Swipe the well, or use the row under it.</p>
           </div>
           <div class="oss-game__score" aria-live="polite">
@@ -46,8 +44,8 @@ export function renderCyberTetris(container, onClose) {
           </div>
         </div>
         <div class="oss-game__controls">
-          <span class="hint-keys">ARROWS MOVE · UP ROTATE · SPACE HARD DROP</span>
-          <span class="hint-touch">THE PAD MOVES, ROTATES, AND DROPS</span>
+          <span class="hint-keys">Arrows move · Up rotates · Space drops</span>
+          <span class="hint-touch">The pad moves, rotates, and drops</span>
         </div>
       </section>
     `;
@@ -311,25 +309,24 @@ export function renderCyberPacman(container, onClose) {
     let over = false;
 
     container.innerHTML = `
-      <div class="phone-arcade phone-arcade--pad relative bg-black border border-amber-500/40 p-6 text-white max-w-xl mx-auto font-mono-hud">
-        <div class="phone-arcade-head flex justify-between items-center mb-4 border-b border-amber-500/40 pb-3">
+      <div class="phone-arcade phone-arcade--pad stage-root relative text-white max-w-xl mx-auto font-mono-hud">
+        <div class="phone-arcade-head flex justify-between items-center mb-4">
           <div class="flex items-center gap-3">
             <div>
-              <h2 class="text-2xl font-black text-amber-400 tracking-wider">CYBER PAC-MAN</h2>
-              <p class="text-[10px] text-amber-500/80 uppercase">EAT EVERY DOT · DODGE THE GHOSTS</p>
+              <p class="stage-line">Eat every dot. Dodge the ghosts</p>
             </div>
           </div>
           <button id="close-game-btn" class="axiom-close-btn" style="flex-shrink:0">✕ TERMINATE</button>
         </div>
 
-        <div class="phone-arcade-hud flex justify-between items-center bg-zinc-950 border border-amber-500/40 p-3 mb-4 text-xs font-bold">
+        <div class="phone-arcade-hud flex justify-between items-center stage-hud">
           <div>SCORE: <span id="pac-score" class="text-amber-400 font-extrabold text-base">0</span></div>
           <div id="pac-status" class="text-zinc-400">DOTS LEFT: <span id="pac-dots">0</span></div>
           <div>LIVES: <span id="pac-lives" class="text-amber-400 font-extrabold text-base">3</span></div>
           <div>HIGH: <span id="pac-high" class="text-amber-400 font-extrabold text-base">${high}</span></div>
         </div>
 
-        <div class="text-amber-500/80 text-[10px] uppercase text-center mb-3"><span class="hint-keys">Arrow keys to turn</span><span class="hint-touch">Use the pad below to turn</span> · eat every dot · avoid ghosts, or eat them during power mode</div>
+        <div class="stage-line text-center mb-3"><span class="hint-keys">Arrow keys to turn</span><span class="hint-touch">Use the pad below to turn</span> · eat every dot · avoid ghosts, or eat them during power mode</div>
 
         <div class="relative flex justify-center mb-4" style="min-width:0;width:100%">
           <canvas id="pac-canvas" width="360" height="360" class="w-full h-auto bg-black border border-amber-500/60 shadow-inner" style="max-width:min(360px,100%);min-width:0;width:100%"></canvas>
@@ -643,12 +640,11 @@ export function renderCyberPacman(container, onClose) {
  * ======================================================================== */
 export function renderRomLoader(container, onClose) {
   container.innerHTML = `
-    <div class="relative bg-black border border-amber-500/40 p-6 text-white max-w-2xl mx-auto font-mono-hud">
-      <div class="flex justify-between items-center mb-6 border-b border-amber-500/40 pb-3">
+    <div class="stage-root relative text-white max-w-2xl mx-auto font-mono-hud">
+      <div class="flex justify-between items-center mb-6">
         <div class="flex items-center gap-3">
           <div>
-            <h2 class="text-2xl font-black text-amber-400 tracking-wider">LOCAL FILE INSPECTOR</h2>
-            <p class="text-[10px] text-amber-500/80 uppercase">PREVIEW HEADER METADATA OF YOUR LEGAL GAME BACKUPS</p>
+            <p class="stage-line">Read the header of a game file you own</p>
           </div>
         </div>
         <button id="close-game-btn" class="axiom-close-btn" style="flex-shrink:0">✕ TERMINATE</button>
@@ -659,8 +655,8 @@ export function renderRomLoader(container, onClose) {
         <h3 class="text-lg font-bold text-amber-400 mb-2">Select a Local Game File</h3>
         <p class="text-xs text-zinc-400 mb-4">Supports <code>.nes</code>, <code>.gb</code>, <code>.sfc</code>, <code>.swf</code>. This tool reads file metadata only — it does not run emulation.</p>
         <input id="rom-file-input" type="file" accept=".nes,.gb,.sfc,.swf" class="hidden" />
-        <button id="select-rom-btn" class="px-6 py-3 bg-amber-600 hover:bg-amber-500 text-black font-black text-sm uppercase tracking-wider">
-          SELECT FILE FROM DISK
+        <button id="select-rom-btn" class="px-6 py-3 bg-amber-500 hover:bg-amber-400 text-black font-black text-sm uppercase tracking-wider">
+          Choose a file
         </button>
       </div>
 
@@ -720,7 +716,7 @@ export function renderRomLoader(container, onClose) {
         <div><span class="text-zinc-400">SIZE:</span> <span class="text-white">${(file.size / 1024).toFixed(1)} KB</span></div>
         <div><span class="text-zinc-400">TYPE:</span> <span class="text-white">${file.type || 'application/octet-stream'}</span></div>
         ${notes ? `<div><span class="text-zinc-400">HEADER:</span> <span class="text-white">${notes}</span></div>` : ''}
-        <div class="pt-2 mt-2 border-t border-amber-500/20 text-zinc-400 text-[10px]">
+        <div class="pt-2 mt-2 border-t border-amber-500/20 text-zinc-400 note-text">
           ⓘ This inspector reads metadata only. It does not execute or emulate the file.
         </div>
       `;

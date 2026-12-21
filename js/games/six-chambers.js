@@ -31,7 +31,7 @@
 import { soundFx } from '../audio.js';
 import { showResult } from '../ui.js';
 
-const FRAME = 'relative bg-black border border-amber-500/40 p-6 text-white max-w-xl mx-auto font-mono-hud';
+const FRAME = 'stage-root relative text-white max-w-xl mx-auto font-mono-hud';
 
 export const CHAMBER_COUNT = 6;
 export const MAX_PULLS = 12;
@@ -215,7 +215,7 @@ export function createRun({ random = Math.random, maxPulls = MAX_PULLS } = {}) {
   };
 }
 
-const MODE_LABEL = { each: 'SPIN EACH PULL', never: 'NO SPIN' };
+const MODE_LABEL = { each: 'Spin each pull', never: 'NO SPIN' };
 
 export function renderSixChambers(container, onClose) {
   const run = createRun();
@@ -260,17 +260,16 @@ export function renderSixChambers(container, onClose) {
     }).join('');
 
     container.innerHTML = `<div class="${FRAME}">
-      <div class="flex justify-between items-center mb-4 border-b border-amber-500/40 pb-3">
+      <div class="flex justify-between items-center mb-4">
         <div class="flex items-center gap-3">
           <div>
-            <h2 class="text-xl font-black text-amber-400 tracking-wider">SIX CHAMBERS</h2>
-            <p class="text-[10px] text-amber-500/80 uppercase">Bayesian updating · rubber toy</p>
+            <p class="stage-line">Bayesian updating · rubber toy</p>
           </div>
         </div>
         <button id="close-game-btn" class="axiom-close-btn" style="flex-shrink:0">✕ CLOSE</button>
       </div>
 
-      <div class="bg-zinc-950 border border-amber-500/40 p-3 mb-4 text-xs font-bold flex justify-between">
+      <div class="stage-hud flex justify-between">
         <div>PULLS <span class="text-white">${run.pulls}</span> / ${MAX_PULLS}</div>
         <div>RIGHT <span class="text-amber-400">${run.correct}</span></div>
         <div>WRONG <span class="text-zinc-400">${run.wrong}</span></div>
@@ -288,15 +287,15 @@ export function renderSixChambers(container, onClose) {
         </div>
       </div>
 
-      <p class="text-[11px] text-amber-500/80 uppercase mb-2">Chance the next pull is a squib</p>
+      <p class="note-text text-amber-500/80 uppercase mb-2">Chance the next pull is a squib</p>
       <div class="grid grid-cols-5 gap-2 mb-4">${chips}</div>
 
       <div class="flex gap-3">
-        <button id="pull-btn" class="flex-1 py-4 ${stated ? 'bg-amber-500 text-black' : 'bg-zinc-800 text-zinc-500'} font-black tracking-widest text-sm min-h-[44px]" ${stated ? '' : 'disabled'}>PULL THE TRIGGER</button>
+        <button id="pull-btn" class="flex-1 py-4 ${stated ? 'bg-amber-500 text-black' : 'bg-zinc-800 text-zinc-500'} font-black tracking-widest text-sm min-h-[44px]" ${stated ? '' : 'disabled'}>Pull the trigger</button>
         <button id="stop-btn" class="px-4 py-4 border border-zinc-600 text-zinc-300 font-bold text-xs tracking-widest min-h-[44px]">STOP</button>
       </div>
       <p id="six-feedback" class="text-xs mt-3 min-h-[1.2em] text-zinc-400">${p ? `True chance right now: ${formatProbability(p)}` : ''}</p>
-      <p class="text-[10px] text-zinc-400 mt-2">A rubber toy. The chambers hold a squib that only clicks — nothing fires, and no gun is drawn.</p>
+      <p class="note-text text-zinc-400 mt-2">A rubber toy. The chambers hold a squib that only clicks — nothing fires, and no gun is drawn.</p>
     </div>`;
 
     container.querySelector('#close-game-btn').onclick = onClose;

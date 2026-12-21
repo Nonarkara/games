@@ -15,7 +15,7 @@
 import { soundFx } from '../audio.js';
 import { ScopedKeyboard, showResult, attachReady, gameHead as head } from '../ui.js';
 
-const FRAME = 'relative bg-black border border-amber-500/40 p-4 sm:p-6 text-white max-w-xl mx-auto font-mono-hud';
+const FRAME = 'stage-root relative text-white max-w-xl mx-auto font-mono-hud';
 
 function shuffled(values, rng = Math.random) {
   const copy = [...values];
@@ -155,22 +155,22 @@ export function renderVerbalFluency(container, onClose) {
     container.innerHTML = `
       <div class="${FRAME}">
         ${head('CATEGORY FLUENCY', 'Neuropsych staple · retrieval under a clock')}
-        <div class="text-amber-500/80 text-[10px] uppercase text-center mb-3">
+        <div class="stage-line text-center mb-3">
           Name as many as you can in ${SECONDS} seconds. Type one, press ENTER, keep going.
           Only words on this cartridge's list count — a real clinic has a human to judge
           the rest, and this does not pretend to.
         </div>
-        <div class="flex justify-between items-center bg-zinc-950 border border-amber-500/40 p-3 mb-3 text-xs font-bold">
+        <div class="flex justify-between items-center stage-hud">
           <div>COUNT <span id="vf-count" class="text-amber-400 text-base">0</span></div>
           <div>TIME <span id="vf-time" class="text-white text-base">${SECONDS}</span>s</div>
         </div>
-        <p class="text-center text-[10px] text-amber-500/80 uppercase mb-1">NAME AS MANY AS YOU CAN</p>
+        <p class="text-center note-text text-amber-500/80 uppercase mb-1">Name as many as you can</p>
         <h3 id="vf-cat" class="text-center text-2xl font-black text-amber-400 tracking-wider mb-3">${set.name}</h3>
         <input id="vf-in" type="text" autocomplete="off" autocapitalize="off" spellcheck="false"
           class="w-full bg-zinc-950 border border-amber-500/40 p-3 text-center text-lg text-white"
           placeholder="type a word, press ENTER" />
-        <p id="vf-msg" class="text-center text-[11px] mt-2 h-4 text-amber-500/80"></p>
-        <div id="vf-list" class="mt-3 text-[11px] leading-relaxed text-white/80 min-h-[3rem]"></div>
+        <p id="vf-msg" class="text-center note-text mt-2 h-4 text-amber-500/80"></p>
+        <div id="vf-list" class="mt-3 note-text leading-relaxed text-white/80 min-h-[3rem]"></div>
       </div>`;
 
     const input = container.querySelector('#vf-in');
@@ -190,13 +190,13 @@ export function renderVerbalFluency(container, onClose) {
         countEl.innerText = used.size;
         listEl.innerText = said.join(' · ');
         msgEl.innerText = '';
-        msgEl.className = 'text-center text-[11px] mt-2 h-4 text-amber-400';
+        msgEl.className = 'text-center note-text mt-2 h-4 text-amber-400';
         soundFx.playCoin?.();
       } else {
         msgEl.innerText = verdict === 'dup' ? 'already said that one'
           : verdict === 'short' ? 'too short'
           : 'not on this list';
-        msgEl.className = 'text-center text-[11px] mt-2 h-4 text-white/50';
+        msgEl.className = 'text-center note-text mt-2 h-4 text-white/50';
         soundFx.playHit?.();
       }
     };
@@ -270,7 +270,7 @@ export function renderSymbolCoding(container, onClose) {
     container.innerHTML = `
       <div class="${FRAME}">
         ${head('SYMBOL CODING', 'Processing speed · the key never leaves the screen')}
-        <div class="text-amber-500/80 text-[10px] uppercase text-center mb-3">
+        <div class="stage-line text-center mb-3">
           Read the key, type the digit for the shape shown. Nothing to memorise —
           this only measures how fast you can look it up and move.
         </div>
@@ -278,10 +278,10 @@ export function renderSymbolCoding(container, onClose) {
           ${pairs.map(([s, d]) => `
             <div class="text-center">
               <div class="text-lg text-amber-400 leading-none">${s}</div>
-              <div class="text-[11px] text-white font-bold">${d}</div>
+              <div class="note-text text-white font-bold">${d}</div>
             </div>`).join('')}
         </div>
-        <div class="flex justify-between items-center bg-zinc-950 border border-amber-500/40 p-3 mb-3 text-xs font-bold">
+        <div class="flex justify-between items-center stage-hud">
           <div>CORRECT <span id="sc-ok" class="text-amber-400 text-base">0</span></div>
           <div>MISSED <span id="sc-no" class="text-white text-base">0</span></div>
           <div>TIME <span id="sc-time" class="text-white text-base">${SECONDS}</span>s</div>
@@ -290,7 +290,7 @@ export function renderSymbolCoding(container, onClose) {
         <div class="grid grid-cols-9 gap-1">
           ${[1,2,3,4,5,6,7,8,9].map(d => `<button class="sc-key axiom-dpad-btn py-3" data-d="${d}">${d}</button>`).join('')}
         </div>
-        <p class="text-center text-[10px] text-amber-500/80 uppercase mt-3"><span class="hint-touch">Tap a number</span><span class="hint-keys">Use the keyboard</span></p>
+        <p class="text-center note-text text-amber-500/80 uppercase mt-3"><span class="hint-touch">Tap a number</span><span class="hint-keys">Use the keyboard</span></p>
       </div>`;
 
     const shapeEl = container.querySelector('#sc-shape');
@@ -447,17 +447,17 @@ export function renderReversi(container, onClose) {
     container.innerHTML = `
       <div class="${FRAME}">
         ${head('REVERSI', 'Othello 1883 · corners are forever')}
-        <div class="text-amber-500/80 text-[10px] uppercase text-center mb-3">
+        <div class="stage-line text-center mb-3">
           Trap a line of the machine's discs between two of yours and the whole line turns.
           Most discs at the end wins. Take corners — nothing can ever flip them back.
         </div>
-        <div class="flex justify-between items-center bg-zinc-950 border border-amber-500/40 p-3 mb-3 text-xs font-bold">
+        <div class="flex justify-between items-center stage-hud">
           <div>YOU <span id="rv-you" class="text-amber-400 text-base">2</span></div>
           <div id="rv-turn" class="text-white">YOUR MOVE</div>
           <div>CPU <span id="rv-cpu" class="text-white text-base">2</span></div>
         </div>
         <div id="rv-grid" class="grid grid-cols-8 gap-[2px] bg-amber-500/30 p-[2px] max-w-[360px] mx-auto"></div>
-        <p class="text-center text-[10px] text-amber-500/80 uppercase mt-3">Dotted square = a legal move</p>
+        <p class="text-center note-text text-amber-500/80 uppercase mt-3">Dotted square = a legal move</p>
       </div>`;
 
     const gridEl = container.querySelector('#rv-grid');
@@ -606,11 +606,11 @@ export function renderDotsBoxes(container, onClose) {
     container.innerHTML = `
       <div class="${FRAME}">
         ${head('DOTS AND BOXES', 'Close the fourth side, keep the turn')}
-        <div class="text-amber-500/80 text-[10px] uppercase text-center mb-3">
+        <div class="stage-line text-center mb-3">
           Draw one line per turn. Close a box and it is yours — and you go again.
           Late on, the trick is to hand over a small chain so you are given a big one.
         </div>
-        <div class="flex justify-between items-center bg-zinc-950 border border-amber-500/40 p-3 mb-3 text-xs font-bold">
+        <div class="flex justify-between items-center stage-hud">
           <div>YOU <span id="db-you" class="text-amber-400 text-base">0</span></div>
           <div id="db-turn" class="text-white">YOUR LINE</div>
           <div>CPU <span id="db-cpu" class="text-white text-base">0</span></div>
@@ -631,7 +631,7 @@ export function renderDotsBoxes(container, onClose) {
         if (!who) continue;
         bits.push(`<div style="position:absolute;left:${PAD + c * STEP}px;top:${PAD + r * STEP}px;
           width:${STEP}px;height:${STEP}px;background:${who === 'you' ? 'rgba(245,158,11,.22)' : 'rgba(230,237,243,.12)'};
-          display:flex;align-items:center;justify-content:center;font-size:10px;
+          display:flex;align-items:center;justify-content:center;font-size:12px;
           color:${who === 'you' ? '#f59e0b' : '#e6edf3'}">${who === 'you' ? 'YOU' : 'CPU'}</div>`);
       }
       for (let r = 0; r <= size; r++) for (let c = 0; c < size; c++) {
@@ -779,12 +779,12 @@ export function renderFloodIt(container, onClose) {
     container.innerHTML = `
       <div class="${FRAME}">
         ${head('FLOOD IT', 'Fill the board from the corner in 22 moves')}
-        <div class="text-amber-500/80 text-[10px] uppercase text-center mb-3">
+        <div class="stage-line text-center mb-3">
           The top-left blob takes the ink you pick, and everything touching it joins in.
           Turn the whole board one ink before the moves run out. Marks, not colours —
           this floor only has one amber.
         </div>
-        <div class="flex justify-between items-center bg-zinc-950 border border-amber-500/40 p-3 mb-3 text-xs font-bold">
+        <div class="flex justify-between items-center stage-hud">
           <div>MOVES <span id="fl-moves" class="text-amber-400 text-base">${movesLeft}</span></div>
           <div>FILLED <span id="fl-pct" class="text-white text-base">0</span>%</div>
         </div>
@@ -805,7 +805,7 @@ export function renderFloodIt(container, onClose) {
       const region = floodRegion(grid, size);
       gridEl.innerHTML = grid.map((v, i) => `
         <span class="aspect-square flex items-center justify-center"
-          style="background:${SHADE[v]};color:${v >= 3 ? '#0a0e14' : '#e6edf3'};font-size:9px;line-height:1;
+          style="background:${SHADE[v]};color:${v >= 3 ? '#0a0e14' : '#e6edf3'};font-size:12px;line-height:1;
           ${region.has(i) ? 'outline:1px solid #f59e0b;outline-offset:-1px' : ''}">${FLOOD_INKS[v]}</span>`).join('');
       movesEl.innerText = movesLeft;
       pctEl.innerText = Math.round((region.size / (size * size)) * 100);
@@ -900,17 +900,17 @@ export function renderPegSolitaire(container, onClose) {
     container.innerHTML = `
       <div class="${FRAME}">
         ${head('PEG SOLITAIRE', 'Jump to remove · 32 down to 1')}
-        <div class="text-amber-500/80 text-[10px] uppercase text-center mb-3">
+        <div class="stage-line text-center mb-3">
           Tap a peg, then tap an empty hole two squares away in a straight line —
           the peg you jump over comes off. One peg left is a solved board. Two is close.
         </div>
-        <div class="flex justify-between items-center bg-zinc-950 border border-amber-500/40 p-3 mb-3 text-xs font-bold">
+        <div class="flex justify-between items-center stage-hud">
           <div>PEGS <span id="pg-left" class="text-amber-400 text-base">32</span></div>
           <div>MOVES LEFT <span id="pg-moves" class="text-white text-base">0</span></div>
-          <button id="pg-undo" class="axiom-dpad-btn px-3 py-1 text-[10px]">RESTART</button>
+          <button id="pg-undo" class="axiom-dpad-btn px-3 py-1 note-text">RESTART</button>
         </div>
         <div id="pg-grid" class="grid grid-cols-7 gap-1 max-w-[300px] mx-auto"></div>
-        <p class="text-center text-[10px] text-amber-500/80 uppercase mt-3">Amber ring = selected peg</p>
+        <p class="text-center note-text text-amber-500/80 uppercase mt-3">Amber ring = selected peg</p>
       </div>`;
 
     const gridEl = container.querySelector('#pg-grid');

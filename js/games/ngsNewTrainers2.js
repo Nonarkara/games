@@ -19,7 +19,7 @@
 import { soundFx } from '../audio.js';
 import { showResult } from '../ui.js';
 
-const FRAME = 'relative bg-black border border-amber-500/40 p-6 text-white max-w-xl mx-auto font-mono-hud';
+const FRAME = 'stage-root relative text-white max-w-xl mx-auto font-mono-hud';
 
 /* ===========================================================================
  * 1. COGNITIVE REFLECTION TEST — Frederick 2005
@@ -75,14 +75,13 @@ export function renderCognitiveReflection(container, onClose) {
       const allDone = trial >= TRIALS;
       container.innerHTML = `
         <div class="${FRAME}">
-          <div class="flex justify-between items-center mb-4 border-b border-amber-500/40 pb-3">
+          <div class="flex justify-between items-center mb-4">
             <div class="flex items-center gap-3">
-              <div><h2 class="text-xl font-black text-amber-400 tracking-wider">COGNITIVE REFLECTION</h2>
-              <p class="text-[10px] text-amber-500/80 uppercase">The first guess is usually wrong · pause, then tap</p></div>
+              <div>              <p class="stage-line">The first guess is usually wrong · pause, then tap</p></div>
             </div>
             <button id="close-game-btn" class="axiom-close-btn" style="flex-shrink:0">✕ CLOSE</button>
           </div>
-          <div class="flex justify-between bg-zinc-950 border border-amber-500/40 p-3 mb-4 text-xs font-bold">
+          <div class="flex justify-between stage-hud">
             <div>QUESTION: <span class="text-amber-400 text-base">${Math.min(trial + 1, TRIALS)}/${TRIALS}</span></div>
             <div>CORRECT: <span class="text-green-400 text-base">${correct}</span></div>
             <div>SCORE: <span class="text-white text-base">${correct * 10}</span></div>
@@ -96,7 +95,7 @@ export function renderCognitiveReflection(container, onClose) {
               <button class="crt-opt py-4 border-2 border-amber-500 text-amber-400 font-black text-base hover:bg-amber-500 hover:text-black" data-idx="${i}">${opt}</button>
             `).join('')}
           </div>`}
-          ${allDone ? `<button id="crt-done" class="w-full py-4 bg-amber-500 text-black font-black tracking-widest text-sm hover:opacity-90">SEE RESULTS</button>` : ''}
+          ${allDone ? `<button id="crt-done" class="w-full py-4 bg-amber-500 text-black font-black tracking-widest text-sm hover:opacity-90">See results</button>` : ''}
         </div>`;
       container.querySelector('#close-game-btn').onclick = () => { clearTimeout(timer); onClose(); };
       container.querySelectorAll('.crt-opt').forEach(b => b.onclick = () => answer(parseInt(b.dataset.idx, 10)));
@@ -113,14 +112,14 @@ export function renderCognitiveReflection(container, onClose) {
       const right = idx === q.correct;
       container.innerHTML = `
         <div class="${FRAME}">
-          <div class="flex justify-between items-center mb-4 border-b border-amber-500/40 pb-3">
+          <div class="flex justify-between items-center mb-4">
             <div><h2 class="text-xl font-black ${right ? 'text-green-400' : 'text-red-500'} tracking-wider">${right ? '✓ CORRECT' : '✕ LURED'}</h2></div>
           </div>
           <div class="bg-zinc-900 border border-amber-500/60 p-4 mb-4 text-sm text-zinc-200">${q.why}</div>
           <div class="bg-amber-500/10 border border-amber-500/60 p-3 mb-4 text-center">
             <div class="text-amber-400 text-xs">LURE → ${q.lure}   ·   ANSWER → ${q.right}</div>
           </div>
-          <button id="crt-next" class="w-full py-4 bg-amber-500 text-black font-black tracking-widest text-sm hover:opacity-90">${trial >= TRIALS ? 'SEE RESULTS' : 'NEXT QUESTION →'}</button>
+          <button id="crt-next" class="w-full py-4 bg-amber-500 text-black font-black tracking-widest text-sm hover:opacity-90">${trial >= TRIALS ? 'See results' : 'Next question →'}</button>
         </div>`;
       container.querySelector('#crt-next').onclick = () => { if (trial >= TRIALS) endGame(); else render(); };
     }
@@ -228,14 +227,13 @@ export function renderRavenMatrices(container, onClose) {
       const allDone = trial >= TRIALS;
       container.innerHTML = `
         <div class="${FRAME}">
-          <div class="flex justify-between items-center mb-4 border-b border-amber-500/40 pb-3">
+          <div class="flex justify-between items-center mb-4">
             <div class="flex items-center gap-3">
-              <div><h2 class="text-xl font-black text-amber-400 tracking-wider">RAVEN'S MATRICES</h2>
-              <p class="text-[10px] text-amber-500/80 uppercase">COMPLETE THE PATTERN · PICK THE MISSING CELL</p></div>
+              <div>              <p class="stage-line">Complete the pattern. Pick the missing cell</p></div>
             </div>
             <button id="close-game-btn" class="axiom-close-btn" style="flex-shrink:0">✕ CLOSE</button>
           </div>
-          <div class="flex justify-between bg-zinc-950 border border-amber-500/40 p-3 mb-4 text-xs font-bold">
+          <div class="flex justify-between stage-hud">
             <div>PUZZLE: <span class="text-amber-400 text-base">${Math.min(trial + 1, TRIALS)}/${TRIALS}</span></div>
             <div>CORRECT: <span class="text-green-400 text-base">${correct}</span></div>
             <div>FAMILY: <span class="text-white text-base">${current.family.toUpperCase()}</span></div>
@@ -243,7 +241,7 @@ export function renderRavenMatrices(container, onClose) {
           <div class="bg-zinc-900 border border-amber-500/60 p-4 mb-4 mx-auto" style="width:228px;height:228px">
             <svg viewBox="0 0 180 180" width="180" height="180" id="rm-grid"></svg>
           </div>
-          <div class="text-center text-amber-400 text-xs mb-2">↓ PICK THE MISSING CELL ↓</div>
+          <div class="text-center text-amber-400 text-xs mb-2">↓ Pick the missing cell ↓</div>
           <div class="grid grid-cols-3 gap-2 mb-2" id="rm-options"></div>
         </div>`;
       const grid = container.querySelector('#rm-grid');
@@ -338,14 +336,13 @@ export function renderSternberg(container, onClose) {
     function renderShow() {
       container.innerHTML = `
         <div class="${FRAME}">
-          <div class="flex justify-between items-center mb-4 border-b border-amber-500/40 pb-3">
+          <div class="flex justify-between items-center mb-4">
             <div class="flex items-center gap-3">
-              <div><h2 class="text-xl font-black text-amber-400 tracking-wider">STERNBERG SCAN</h2>
-              <p class="text-[10px] text-amber-500/80 uppercase">Remember ${setSize} letters · then one letter will ask YES or NO</p></div>
+              <div>              <p class="stage-line">Remember ${setSize} letters · then one letter will ask YES or NO</p></div>
             </div>
             <button id="close-game-btn" class="axiom-close-btn" style="flex-shrink:0">✕ CLOSE</button>
           </div>
-          <div class="flex justify-between bg-zinc-950 border border-amber-500/40 p-3 mb-4 text-xs font-bold">
+          <div class="flex justify-between stage-hud">
             <div>TRIAL: <span class="text-amber-400 text-base">${trial}/${TRIALS}</span></div>
             <div>SET: <span class="text-white text-base">${setSize}</span></div>
             <div>CORRECT: <span class="text-green-400 text-base">${correct}</span></div>
@@ -353,7 +350,7 @@ export function renderSternberg(container, onClose) {
           <div class="bg-zinc-900 border border-amber-500/60 p-6 mb-4 flex justify-center items-center" style="min-height:120px">
             <div class="flex gap-3">${memSet.map(c => `<div data-memory-letter class="text-4xl sm:text-5xl font-black text-amber-400">${c}</div>`).join('')}</div>
           </div>
-          <div class="text-center text-zinc-400 text-[10px]">MEMORIZE · LETTERS WILL HIDE IN 2s</div>
+          <div class="text-center text-zinc-400 note-text">MEMORIZE · LETTERS WILL HIDE IN 2s</div>
         </div>`;
       container.querySelector('#close-game-btn').onclick = () => { clearTimeout(timer); onClose(); };
       clearTimeout(timer);
@@ -364,10 +361,9 @@ export function renderSternberg(container, onClose) {
       phase = 'hide';
       container.innerHTML = `
         <div class="${FRAME}">
-          <div class="flex justify-between items-center mb-4 border-b border-amber-500/40 pb-3">
+          <div class="flex justify-between items-center mb-4">
             <div class="flex items-center gap-3">
-              <div><h2 class="text-xl font-black text-amber-400 tracking-wider">STERNBERG SCAN</h2>
-              <p class="text-[10px] text-amber-500/80 uppercase">Hold the letters · a YES / NO question is next</p></div>
+              <div>              <p class="stage-line">Hold the letters · a YES / NO question is next</p></div>
             </div>
             <button id="close-game-btn" class="axiom-close-btn" style="flex-shrink:0">✕ CLOSE</button>
           </div>
@@ -384,14 +380,13 @@ export function renderSternberg(container, onClose) {
       phase = 'probe';
       container.innerHTML = `
         <div class="${FRAME}">
-          <div class="flex justify-between items-center mb-4 border-b border-amber-500/40 pb-3">
+          <div class="flex justify-between items-center mb-4">
             <div class="flex items-center gap-3">
-              <div><h2 class="text-xl font-black text-amber-400 tracking-wider">STERNBERG SCAN</h2>
-              <p class="text-[10px] text-amber-500/80 uppercase">WAS <b>${probe}</b> IN THE LIST?</p></div>
+              <div>              <p class="stage-line">Was<b>${probe}</b> IN THE LIST?</p></div>
             </div>
             <button id="close-game-btn" class="axiom-close-btn" style="flex-shrink:0">✕ CLOSE</button>
           </div>
-          <div class="flex justify-between bg-zinc-950 border border-amber-500/40 p-3 mb-4 text-xs font-bold">
+          <div class="flex justify-between stage-hud">
             <div>TRIAL: <span class="text-amber-400 text-base">${trial}/${TRIALS}</span></div>
             <div>SET: <span class="text-white text-base">${setSize}</span></div>
             <div>CORRECT: <span class="text-green-400 text-base">${correct}</span></div>
@@ -401,8 +396,8 @@ export function renderSternberg(container, onClose) {
             <div class="text-7xl font-black text-amber-400">${probe}</div>
           </div>
           <div class="grid grid-cols-2 gap-3">
-            <button id="stern-yes" class="py-5 border-2 border-green-500 text-green-400 font-black tracking-widest text-base hover:bg-green-500 hover:text-black">YES · IN THE SET</button>
-            <button id="stern-no" class="py-5 border-2 border-red-500 text-red-400 font-black tracking-widest text-base hover:bg-red-500 hover:text-black">NO · NOT IN SET</button>
+            <button id="stern-yes" class="py-5 border-2 border-green-500 text-green-400 font-black tracking-widest text-base hover:bg-green-500 hover:text-black">Yes · In the set</button>
+            <button id="stern-no" class="py-5 border-2 border-red-500 text-red-400 font-black tracking-widest text-base hover:bg-red-500 hover:text-black">No · Not in set</button>
           </div>
         </div>`;
       container.querySelector('#close-game-btn').onclick = () => { clearTimeout(timer); onClose(); };
@@ -482,14 +477,13 @@ export function renderNumberSense(container, onClose) {
       const allDone = remaining <= 0;
       container.innerHTML = `
         <div class="${FRAME}">
-          <div class="flex justify-between items-center mb-4 border-b border-amber-500/40 pb-3">
+          <div class="flex justify-between items-center mb-4">
             <div class="flex items-center gap-3">
-              <div><h2 class="text-xl font-black text-amber-400 tracking-wider">NUMBER SENSE</h2>
-              <p class="text-[10px] text-amber-500/80 uppercase">TAP THE SIDE WITH MORE DOTS · DO NOT COUNT</p></div>
+              <div>              <p class="stage-line">Tap the side with more dots. Do not count</p></div>
             </div>
             <button id="close-game-btn" class="axiom-close-btn" style="flex-shrink:0">✕ CLOSE</button>
           </div>
-          <div class="flex justify-between bg-zinc-950 border border-amber-500/40 p-3 mb-4 text-xs font-bold">
+          <div class="flex justify-between stage-hud">
             <div>TIME: <span class="text-amber-400 text-base">${Math.ceil(remaining / 1000)}s</span></div>
             <div>CORRECT: <span class="text-green-400 text-base">${correct}/${total}</span></div>
             <div>ACC: <span class="text-white text-base">${total ? Math.round((correct / total) * 100) : 0}%</span></div>

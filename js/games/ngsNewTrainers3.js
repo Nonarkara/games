@@ -12,7 +12,7 @@
 import { soundFx } from '../audio.js';
 import { showResult } from '../ui.js';
 
-const FRAME = 'relative bg-black border border-amber-500/40 p-6 text-white max-w-xl mx-auto font-mono-hud';
+const FRAME = 'stage-root relative text-white max-w-xl mx-auto font-mono-hud';
 
 /* ===========================================================================
  * 1. WCST (lite) — Berg 1948
@@ -109,14 +109,13 @@ export function renderWCST(container, onClose) {
       let answered = false;
       container.innerHTML = `
         <div class="${FRAME}">
-          <div class="flex justify-between items-center mb-4 border-b border-amber-500/40 pb-3">
+          <div class="flex justify-between items-center mb-4">
             <div class="flex items-center gap-3">
-              <div><h2 class="text-xl font-black text-amber-400 tracking-wider">CARD SORTING</h2>
-              <p class="text-[10px] text-amber-500/80 uppercase">SORT BY THE HIDDEN RULE · IT WILL CHANGE</p></div>
+              <div>              <p class="stage-line">Sort by the hidden rule. It will change</p></div>
             </div>
             <button id="close-game-btn" class="axiom-close-btn" style="flex-shrink:0">✕ CLOSE</button>
           </div>
-          <div class="flex justify-between bg-zinc-950 border border-amber-500/40 p-3 mb-4 text-xs font-bold">
+          <div class="flex justify-between stage-hud">
             <div>TRIAL: <span class="text-amber-400 text-base">${done}/${TRIALS}</span></div>
             <div>CORRECT: <span class="text-green-400 text-base">${correct}</span></div>
             <div>WRONG: <span class="text-red-500 text-base">${wrong}</span></div>
@@ -124,9 +123,9 @@ export function renderWCST(container, onClose) {
           <div class="flex justify-center mb-4">
             <svg viewBox="0 0 60 60" width="80" height="80" id="wcst-card"></svg>
           </div>
-          <div class="text-amber-400 text-xs text-center mb-3">SORT INTO A BUCKET BELOW</div>
+          <div class="text-amber-400 text-xs text-center mb-3">Sort into a bucket below</div>
           <div class="grid grid-cols-3 gap-3" id="wcst-buckets"></div>
-          <div class="text-center text-zinc-400 text-[10px] mt-3">${lastWasWrong ? 'WRONG — RULE MAY HAVE CHANGED' : ''}</div>
+          <div class="text-center text-zinc-400 note-text mt-3">${lastWasWrong ? 'Wrong — rule may have changed' : ''}</div>
         </div>`;
       drawWCSTCard(container.querySelector('#wcst-card'), card, 0, 0, 60);
       container.querySelector('#close-game-btn').onclick = onClose;
@@ -135,7 +134,7 @@ export function renderWCST(container, onClose) {
         const b = document.createElement('button');
         b.className = 'py-3 border-2 border-amber-500 text-amber-400 font-black text-sm hover:bg-amber-500 hover:text-black';
         b.setAttribute('aria-label', `Sort with reference card ${i + 1}`);
-        b.innerHTML = `<svg viewBox="0 0 60 60" width="64" height="64" style="margin:auto" data-reference="${i}"></svg><span class="block mt-2 text-[10px]">PILE ${i + 1}</span>`;
+        b.innerHTML = `<svg viewBox="0 0 60 60" width="64" height="64" style="margin:auto" data-reference="${i}"></svg><span class="block mt-2 note-text">PILE ${i + 1}</span>`;
         drawWCSTCard(b.querySelector('svg'), reference, 0, 0, 60);
         b.onclick = () => {
           if (answered) return;
@@ -263,14 +262,13 @@ export function renderTowerOfLondon(container, onClose) {
     function render() {
       container.innerHTML = `
         <div class="${FRAME}">
-          <div class="flex justify-between items-center mb-4 border-b border-amber-500/40 pb-3">
+          <div class="flex justify-between items-center mb-4">
             <div class="flex items-center gap-3">
-              <div><h2 class="text-xl font-black text-amber-400 tracking-wider">TOWER OF LONDON</h2>
-              <p class="text-[10px] text-amber-500/80 uppercase">MATCH THE TARGET IN THE FEWEST MOVES</p></div>
+              <div>              <p class="stage-line">Match the target in the fewest moves</p></div>
             </div>
             <button id="close-game-btn" class="axiom-close-btn" style="flex-shrink:0">✕ CLOSE</button>
           </div>
-          <div class="flex justify-between bg-zinc-950 border border-amber-500/40 p-3 mb-4 text-xs font-bold">
+          <div class="flex justify-between stage-hud">
             <div>PUZZLE: <span class="text-amber-400 text-base">${puzzlesTotal + 1}/${PUZZLES}</span></div>
             <div>SOLVED: <span class="text-green-400 text-base">${puzzlesSolved}</span></div>
             <div>MOVES: <span class="text-white text-base">${moves}</span> · PAR ${puzzle.par}</div>
@@ -285,7 +283,7 @@ export function renderTowerOfLondon(container, onClose) {
               <svg viewBox="0 0 180 130" width="100%" id="tol-target"></svg>
             </div>
           </div>
-          <div class="text-amber-400 text-xs mb-2">${selected !== null ? `SELECTED: PEG ${selected + 1}` : 'TAP A PEG TO SELECT A BALL'}</div>
+          <div class="text-amber-400 text-xs mb-2">${selected !== null ? `SELECTED: PEG ${selected + 1}` : 'Tap a peg to select a ball'}</div>
           <div class="grid grid-cols-3 gap-3">
             <button class="tol-peg py-6 border-2 ${selected === 0 ? 'border-amber-400 bg-amber-500/20' : 'border-amber-500'} text-amber-400 font-black text-base hover:bg-amber-500 hover:text-black" data-peg="0">PEG 1</button>
             <button class="tol-peg py-6 border-2 ${selected === 1 ? 'border-amber-400 bg-amber-500/20' : 'border-amber-500'} text-amber-400 font-black text-base hover:bg-amber-500 hover:text-black" data-peg="1">PEG 2</button>
@@ -412,14 +410,13 @@ export function renderMindEyes(container, onClose) {
       const t = trials[trial];
       container.innerHTML = `
         <div class="${FRAME}">
-          <div class="flex justify-between items-center mb-4 border-b border-amber-500/40 pb-3">
+          <div class="flex justify-between items-center mb-4">
             <div class="flex items-center gap-3">
-              <div><h2 class="text-xl font-black text-amber-400 tracking-wider">MIND IN THE EYES · LITE</h2>
-              <p class="text-[10px] text-amber-500/80 uppercase">SCHEMATIC SOCIAL-INFERENCE DRILL · NOT THE CLINICAL RMIE</p></div>
+              <div>              <p class="stage-line">Read the drawn eyes. Not the clinical RMIE test</p></div>
             </div>
             <button id="close-game-btn" class="axiom-close-btn" style="flex-shrink:0">✕ CLOSE</button>
           </div>
-          <div class="flex justify-between bg-zinc-950 border border-amber-500/40 p-3 mb-4 text-xs font-bold">
+          <div class="flex justify-between stage-hud">
             <div>TRIAL: <span class="text-amber-400 text-base">${trial + 1}/${trials.length}</span></div>
             <div>CORRECT: <span class="text-green-400 text-base">${correct}</span></div>
           </div>

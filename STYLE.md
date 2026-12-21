@@ -33,3 +33,19 @@ New games and their playfields may use task-specific palettes and geometry.
 Rendered homepage budgets live in `scripts/hierarchy-browser.mjs`. A real game
 name—not only its card border—must enter the first screen. This gate does not
 replace independent screenshot review or the shared geometry/contrast audit.
+
+## Game window
+
+`css/cabinet.css` is the only owner of the window: bar, start gate, result.
+
+- One frame, one name. The bar names the game; the game does not repeat it, and
+  no internal code is shown. A game never draws its own panel inside the window.
+- The window is as wide as the game needs, not a fixed width.
+- One line of help, in a normal sentence. Capitals are for score labels, answers
+  the player must match, and arcade shouts drawn on a playfield ("PRESS TO START").
+- Nothing under 12px. Amber marks the action or the live number, not titles.
+- No coloured left edges, tracked labels above headings, or filler subtitles.
+- The result replaces the playfield. It never covers it.
+
+`scripts/cabinet-browser.mjs` opens all 108 games at phone and laptop size and
+fails on any of the measurable rules above.

@@ -10,10 +10,9 @@ export function renderAbout(container, onClose) {
     <article class="about-panel" aria-labelledby="about-title">
       <header class="about-head">
         <div>
-          <p>SIGNAL · DR NON</p>
           <h2 id="about-title">Why this floor exists</h2>
         </div>
-        <button type="button" class="about-close" id="close-game-btn">CLOSE</button>
+        <button type="button" class="about-close" id="close-game-btn">Close</button>
       </header>
 
       <figure class="about-figure">

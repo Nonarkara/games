@@ -24,7 +24,7 @@
 import { soundFx } from '../audio.js';
 import { showResult } from '../ui.js';
 
-const FRAME = 'relative bg-black border border-amber-500/40 p-4 sm:p-6 text-white max-w-6xl mx-auto font-mono-hud';
+const FRAME = 'stage-root relative text-white max-w-6xl mx-auto font-mono-hud';
 const closeButton = () => '<button id="close-game-btn" class="axiom-close-btn" style="flex-shrink:0">CLOSE</button>';
 
 const RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
@@ -343,14 +343,13 @@ export function renderSpiderSolitaire(container, onClose) {
 
       container.innerHTML = `
         <div class="${FRAME}">
-          <div class="flex justify-between items-center mb-3 border-b border-amber-500/40 pb-2">
+          <div class="flex justify-between items-center mb-3">
             <div>
-              <h2 class="text-xl font-black text-amber-400 tracking-wider">SPIDER SOLITAIRE</h2>
-              <p class="text-[10px] text-amber-500/80 uppercase">${mode} · 10 columns · 5 deals · 8 foundations</p>
+              <p class="stage-line">${mode} · 10 columns · 5 deals · 8 foundations</p>
             </div>
             ${closeButton()}
           </div>
-          <div class="flex justify-between bg-zinc-950 border border-amber-500/40 p-2 mb-2 text-xs font-bold text-center">
+          <div class="flex justify-between stage-hud text-center">
             <span>MODE<br><button data-mode class="go-choice border border-amber-500 text-amber-400">${mode === '1-suit' ? '1-SUIT' : '4-SUIT'}</button></span>
             <span>MOVES<br><b class="text-amber-400 text-base">${moves}</b></span>
             <span>STOCK<br><b class="text-amber-400 text-base">${state.stock.length}</b></span>
@@ -362,7 +361,7 @@ export function renderSpiderSolitaire(container, onClose) {
           <div class="overflow-x-auto pb-4">
             <div class="flex flex-nowrap items-start pl-0">${cols}</div>
           </div>
-          <p class="mt-2 text-[11px] leading-relaxed text-zinc-400 text-center">
+          <p class="mt-2 note-text leading-relaxed text-zinc-400 text-center">
             Tap a face-up card to select a run, then tap a destination column. Empty columns accept anything. A complete K→A run auto-moves to a foundation. Click the stock to deal another row.
           </p>
         </div>`;

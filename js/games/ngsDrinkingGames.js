@@ -17,7 +17,7 @@
 import { soundFx } from '../audio.js';
 import { showResult } from '../ui.js';
 
-const FRAME = 'relative bg-black border border-amber-500/40 p-6 text-white max-w-xl mx-auto font-mono-hud';
+const FRAME = 'stage-root relative text-white max-w-xl mx-auto font-mono-hud';
 
 /* ===========================================================================
  * 1. KING'S CUP — Ring of Fire
@@ -76,14 +76,13 @@ export function renderKingsCup(container, onClose) {
       const red = card.suit === '♥' || card.suit === '♦';
       container.innerHTML = `
         <div class="${FRAME}">
-          <div class="flex justify-between items-center mb-4 border-b border-amber-500/40 pb-3">
+          <div class="flex justify-between items-center mb-4">
             <div class="flex items-center gap-3">
-              <div><h2 class="text-xl font-black text-amber-400 tracking-wider">KING'S CUP</h2>
-              <p class="text-[10px] text-amber-500/80 uppercase">DRAW A CARD · APPLY THE RULE · DRINK OR DEAL</p></div>
+              <div>              <p class="stage-line">Draw a card. Apply the rule. Drink or deal</p></div>
             </div>
             <button id="close-game-btn" class="axiom-close-btn" style="flex-shrink:0">✕ CLOSE</button>
           </div>
-          <div class="flex justify-between bg-zinc-950 border border-amber-500/40 p-3 mb-4 text-xs font-bold">
+          <div class="flex justify-between stage-hud">
             <div>ROUND: <span class="text-amber-400 text-base">${round}</span></div>
             <div>CARDS LEFT: <span class="text-white text-base">${deck.length - idx}</span></div>
             <div>KINGS: <span class="text-red-500 text-base">${kingsDrawn}${kingsDrawn === 4 ? ' — CUP!' : ' / 4'}</span></div>
@@ -98,7 +97,7 @@ export function renderKingsCup(container, onClose) {
             <div class="text-zinc-100 text-sm">${entry.rule}</div>
           </div>
           <button id="draw-btn" class="w-full py-4 bg-amber-500 text-black font-black tracking-widest text-sm hover:opacity-90">
-            ${idx >= deck.length ? 'END ROUND' : 'DRAW NEXT'}
+            ${idx >= deck.length ? 'End round' : 'Draw next'}
           </button>
         </div>`;
       container.querySelector('#close-game-btn').onclick = () => { clearTimeout(timer); onClose(); };
@@ -188,23 +187,21 @@ export function renderNeverHaveIEver(container, onClose) {
     function render(stmt, round) {
       container.innerHTML = `
         <div class="${FRAME}">
-          <div class="flex justify-between items-center mb-4 border-b border-amber-500/40 pb-3">
+          <div class="flex justify-between items-center mb-4">
             <div class="flex items-center gap-3">
-              <div><h2 class="text-xl font-black text-amber-400 tracking-wider">NEVER HAVE I EVER</h2>
-              <p class="text-[10px] text-amber-500/80 uppercase">FINGERS DOWN IF YOU'VE DONE IT · LAST FINGER UP WINS</p></div>
+              <div>              <p class="stage-line">Fingers down if you've done it. Last finger up wins</p></div>
             </div>
             <button id="close-game-btn" class="axiom-close-btn" style="flex-shrink:0">✕ CLOSE</button>
           </div>
-          <div class="flex justify-between bg-zinc-950 border border-amber-500/40 p-3 mb-4 text-xs font-bold">
+          <div class="flex justify-between stage-hud">
             <div>ROUND: <span class="text-amber-400 text-base">${round}</span></div>
             <div>STATEMENTS LEFT: <span class="text-white text-base">${statements.length - idx}</span></div>
           </div>
           <div class="bg-zinc-900 border border-amber-500/60 p-10 mb-6 text-center" style="min-height:160px">
-            <div class="text-zinc-400 text-xs mb-3">NEVER HAVE I EVER…</div>
             <div class="text-amber-400 text-2xl font-black leading-tight">${stmt}</div>
           </div>
           <button id="next-btn" class="w-full py-4 bg-amber-500 text-black font-black tracking-widest text-sm hover:opacity-90">
-            ${idx >= statements.length ? 'END GAME' : 'NEXT STATEMENT'}
+            ${idx >= statements.length ? 'End game' : 'Next statement'}
           </button>
         </div>`;
       container.querySelector('#close-game-btn').onclick = () => { clearTimeout(timer); onClose(); };
@@ -284,23 +281,21 @@ export function renderMostLikelyTo(container, onClose) {
     function render(prompt, round) {
       container.innerHTML = `
         <div class="${FRAME}">
-          <div class="flex justify-between items-center mb-4 border-b border-amber-500/40 pb-3">
+          <div class="flex justify-between items-center mb-4">
             <div class="flex items-center gap-3">
-              <div><h2 class="text-xl font-black text-amber-400 tracking-wider">MOST LIKELY TO</h2>
-              <p class="text-[10px] text-amber-500/80 uppercase">EVERYONE POINTS · MOST FINGERS DRINKS</p></div>
+              <div>              <p class="stage-line">Everyone points. Most fingers drinks</p></div>
             </div>
             <button id="close-game-btn" class="axiom-close-btn" style="flex-shrink:0">✕ CLOSE</button>
           </div>
-          <div class="flex justify-between bg-zinc-950 border border-amber-500/40 p-3 mb-4 text-xs font-bold">
+          <div class="flex justify-between stage-hud">
             <div>ROUND: <span class="text-amber-400 text-base">${round}</span></div>
             <div>PROMPTS LEFT: <span class="text-white text-base">${prompts.length - idx}</span></div>
           </div>
           <div class="bg-zinc-900 border border-amber-500/60 p-10 mb-6 text-center" style="min-height:160px">
-            <div class="text-zinc-400 text-xs mb-3">MOST LIKELY TO…</div>
             <div class="text-amber-400 text-3xl font-black leading-tight">${prompt}</div>
           </div>
           <button id="next-btn" class="w-full py-4 bg-amber-500 text-black font-black tracking-widest text-sm hover:opacity-90">
-            ${idx >= prompts.length ? 'END GAME' : 'NEXT PROMPT'}
+            ${idx >= prompts.length ? 'End game' : 'Next prompt'}
           </button>
         </div>`;
       container.querySelector('#close-game-btn').onclick = () => { clearTimeout(timer); onClose(); };

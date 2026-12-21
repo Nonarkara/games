@@ -418,23 +418,6 @@ export function isNewPersonalBest(previous, score) {
   return n > prior;
 }
 
-/**
- * Result-card mark. A check is a solid or sharp result with a real score.
- * A rough or warming round stays a dot even when the game calls it a win.
- * A loss is a cross. With no band, a win above zero is still a check.
- */
-export function resultMark(tone, score, band) {
-  const n = Number(score);
-  const scored = Number.isFinite(n) && n > 0;
-  const loss = tone === 'over' || tone === 'loss' || tone === 'lose';
-  if (band === 'rough' || band === 'warming') return loss ? '✕' : '•';
-  if ((band === 'solid' || band === 'sharp') && scored && !loss) return '✓';
-  if (band === 'solid' || band === 'sharp') return loss ? '✕' : '•';
-  if (tone === 'win' && scored) return '✓';
-  if (loss) return '✕';
-  return '•';
-}
-
 /** Win/lose carts. A rough/warming/solid/sharp scale describes a drill, not a match. */
 const WIN_LOSE = new Set(['connect-four', 'go', 'chess', 'checkers', 'reversi', 'tic-tac-toe']);
 

@@ -15,7 +15,7 @@
 import { soundFx } from '../audio.js';
 import { ScopedKeyboard, showResult, gameHead as head } from '../ui.js';
 
-const FRAME = 'relative bg-black border border-amber-500/40 p-6 text-white max-w-xl mx-auto font-mono-hud';
+const FRAME = 'stage-root relative text-white max-w-xl mx-auto font-mono-hud';
 
 function shuffle(a) {
   const b = a.slice();
@@ -129,7 +129,7 @@ export function renderWordGuess(container, onClose) {
       container.innerHTML = `
         <div class="${FRAME}">
           ${head('WORD GUESS', 'Five letters · six tries · green is the right place, orange is in the word')}
-          <div class="flex justify-between items-center bg-zinc-950 border border-amber-500/40 p-3 mb-3 text-xs font-bold">
+          <div class="flex justify-between items-center stage-hud">
             <div>TRY <span class="text-white text-base">${Math.min(guesses.length + 1, TRIES)}</span> / ${TRIES}</div>
             <div id="wg-note" class="text-amber-400">${note || (done ? '' : 'TYPE A WORD')}</div>
           </div>
@@ -141,8 +141,8 @@ export function renderWordGuess(container, onClose) {
                   <button class="wg-key" data-k="${ch}" style="flex:1;max-width:34px;min-height:44px;border:1px solid rgba(245,158,11,0.3);font-size:12px;font-weight:700;${cellStyle(st[ch] || '')}">${ch}</button>`).join('')}
               </div>`).join('')}
             <div class="flex justify-center gap-1 mt-1">
-              <button class="wg-key" data-k="ENTER" style="min-height:44px;padding:0 14px;border:1px solid #f59e0b;background:#f59e0b;color:#1a1206;font-size:11px;font-weight:700">ENTER</button>
-              <button class="wg-key" data-k="DEL" style="min-height:44px;padding:0 14px;border:1px solid rgba(245,158,11,0.4);color:#e6edf3;font-size:11px;font-weight:700">⌫ DEL</button>
+              <button class="wg-key" data-k="ENTER" style="min-height:44px;padding:0 14px;border:1px solid #f59e0b;background:#f59e0b;color:#1a1206;font-size:12px;font-weight:700">ENTER</button>
+              <button class="wg-key" data-k="DEL" style="min-height:44px;padding:0 14px;border:1px solid rgba(245,158,11,0.4);color:#e6edf3;font-size:12px;font-weight:700">⌫ DEL</button>
             </div>
           </div>
         </div>`;
@@ -230,10 +230,10 @@ export function renderMateInOne(container, onClose) {
       container.innerHTML = `
         <div class="${FRAME}">
           ${head('MATE IN ONE', 'White to move and mate · click the piece, then its square')}
-          <div class="text-amber-500/80 text-[10px] uppercase text-center mb-3">
+          <div class="stage-line text-center mb-3">
             White plays and mates immediately. ${p.already ? 'This one is already on the board — find the piece that delivers it and click it twice.' : 'Find the single move that ends the game.'}
           </div>
-          <div class="flex justify-between items-center bg-zinc-950 border border-amber-500/40 p-3 mb-3 text-xs font-bold">
+          <div class="flex justify-between items-center stage-hud">
             <div>PUZZLE <span class="text-white text-base">${i + 1}</span> / ${puzzles.length}</div>
             <div>SOLVED <span class="text-amber-400 text-base">${solved}</span></div>
             <div id="mio-fb" class="text-white">${feedback || p.name.toUpperCase()}</div>
@@ -247,7 +247,7 @@ export function renderMateInOne(container, onClose) {
                 style="border:0;background:${isSel ? '#3fb950' : light ? '#2a3444' : '#161d2b'};font-size:22px;line-height:1;color:#e6edf3">${p.pieces[sq] || ''}</button>`;
             }).join('')).join('')}
           </div>
-          <p class="text-center text-[10px] text-amber-500/70 uppercase mt-3">${sel ? `Selected ${sel.toUpperCase()} — now click the destination` : 'Click the piece that mates'}</p>
+          <p class="text-center stage-line mt-3">${sel ? `Selected ${sel.toUpperCase()} — now click the destination` : 'Click the piece that mates'}</p>
         </div>`;
       container.querySelector('#close-game-btn').onclick = onClose;
       container.querySelectorAll('.mio-sq').forEach(b => { b.onclick = () => tap(b.dataset.sq); });
@@ -284,9 +284,9 @@ export function renderMateInOne(container, onClose) {
       const wrap = document.createElement('div');
       wrap.className = 'mt-3 p-3';
       wrap.style.cssText = 'border:1px solid #3fb950;background:rgba(63,185,80,0.1)';
-      wrap.innerHTML = `<p class="text-[11px] leading-relaxed" style="color:#e6edf3">${p.why}</p>
+      wrap.innerHTML = `<p class="note-text leading-relaxed" style="color:#e6edf3">${p.why}</p>
         <button id="mio-next" class="mt-3 w-full py-3 font-black text-xs tracking-widest" style="background:#f59e0b;color:#1a1206;border:0">
-          ${i + 1 >= puzzles.length ? 'SEE RESULT' : 'NEXT PUZZLE'}</button>`;
+          ${i + 1 >= puzzles.length ? 'See result' : 'Next puzzle'}</button>`;
       frame.appendChild(wrap);
       wrap.querySelector('#mio-next').onclick = () => {
         i++;
@@ -373,11 +373,11 @@ export function renderEarTrainer(container, onClose) {
       container.innerHTML = `
         <div class="${FRAME}">
           ${head('EAR TRAINER', 'Name the interval · two tones, always ascending')}
-          <div class="text-amber-500/80 text-[10px] uppercase text-center mb-3">
+          <div class="stage-line text-center mb-3">
             Sound on. You will hear a note, then a second note above it. Name the distance between them.
             Replay as often as you like — the ear learns by repetition, not by pressure.
           </div>
-          <div class="flex justify-between items-center bg-zinc-950 border border-amber-500/40 p-3 mb-3 text-xs font-bold">
+          <div class="flex justify-between items-center stage-hud">
             <div>ROUND <span class="text-white text-base">${round}</span> / ${ROUNDS}</div>
             <div>CORRECT <span class="text-amber-400 text-base">${correct}</span></div>
           </div>
@@ -486,11 +486,11 @@ export function renderMorseCode(container, onClose) {
       container.innerHTML = `
         <div class="${FRAME}">
           ${head('MORSE CODE', 'Decode the beeps · short is a dit, long is a dah')}
-          <div class="text-amber-500/80 text-[10px] uppercase text-center mb-3">
+          <div class="stage-line text-center mb-3">
             Sound on. One letter plays as short and long tones. Pick it below.
             The alphabet is ordered easiest first — E is one dit, T is one dah.
           </div>
-          <div class="flex justify-between items-center bg-zinc-950 border border-amber-500/40 p-3 mb-3 text-xs font-bold">
+          <div class="flex justify-between items-center stage-hud">
             <div>ROUND <span class="text-white text-base">${round}</span> / ${ROUNDS}</div>
             <div>CORRECT <span class="text-amber-400 text-base">${correct}</span></div>
           </div>

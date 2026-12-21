@@ -27,18 +27,17 @@ export function renderTriviaMaster(container, onClose) {
     function render() {
       const qObj = questions[currentIdx];
       container.innerHTML = `
-        <div class="relative bg-black border border-amber-500/40 p-6 text-white max-w-xl mx-auto font-mono-hud">
-          <div class="flex justify-between items-center mb-6 border-b border-amber-500/40 pb-3">
+        <div class="stage-root relative text-white max-w-xl mx-auto font-mono-hud">
+          <div class="flex justify-between items-center mb-6">
             <div class="flex items-center gap-3">
               <div>
-                <h2 class="text-2xl font-black text-amber-400 tracking-wider">ULTIMATE TRIVIA MASTER</h2>
-                <p class="text-[10px] text-amber-500/80 uppercase">TAP THE ANSWER · ONE QUESTION AT A TIME</p>
+                <p class="stage-line">Tap the answer. One question at a time</p>
               </div>
             </div>
             <button id="close-game-btn" class="axiom-close-btn" style="flex-shrink:0">✕ TERMINATE</button>
           </div>
 
-          <div class="flex justify-between items-center bg-zinc-950 border border-amber-500/40 p-3 mb-6 text-xs font-bold">
+          <div class="flex justify-between items-center stage-hud">
             <div>QUESTION: <span class="text-amber-400">${currentIdx + 1} / ${questions.length}</span></div>
             <div>SCORE: <span class="text-white">${score}</span></div>
             <div>HIGH SCORE: <span class="text-amber-400">${high}</span></div>
@@ -57,7 +56,6 @@ export function renderTriviaMaster(container, onClose) {
             ${qObj.options.map((opt, idx) => `
               <button class="trivia-opt-btn w-full py-4 px-6 bg-zinc-900 hover:bg-amber-600 hover:text-black border border-amber-500/40 text-left font-bold transition flex justify-between items-center" data-idx="${idx}">
                 <span>${opt}</span>
-                <span class="text-xs text-amber-500/60">[OPTION ${idx + 1}]</span>
               </button>
             `).join('')}
           </div>
@@ -126,7 +124,7 @@ export function renderBlackjack(container, onClose) {
     let playerHand = [];
     let dealerHand = [];
     let gameState = 'betting'; // 'betting' | 'playing' | 'dealer' | 'ended'
-    let message = 'PLACE YOUR BET TO DEAL CARDS';
+    let message = 'Place your bet to deal cards';
     let bustNotice = null;
     let handsPlayed = 0;
     let peak = bankroll;
@@ -179,18 +177,17 @@ export function renderBlackjack(container, onClose) {
       const dTotal = getHandTotal(dealerHand);
 
       container.innerHTML = `
-        <div class="relative bg-black border border-amber-500/40 p-6 text-white max-w-xl mx-auto font-mono-hud">
-          <div class="flex justify-between items-center mb-6 border-b border-amber-500/40 pb-3">
+        <div class="stage-root relative text-white max-w-xl mx-auto font-mono-hud">
+          <div class="flex justify-between items-center mb-6">
             <div class="flex items-center gap-3">
               <div>
-                <h2 class="text-2xl font-black text-amber-400 tracking-wider">CYBER BLACKJACK 21</h2>
-                <p class="text-[10px] text-amber-500/80 uppercase">Get closer to 21 than the dealer without going over · face cards = 10 · ace = 11 or 1 · dealer must draw to 17</p>
+                <p class="stage-line">Get closer to 21 than the dealer without going over · face cards = 10 · ace = 11 or 1 · dealer must draw to 17</p>
               </div>
             </div>
             <button id="close-game-btn" class="axiom-close-btn" style="flex-shrink:0">✕ TERMINATE</button>
           </div>
 
-          <div class="flex justify-between items-center bg-zinc-950 border border-amber-500/40 p-4 mb-6 font-mono text-xs">
+          <div class="flex justify-between items-center stage-hud">
             <div>BANKROLL: <span class="text-amber-400 font-bold">$${bankroll}</span></div>
             <div>CURRENT BET: <span class="text-white font-bold">$${bet}</span></div>
           </div>
@@ -227,13 +224,13 @@ export function renderBlackjack(container, onClose) {
               <span class="text-amber-400 font-bold text-lg">$${bet}</span>
               <button id="bet-up" class="axiom-dpad-btn px-4 py-2">＋ $25</button>
             </div>
-            <button id="deal-btn" class="w-full py-4 bg-amber-600 hover:bg-amber-500 text-black font-black text-base uppercase tracking-wider">
+            <button id="deal-btn" class="w-full py-4 bg-amber-500 hover:bg-amber-400 text-black font-black text-base uppercase tracking-wider">
               DEAL CARDS ($${bet})
             </button>
             ${handsPlayed ? `<button id="cash-out" class="w-full py-3 mt-3 bg-zinc-900 text-amber-400 font-bold text-sm border border-amber-500/40">CASH OUT · PEAK $${peak}</button>` : ''}
           ` : `
             <div class="flex justify-center gap-4">
-              <button id="hit-btn" class="w-1/2 py-4 bg-amber-600 hover:bg-amber-500 text-black font-black text-base tracking-wider ${gameState !== 'playing' ? 'opacity-40 pointer-events-none' : ''}">
+              <button id="hit-btn" class="w-1/2 py-4 bg-amber-500 hover:bg-amber-400 text-black font-black text-base tracking-wider ${gameState !== 'playing' ? 'opacity-40 pointer-events-none' : ''}">
                 HIT
               </button>
               <button id="stand-btn" class="w-1/2 py-4 bg-zinc-800 hover:bg-amber-900 text-amber-400 font-black text-base border border-amber-500/40 tracking-wider ${gameState !== 'playing' ? 'opacity-40 pointer-events-none' : ''}">
@@ -274,7 +271,7 @@ export function renderBlackjack(container, onClose) {
             return;
           }
           gameState = 'playing';
-          message = 'HIT OR STAND?';
+          message = 'Hit or stand?';
           render();
         };
       } else {
@@ -342,7 +339,7 @@ export function renderBlackjack(container, onClose) {
         if (bankroll <= 0) return cashOut('BANKROLL DEPLETED');
         bet = Math.min(bet, bankroll);
         gameState = 'betting';
-        message = 'PLACE YOUR BET TO DEAL CARDS';
+        message = 'Place your bet to deal cards';
         render();
       }, delay);
     }

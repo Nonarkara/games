@@ -839,19 +839,19 @@ class NgsApp {
       container.innerHTML = `
         <div class="game-session-shell route-${game.wing}${isMarch ? ' march-shell' : ''}">
           <header class="game-session-bar">
-            <div><b>${game.code}</b><span class="game-session-title">${game.title}</span></div>
+            <h2 class="game-session-title">${game.title}</h2>
             <details>
-              <summary>BRAIN NOTE</summary>
+              <summary>How to play</summary>
               <div>
                 <b>${guide.label}${isMarch ? ' · Paused' : ''}</b>
-                <p><span>HOW TO PLAY</span> ${game.desc}</p>
-                <p><span>IN THE ROUND</span> ${guide.practice}</p>
-                <p><span>WHY</span> ${guide.why}</p>
+                <p>${game.desc}</p>
+                <p>${guide.practice}</p>
+                <p>${guide.why}</p>
                 <p>${guide.tip}</p>
                 <small>${TRANSFER_CAVEAT}</small>
               </div>
             </details>
-            <button type="button">EXIT</button>
+            <button type="button">Exit</button>
           </header>
           <div class="game-session-stage"></div>
         </div>`;
@@ -873,7 +873,7 @@ class NgsApp {
           if (el.querySelector('div, p, button, canvas, svg, input, .hint-keys, .hint-touch')) return;
           if (el.closest('.chess-board, .sdk-board, .chess-meta, .axiom-result-card, .host-question, .host-fact, .labs-option')) return;
           const cls = typeof el.className === 'string' ? el.className : '';
-          if (!/text-\[(9|10|11)px\]|text-zinc-[45]00|text-amber-500/.test(cls)) return;
+          if (!/stage-line|note-text|text-zinc-[45]00|text-amber-500/.test(cls)) return;
           if (el.textContent.trim().length > 80) el.classList.add('game-help');
         });
       };
@@ -901,7 +901,7 @@ class NgsApp {
     };
 
     // First open shows the briefing. After starting once, later opens
-    // go straight in. BRAIN NOTE still holds the full note.
+    // go straight in. "How to play" still holds the full note.
     if (this.knowsGame(game.id)) enterPlay();
     else renderBriefing();
   }

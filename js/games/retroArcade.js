@@ -19,23 +19,22 @@ export function renderRetroSnake(container, onClose) {
     let over = false;
 
     container.innerHTML = `
-      <div class="phone-arcade phone-arcade--pad relative bg-black border border-amber-500/40 p-4 sm:p-6 text-white max-w-xl mx-auto font-mono-hud">
-        <div class="phone-arcade-head flex justify-between items-center gap-2 mb-4 border-b border-amber-500/40 pb-3">
+      <div class="phone-arcade phone-arcade--pad stage-root relative text-white max-w-xl mx-auto font-mono-hud">
+        <div class="phone-arcade-head flex justify-between items-center gap-2 mb-4">
           <div class="flex items-center gap-2 min-w-0">
             <div class="min-w-0">
-              <h2 class="text-base sm:text-2xl font-black text-amber-400 tracking-wider">RETRO CYBER SNAKE</h2>
-              <p class="text-[9px] text-amber-500/80 uppercase">GRID SNAKE · NEON TRAIL</p>
+              <p class="stage-line">Eat, grow, and miss your own tail</p>
             </div>
           </div>
           <button id="close-game-btn" class="axiom-close-btn" style="flex-shrink:0">CLOSE</button>
         </div>
 
-        <div class="flex justify-between items-center bg-zinc-950 border border-amber-500/40 p-3 mb-4 text-xs font-bold">
+        <div class="flex justify-between items-center stage-hud">
           <div>SCORE: <span id="snake-score" class="text-white text-base">0</span></div>
           <div>HIGH SCORE: <span id="snake-high" class="text-amber-400 text-base">${high}</span></div>
         </div>
 
-        <div class="text-amber-500/80 text-[10px] uppercase text-center mb-3"><span class="hint-keys">Arrow keys to turn</span><span class="hint-touch">Use the pad below to turn</span> · eat the red square · don't hit a wall or your own tail</div>
+        <div class="stage-line text-center mb-3"><span class="hint-keys">Arrow keys to turn</span><span class="hint-touch">Use the pad below to turn</span> · eat the red square · don't hit a wall or your own tail</div>
 
         <div class="relative flex justify-center mb-4" style="min-width:0;width:100%">
           <canvas id="snake-canvas" width="400" height="400" class="w-full h-auto bg-black border border-amber-500/60 shadow-inner" style="max-width:min(400px,100%);min-width:0;width:100%;aspect-ratio:1"></canvas>
@@ -220,24 +219,23 @@ export function renderSpaceDefender(container, onClose) {
     let won = false;
 
     container.innerHTML = `
-      <div class="relative bg-black border border-amber-500/40 p-4 sm:p-6 text-white max-w-xl mx-auto font-mono-hud">
-        <div class="flex justify-between items-center gap-2 mb-4 border-b border-amber-500/40 pb-3">
+      <div class="stage-root relative text-white max-w-xl mx-auto font-mono-hud">
+        <div class="flex justify-between items-center gap-2 mb-4">
           <div class="flex items-center gap-2 min-w-0">
             <div class="min-w-0">
-              <h2 class="text-base sm:text-2xl font-black text-amber-400 tracking-wider">SPACE DEFENDER</h2>
-              <p class="text-[9px] text-amber-500/80 uppercase">RETRO VAULT · INVADER WAVE</p>
+              <p class="stage-line">Clear each wave before it lands</p>
             </div>
           </div>
           <button id="close-game-btn" class="axiom-close-btn" style="flex-shrink:0">CLOSE</button>
         </div>
 
-        <div class="flex justify-between items-center bg-zinc-950 border border-amber-500/40 p-3 mb-4 text-xs font-bold">
+        <div class="flex justify-between items-center stage-hud">
           <div>SCORE: <span id="space-score" class="text-white text-base">0</span></div>
           <div>WAVE: <span id="space-wave" class="text-amber-400 text-base">1</span></div>
           <div>HIGH: <span id="space-high" class="text-amber-400 text-base">${high}</span></div>
         </div>
 
-        <div class="text-amber-500/80 text-[10px] uppercase text-center mb-3"><span class="hint-keys">Arrow keys to move · space to shoot</span><span class="hint-touch">The buttons below to move and shoot</span> · clear every alien before they land</div>
+        <div class="stage-line text-center mb-3"><span class="hint-keys">Arrow keys to move · space to shoot</span><span class="hint-touch">The buttons below to move and shoot</span> · clear every alien before they land</div>
 
         <div class="relative flex justify-center mb-4">
           <canvas id="space-canvas" width="400" height="400" class="w-full h-auto bg-black border border-amber-500/60 shadow-inner" style="max-width:400px;aspect-ratio:1"></canvas>
@@ -245,7 +243,7 @@ export function renderSpaceDefender(container, onClose) {
 
         <div class="grid grid-cols-3 gap-2">
           <button id="space-left" class="axiom-dpad-btn px-2 sm:px-5 py-3">◀ LEFT</button>
-          <button id="space-shoot" class="px-2 sm:px-8 py-3 bg-amber-600 border border-amber-400 text-black hover:bg-amber-500 font-black text-sm">FIRE</button>
+          <button id="space-shoot" class="px-2 sm:px-8 py-3 bg-amber-500 border border-amber-400 text-black hover:bg-amber-500 font-black text-sm">FIRE</button>
           <button id="space-right" class="axiom-dpad-btn px-2 sm:px-5 py-3">RIGHT ▶</button>
         </div>
       </div>

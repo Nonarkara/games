@@ -54,7 +54,7 @@ cat > "$GAME_FILE" <<EOF
 import { soundFx } from '../audio.js';
 import { showResult } from '../ui.js';
 
-const FRAME = 'relative bg-black border border-amber-500/40 p-6 text-white max-w-xl mx-auto font-mono-hud';
+const FRAME = 'stage-root relative text-white max-w-xl mx-auto font-mono-hud';
 
 export function ${RENDER_CAMEL}(container, onClose) {
   // Placeholder round. Replace with your game.
@@ -64,13 +64,12 @@ export function ${RENDER_CAMEL}(container, onClose) {
     score += 10;
     container.innerHTML = \`
       <div class="\${FRAME}">
-        <div class="flex justify-between items-center mb-4 border-b border-amber-500/40 pb-3">
-          <div><h2 class="text-xl font-black text-amber-400 tracking-wider">${TITLE}</h2>
-          <p class="text-[10px] text-amber-500/80 uppercase">${DOMAIN}</p></div>
+        <div class="flex justify-between items-center mb-4">
+          <p class="stage-line">One line on how to play</p>
           <button id="close-game-btn" class="axiom-close-btn" style="flex-shrink:0">✕ CLOSE</button>
         </div>
         <p class="text-zinc-200 text-sm mb-4">Round \${round}. Score \${score}.</p>
-        <button id="hit" class="w-full py-4 bg-amber-500 text-black font-black tracking-widest text-sm hover:opacity-90">HIT</button>
+        <button id="hit" class="w-full py-4 bg-amber-500 text-black font-black tracking-widest text-sm hover:opacity-90">Hit</button>
       </div>\`;
     container.querySelector('#close-game-btn').onclick = () => onClose();
     container.querySelector('#hit').onclick = () => { soundFx.playCoin(); tick(); };

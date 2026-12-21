@@ -7,7 +7,7 @@
  */
 import { soundFx } from './audio.js';
 import { StorageService } from './storage.js';
-import { explainScore, isNewPersonalBest, resultMark } from './scoreReadouts.js';
+import { explainScore, isNewPersonalBest } from './scoreReadouts.js';
 import { escapeHtml } from './scoreGate.js';
 
 export class ScopedKeyboard {
@@ -34,11 +34,8 @@ export class ScopedKeyboard {
 
 /** Title row shared by the game suites: name, one line on how to play, and the way out. */
 export const gameHead = (title, sub) => `
-  <div class="flex justify-between items-center gap-3 mb-4 border-b border-amber-500/40 pb-3">
-    <div>
-      <h2 class="text-xl font-black text-amber-400 tracking-wider">${title}</h2>
-      <p class="text-[10px] text-amber-500/80 uppercase">${sub}</p>
-    </div>
+  <div class="flex justify-between items-center gap-3 mb-4">
+    <p class="stage-line" aria-label="${title}: ${sub}">${sub}</p>
     <button id="close-game-btn" class="axiom-close-btn" style="flex-shrink:0">✕ CLOSE</button>
   </div>`;
 
@@ -124,7 +121,7 @@ export function showResult({ container, title = 'GAME OVER', message = '', score
   const qualifies = gameId !== null && score !== null && StorageService.qualifiesForBoard(gameId, score);
   const readout = explainScore(gameId, score);
 
-  const boardHtml = (title = 'TOP 5', rows = gameId !== null ? StorageService.getLeaderboard(gameId) : []) => {
+  const boardHtml = (title = 'Top 5', rows = gameId !== null ? StorageService.getLeaderboard(gameId) : []) => {
     if (!rows.length) return '';
     return `
       <div class="axiom-board">
@@ -139,16 +136,20 @@ export function showResult({ container, title = 'GAME OVER', message = '', score
       </div>`;
   };
 
+  // Games shout their own endings; the card says them in a normal voice.
+  if (/[A-Z]{2}/.test(title) && title === title.toUpperCase()) {
+    title = (title[0] + title.slice(1).toLowerCase()).replace(/\bcpu\b/g, 'CPU');
+  }
+
   const overlay = document.createElement('div');
   overlay.className = compact ? 'axiom-result-overlay march-result' : 'axiom-result-overlay';
   overlay.innerHTML = `
     <div class="axiom-result-card axiom-result-${tone}" ${compact ? '' : 'role="dialog" aria-modal="true" aria-labelledby="result-title"'}>
-      ${compact ? '' : `<div class="axiom-result-glyph" aria-hidden="true">${resultMark(tone, score, readout?.showScale ? readout.band : undefined)}</div>`}
       <h3 id="result-title" class="axiom-result-title" tabindex="-1">${title}</h3>
       ${message ? `<p class="axiom-result-msg">${message}</p>` : ''}
-      ${score !== null ? `<div class="axiom-result-score"><span class="axiom-result-score-label">FINAL SCORE</span><span class="axiom-result-score-value">${score}</span></div>` : ''}
+      ${score !== null ? `<div class="axiom-result-score"><span class="axiom-result-score-label">Score</span><span class="axiom-result-score-value">${score}</span></div>` : ''}
       ${compact && save ? `<p class="march-save">${save.persisted ? 'Best saved in this browser' : 'Browser storage unavailable. Best for this page'}: ${save.score}.</p>` : ''}
-      ${isNewHigh ? `<div class="axiom-result-high">NEW BEST</div>` : ''}
+      ${isNewHigh ? `<div class="axiom-result-high">New best</div>` : ''}
       <div class="axiom-result-actions">
         ${onRestart ? `<button type="button" class="axiom-btn axiom-btn-primary" id="result-restart">Play again</button>` : ''}
         ${onClose ? `<button type="button" id="result-close">Back to arcade</button>` : ''}
@@ -160,7 +161,7 @@ export function showResult({ container, title = 'GAME OVER', message = '', score
           <p class="axiom-result-readout-skill">Skill in play: ${readout.skill}</p>
           ${readout.showScale === false || !readout.range ? '' : `<p class="axiom-result-readout-range">${readout.range}</p>`}
           <p class="axiom-result-readout-feel">${readout.feel}</p>
-          <p class="axiom-result-readout-tip"><span>NEXT</span> ${readout.tip}</p>
+          <p class="axiom-result-readout-tip">${readout.tip}</p>
           </div>
         </details>` : ''}
       ${gameId !== null && score !== null ? `<details class="march-board"${qualifies ? ' open' : ''}><summary>${qualifies ? 'You made the top five in this browser' : 'Scoreboard'}</summary>` : ''}
@@ -170,7 +171,7 @@ export function showResult({ container, title = 'GAME OVER', message = '', score
           <div class="axiom-initials-row">
             <input id="initials-input" class="axiom-initials-input" maxlength="4" autocomplete="off"
                    spellcheck="false" placeholder="AAAA" value="${escapeHtml(String(StorageService.getLastInitials() || '').replace(/[^A-Z0-9]/gi, '').slice(0, 4))}" />
-            <button type="submit" class="axiom-btn axiom-btn-primary axiom-initials-submit">SIGN</button>
+            <button type="submit" class="axiom-btn axiom-btn-primary axiom-initials-submit">Post</button>
           </div>
         </form>` : ''}
       ${qualifies ? `<div class="axiom-post" id="result-post" hidden><p role="status" tabindex="-1"></p><button type="button">Try again</button></div>` : ''}
@@ -203,7 +204,7 @@ export function showResult({ container, title = 'GAME OVER', message = '', score
         const sent = await StorageService.submitScoreToServer(gameId, initials, score, attempt);
         if (sent.ok) {
           status.textContent = `Posted.${sent.rank ? ` You are number ${sent.rank} on the global board.` : sent.board.length ? ' The global top five is higher.' : ''}`;
-          boardEl.innerHTML = boardHtml('TOP 5 · GLOBAL', sent.board) || boardHtml();
+          boardEl.innerHTML = boardHtml('Top 5, everyone', sent.board) || boardHtml();
           return;
         }
         const kept = save.persisted ? 'It is saved in this browser.' : 'It stays here until you close this page.';
@@ -234,7 +235,7 @@ export function attachReady(root, onGo) {
   const gate = document.createElement('button');
   gate.type = 'button';
   gate.className = 'ngs-ready-gate';
-  gate.innerHTML = '<span class="hint-touch">TAP TO START</span><span class="hint-keys">PRESS ANY KEY</span>';
+  gate.innerHTML = '<span class="hint-touch">Tap to start</span><span class="hint-keys">Press any key</span>';
   gate.setAttribute('aria-label', 'Start this round');
 
   // Most gated rounds are keyboard-driven (P/L, arrows, space). A click-only

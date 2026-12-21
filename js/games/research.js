@@ -9,12 +9,12 @@ import { THEORY_STACK, STACK_ORDER } from '../theory.js';
 import { PAPER_LINKS, TRANSFER_CAVEAT } from '../brainGuides.js';
 
 const TABS = [
-  { id: 'origin', label: 'ORIGIN', hint: 'How this floor came about' },
-  { id: 'philosophy', label: 'WHY GAMES', hint: 'Not killing time' },
-  { id: 'science', label: 'SCIENCE', hint: 'Five frameworks' },
-  { id: 'fourps', label: 'THE 4 Ps', hint: 'Purpose · Practical · Proof · People' },
-  { id: 'dopamine', label: 'REWARDS', hint: 'Why games hook you' },
-  { id: 'drnon', label: 'DR NON', hint: 'The person — pixel only' },
+  { id: 'origin', label: 'Origin', hint: 'How this floor came about' },
+  { id: 'philosophy', label: 'Why games', hint: 'Not killing time' },
+  { id: 'science', label: 'Science', hint: 'Five frameworks' },
+  { id: 'fourps', label: 'The 4 Ps', hint: 'Purpose · Practical · Proof · People' },
+  { id: 'dopamine', label: 'Rewards', hint: 'Why games hook you' },
+  { id: 'drnon', label: 'Dr Non', hint: 'The person — pixel only' },
 ];
 
 export function renderResearch(container, onClose) {
@@ -25,11 +25,10 @@ export function renderResearch(container, onClose) {
       <article class="research-panel" aria-labelledby="research-title">
         <header class="research-head">
           <div>
-            <p>RESEARCH · NON-GAMING SYSTEM</p>
             <h2 id="research-title">The words behind the floor</h2>
             <p class="research-sub">Why games are not a waste of time. How this project came about. The science underneath, and the person who built it. One floor, five frameworks, 108 cartridges — every claim shows its paper.</p>
           </div>
-          <button type="button" class="about-close" id="close-game-btn">CLOSE</button>
+          <button type="button" class="about-close" id="close-game-btn">Close</button>
         </header>
 
         <nav class="research-tabs" role="tablist" aria-label="Research sections">
@@ -51,7 +50,7 @@ export function renderResearch(container, onClose) {
 
         <footer class="research-foot">
           <p>Every cartridge opens with the skill it trains, how long a round takes, and the limit of the claim. That is the whole product. <a href="https://doi.org/10.1177/1529100616661983" target="_blank" rel="noopener">Simons 2016</a> stays on the shelf on purpose.</p>
-          <button type="button" class="research-foot-close" id="research-close-2">CLOSE</button>
+          <button type="button" class="research-foot-close" id="research-close-2">Close</button>
         </footer>
       </article>
     `;
@@ -71,7 +70,6 @@ export function renderResearch(container, onClose) {
 function originHtml() {
   return `
     <section aria-labelledby="origin-h">
-      <p class="research-kicker">ORIGIN · HOW THIS FLOOR CAME ABOUT</p>
       <h3 id="origin-h" class="research-h">Games taught me how to think before any book did.</h3>
 
       <div class="research-pixels" aria-hidden="true">
@@ -111,7 +109,7 @@ function originHtml() {
       <p class="research-sig2">— Dr Non, Bangkok, 2026</p>
 
       <aside class="research-note">
-        <b>HOW TO READ THIS FLOOR</b>
+        <b>How to read this floor</b>
         <p>Pick any cartridge. Before you play you see: the skill it trains, how many minutes a round takes, what to do in the round, why that practice matters, a coach tip, and the honest caveat. Then — and only then — PLAY.</p>
       </aside>
     </section>
@@ -121,7 +119,6 @@ function originHtml() {
 function philosophyHtml() {
   return `
     <section aria-labelledby="phil-h">
-      <p class="research-kicker">PHILOSOPHY · WHY GAMES ARE NOT A WASTE OF TIME</p>
       <h3 id="phil-h" class="research-h">Those who are more successful or happier are playing better games — on purpose.</h3>
 
       <p>That line is the philosophy. It is not about screen time. It is about whether a day is lived as a feed or as a game.</p>
@@ -158,7 +155,6 @@ function philosophyHtml() {
 function fourPsHtml() {
   return `
     <section aria-labelledby="fourps-h">
-      <p class="research-kicker">THE 4 Ps · HOW A PROJECT GETS BUILT SO PEOPLE ACTUALLY DO IT</p>
       <h3 id="fourps-h" class="research-h">Purpose, Practicality, Proof, People. Miss one and the other three do not matter.</h3>
       <p class="research-lead">I run every project — a smart-city dashboard, a training programme, a conference talk — through the same four questions. They are not a methodology I invented for a slide. They are the checklist I use to decide whether anything will happen after the demo ends.</p>
 
@@ -193,8 +189,8 @@ function fourPsHtml() {
       <p>Purpose without people is a mission statement. Practicality without people is a spec. Proof without people is a paper. People without the first three is a casino — and this is exactly where most gamification goes wrong, so it is worth being precise about the line.</p>
 
       <div class="research-compare">
-        <article><b>INCENTIVE THAT SERVES THE PERSON</b><p>The reward is the thing they were already trying to get. They wanted to close the gap in nine moves; the game made the gap visible and the closing feel good. The score is a thermometer on real progress. Take the game away and the practice does not stop — it just stops being counted.</p></article>
-        <article><b>INCENTIVE THAT SERVES ONLY THE SYSTEM</b><p>The reward is a number that moves whether or not the person improved. Streaks that reset on a Sunday night. Points that buy nothing and mean nothing outside the app. Engagement treated as the outcome instead of as a proxy for it. The player is being farmed, and eventually they notice, and then they never come back.</p></article>
+        <article><b>Incentive that serves the person</b><p>The reward is the thing they were already trying to get. They wanted to close the gap in nine moves; the game made the gap visible and the closing feel good. The score is a thermometer on real progress. Take the game away and the practice does not stop — it just stops being counted.</p></article>
+        <article><b>Incentive that serves only the system</b><p>The reward is a number that moves whether or not the person improved. Streaks that reset on a Sunday night. Points that buy nothing and mean nothing outside the app. Engagement treated as the outcome instead of as a proxy for it. The player is being farmed, and eventually they notice, and then they never come back.</p></article>
       </div>
 
       <p>The line is not "never use a leaderboard". It is: <strong>the reward must be a real measurement of something the person actually wanted.</strong> That is why the top-5 board here is public, why the bands are labelled honestly (a rough round is not dressed up as a win), and why <a href="https://doi.org/10.1177/1529100616661983" target="_blank" rel="noopener">Simons 2016</a> is quoted on the briefing rather than the footer. A game that flatters you into returning is a product. A game that measures you accurately and rewards you for the real improvement is a tool. NGS is trying to be the second one.</p>
@@ -215,7 +211,6 @@ function fourPsHtml() {
 function dopamineHtml() {
   return `
     <section aria-labelledby="dopamine-h">
-      <p class="research-kicker">REWARDS · WHY A GOOD GAME IS DIFFICULT TO PUT DOWN</p>
       <h3 id="dopamine-h" class="research-h">Points, badges, leaderboards. Three different doses of the same chemical.</h3>
       <p class="research-lead">Werbach and Hunter's PBL triad — Points, Badges, Leaderboards — is the most-copied framework in the industry and the most-misread one. People treat it as three decoration options. It is not. They are three different psychological instruments, and they hit the reward system at different intensities and different timescales.</p>
 
@@ -284,7 +279,6 @@ function scienceHtml() {
   const papers = Object.entries(PAPER_LINKS).map(([k, url]) => `<li><a href="${url}" target="_blank" rel="noopener">${k}</a></li>`).join('');
   return `
     <section aria-labelledby="sci-h">
-      <p class="research-kicker">SCIENCE · FIVE FRAMEWORKS, ONE LOOP</p>
       <h3 id="sci-h" class="research-h">Five frameworks, one loop, every round short enough to fit between meetings.</h3>
       <p class="research-lead">Briefing → Play → Result. Briefing primes Kahneman’s System 2. Play hands the load to System 1 and Werbach’s mechanics. Result closes James Clear’s habit loop and writes four letters on the board. The five underneath are the reason the loop should work — and the reason we say where it stops.</p>
 
@@ -311,7 +305,7 @@ function scienceHtml() {
       <p>${TRANSFER_CAVEAT} Near transfer is real — practice on a task improves that task, and close neighbours benefit when the mechanism overlaps. Far transfer — “this drill makes you smarter at unrelated things” — is contested. <a href="https://doi.org/10.1177/1529100616661983" target="_blank" rel="noopener">Simons et al. 2016</a> reviewed the brain-training literature and found little evidence that training on one task reliably improves performance on a different, untrained task in a different domain. We cite it on every briefing. We mean it. The promise of this floor is narrower and truer: the cartridge says what it trains, shows you the loop, and lets you see the line go up on that skill over weeks on the top-5 board.</p>
 
       <h4 class="research-h4">What “good for the brain” actually means here</h4>
-      <p>Every cartridge’s <strong>WHY IT MATTERS</strong> line is written to that standard. It does not say “this makes you smarter.” It says what the round practises in plain language — inhibition, task switching, spatial rotation, prospective planning, retrieval — and which framework it draws on. The coach tip then says what to try next so the next round is a little more deliberate than the last. That specificity is the whole honesty product. If a claim would need a qualifier, the qualifier is in the briefing, not in a footnote you will never open.</p>
+      <p>Every cartridge’s <strong>Why it matters</strong> line is written to that standard. It does not say “this makes you smarter.” It says what the round practises in plain language — inhibition, task switching, spatial rotation, prospective planning, retrieval — and which framework it draws on. The coach tip then says what to try next so the next round is a little more deliberate than the last. That specificity is the whole honesty product. If a claim would need a qualifier, the qualifier is in the briefing, not in a footnote you will never open.</p>
 
       <h4 class="research-h4">Papers on this floor</h4>
       <ul class="research-papers">
@@ -337,7 +331,6 @@ function scienceHtml() {
 function drnonHtml() {
   return `
     <section aria-labelledby="drnon-h">
-      <p class="research-kicker">DR NON · THE PERSON BEHIND THE FLOOR — PIXEL ONLY</p>
       <h3 id="drnon-h" class="research-h">Architecture → anthropology → digital economy. Same street, three lenses.</h3>
       <p class="research-lead">No photos here — 8-bit only, as you asked. Every face on this page is a 12×12 hand-drawn sprite in the same four-colour palette as the cartridges. The story underneath is from evidence, not praise.</p>
 

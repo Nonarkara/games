@@ -34,7 +34,7 @@
 import { soundFx } from '../audio.js';
 import { showResult } from '../ui.js';
 
-const FRAME = 'relative bg-black border border-amber-500/40 p-6 text-white max-w-xl mx-auto font-mono-hud';
+const FRAME = 'stage-root relative text-white max-w-xl mx-auto font-mono-hud';
 
 export const HOLE_COUNT = 6;
 /** Holes are bored to one of these depths. The knife needs DEEP. */
@@ -288,17 +288,16 @@ export function renderPirateTank(container, onClose) {
 
   function render() {
     container.innerHTML = `<div class="${FRAME}">
-      <div class="flex justify-between items-center mb-4 border-b border-amber-500/40 pb-3">
+      <div class="flex justify-between items-center mb-4">
         <div class="flex items-center gap-3">
           <div>
-            <h2 class="text-xl font-black text-amber-400 tracking-wider">PIRATE IN A TANK</h2>
-            <p class="text-[10px] text-amber-500/80 uppercase">Mental rotation · depth in perspective</p>
+            <p class="stage-line">Mental rotation · depth in perspective</p>
           </div>
         </div>
         <button id="close-game-btn" class="axiom-close-btn" style="flex-shrink:0">✕ CLOSE</button>
       </div>
 
-      <p class="text-amber-500/80 text-[10px] uppercase mb-3">
+      <p class="stage-line mb-3">
         One hole is bored deep enough for the knife. Find it, and turn it to the blade.
       </p>
 
@@ -308,7 +307,7 @@ export function renderPirateTank(container, onClose) {
         <button id="turn-left" class="flex-1 py-4 border border-zinc-600 text-zinc-200 font-black tracking-widest text-sm min-h-[44px]">◀ TURN</button>
         <button id="turn-right" class="flex-1 py-4 border border-zinc-600 text-zinc-200 font-black tracking-widest text-sm min-h-[44px]">TURN ▶</button>
       </div>
-      <button id="insert-btn" class="w-full py-4 bg-amber-500 text-black font-black tracking-widest text-sm min-h-[44px] mb-3">PUSH THE KNIFE IN</button>
+      <button id="insert-btn" class="w-full py-4 bg-amber-500 text-black font-black tracking-widest text-sm min-h-[44px] mb-3">Push the knife in</button>
 
       <p id="tank-feedback" class="text-xs min-h-[2.4em] ${messageTone}">${message || 'Drag the barrel to turn it. A hole square on is a circle; edge on it is a slit; and a deep bore is a black mouth.'}</p>
     </div>`;

@@ -17,7 +17,7 @@
 import { soundFx } from '../audio.js';
 import { showResult } from '../ui.js';
 
-const FRAME = 'relative bg-black border border-amber-500/40 p-4 sm:p-6 text-white max-w-2xl mx-auto font-mono-hud';
+const FRAME = 'stage-root relative text-white max-w-2xl mx-auto font-mono-hud';
 const closeButton = () => '<button id="close-game-btn" class="axiom-close-btn" style="flex-shrink:0">CLOSE</button>';
 
 const SIZE = 8;
@@ -379,14 +379,13 @@ export function renderCheckers(container, onClose) {
       const statusText = thinking ? 'CPU THINKING…' : turn === HUMAN ? 'YOUR MOVE' : 'BLACK TO MOVE';
       container.innerHTML = `
         <div class="${FRAME}">
-          <div class="flex justify-between items-center mb-3 border-b border-amber-500/40 pb-2">
+          <div class="flex justify-between items-center mb-3">
             <div>
-              <h2 class="text-xl font-black text-amber-400 tracking-wider">CHECKERS</h2>
-              <p class="text-[10px] text-amber-500/80 uppercase">American 8×8 · mandatory captures · alphabeta depth ${DEPTH}</p>
+              <p class="stage-line">American 8×8. You must capture when you can</p>
             </div>
             ${closeButton()}
           </div>
-          <div class="flex justify-between bg-zinc-950 border border-amber-500/40 p-2 mb-2 text-xs font-bold text-center">
+          <div class="flex justify-between stage-hud text-center">
             <span>YOU (R)<br><b class="text-red-300 text-base">${capturesB}</b></span>
             <span>MOVE ${moveCount}<br><b class="text-amber-400 text-base">${statusText}</b></span>
             <span>CPU (B)<br><b class="text-zinc-300 text-base">${capturesR}</b></span>
@@ -394,7 +393,7 @@ export function renderCheckers(container, onClose) {
           <div class="px-6">
             <div class="grid grid-cols-8 gap-0 mx-auto" style="max-width:520px">${cells.join('')}</div>
           </div>
-          <p class="mt-3 text-[11px] leading-relaxed text-zinc-400 text-center">
+          <p class="mt-3 note-text leading-relaxed text-zinc-400 text-center">
             Men move forward only. Kings move both ways. Captures are <b>mandatory</b>, and you must take the maximum number of pieces in one turn. Reach the back row to be kinged.
           </p>
         </div>`;

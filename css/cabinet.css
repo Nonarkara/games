@@ -1,0 +1,134 @@
+/* The game window: bar, playfield frame, start gate and result.
+   One frame, one name. The game wins; everything here stays quieter than it.
+   This file is the only owner of these parts. */
+.game-modal-container:has(.game-session-stage) { width: min(100%, 42rem); }
+.game-modal-container:has(.stage-root.max-w-md) { width: min(100%, 32rem); }
+.game-modal-container:has(.max-w-2xl) { width: min(100%, 45rem); }
+.game-modal-container:has(.max-w-3xl, .max-w-4xl, .ps-board) { width: min(100%, 60rem); }
+.game-modal-container:has(.research-panel) { width: min(100%, 780px); }
+.game-modal-container:has(.about-panel) { width: min(100%, 720px); }
+.game-session-shell { background: var(--ax-panel); }
+
+/* Bar */
+.game-session-bar { position: sticky; top: 0; z-index: 10; display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; min-height: 44px; padding-left: 16px; border-bottom: 1px solid var(--ax-line); background: var(--ax-panel); color: var(--ax-ink); }
+.game-session-bar .game-session-title { margin: 0; font-size: 18px; line-height: 1.2; font-weight: 600; }
+.game-session-bar summary,
+.game-session-bar > button { display: flex; align-items: center; min-height: 44px; padding: 0 12px; border: 0; background: none; color: var(--ax-ink-2); font-size: 14px; cursor: pointer; list-style: none; white-space: nowrap; }
+.game-session-bar summary::-webkit-details-marker { display: none; }
+.game-session-bar summary:hover,
+.game-session-bar > button:hover { color: var(--ax-ink); }
+.game-session-bar > button { padding-right: 16px; }
+.game-session-bar details > div { position: absolute; top: 100%; right: 0; z-index: 20; width: min(360px, 100%); padding: 16px; border: 1px solid var(--ax-line-2); background: var(--ax-panel); }
+.game-session-bar details b { font-size: 16px; }
+.game-session-bar details p { margin: 8px 0; font-size: 14px; line-height: 1.5; }
+.game-session-bar details small { color: var(--ax-ink-2); font-size: 12px; line-height: 1.5; }
+.march-shell .game-session-bar:has(details[open]) { position: static; grid-template-columns: 1fr auto; }
+.march-shell .game-session-bar details[open] { grid-column: 1 / -1; grid-row: 2; }
+.march-shell .game-session-bar details[open] > div { position: static; width: auto; }
+.march-shell .game-session-bar > button { grid-column: -2; grid-row: 1; }
+
+/* Playfield */
+.game-session-stage { min-height: 0; padding: 16px; }
+.stage-line { max-width: 60ch; margin: 0; color: var(--ax-ink-2); font-family: var(--ax-body); font-size: 14px; line-height: 1.4; }
+.stage-line.text-center { margin-inline: auto; }
+.stage-line.mb-3 { margin-bottom: 12px; }
+.stage-line.mt-3 { margin-top: 12px; }
+.stage-hud { margin-bottom: 16px; font-size: 14px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.note-text { font-size: 13px; line-height: 1.4; }
+@media (min-width: 761px) {
+  .stage-root button.w-full[class~="bg-amber-500"], .paper-soccer .ps-play { display: block; width: fit-content; min-width: 12rem; margin-inline: auto; padding-inline: 24px; }
+}
+
+/* Start gate: hides the first trial, says one thing */
+.ngs-ready-gate { position: absolute; inset: 0; z-index: 5; display: flex; align-items: center; justify-content: center; border: 0; background: rgba(18, 24, 32, .94); cursor: pointer; }
+.ngs-ready-gate span { padding: 12px 24px; background: var(--ax-red); color: #1a1206; font-family: var(--ax-body); font-size: 18px; font-weight: 600; }
+.ngs-ready-gate:active span { transform: scale(.97); }
+
+/* Result: takes the playfield's place, so nothing sits on top of anything */
+.game-session-stage:has(> .axiom-result-overlay) > :not(.axiom-result-overlay) { display: none !important; }
+.axiom-result-card { color: var(--ax-ink); text-align: left; }
+.axiom-result-title { margin: 0; font-size: 28px; line-height: 1.15; font-weight: 600; }
+.axiom-result-msg { max-width: 52ch; margin: 4px 0 0; color: var(--ax-ink-2); font-size: 16px; line-height: 1.5; }
+.axiom-result-score { display: flex; align-items: baseline; gap: 12px; margin-top: 16px; }
+.axiom-result-score-label { color: var(--ax-ink-2); font-size: 16px; }
+.axiom-result-score-value { font-family: 'JetBrains Mono', monospace; font-size: 56px; line-height: 1; font-weight: 600; }
+.axiom-result-high { margin-top: 4px; color: var(--ax-red); font-size: 16px; font-weight: 600; }
+.axiom-result-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin: 16px 0 8px; }
+.axiom-result-card .axiom-btn-primary { min-height: 44px; padding: 8px 16px; border: 0; background: var(--ax-red); color: #1a1206; font-size: 16px; }
+.axiom-result-card .axiom-btn-primary:hover { background: #fbbf24; }
+.axiom-result-card #result-close { min-height: 44px; color: inherit; font-size: 16px; text-decoration: underline; }
+.axiom-result-card details > summary { width: fit-content; min-height: 44px; padding: 10px 0; font-size: 14px; cursor: pointer; }
+.axiom-result-readout { max-width: 60ch; padding-bottom: 8px; color: var(--ax-ink-2); font-size: 14px; line-height: 1.5; }
+.axiom-result-readout p { margin: 0 0 8px; }
+.axiom-result-readout-band { color: var(--ax-ink); font-size: 16px; font-weight: 600; }
+
+/* Briefing: starts at the top of a phone, never floats mid-screen */
+@media (max-width: 760px) {
+  .game-modal-container:has(.march-shell, .briefing-shell) { align-self: flex-start; min-height: 0; }
+}
+
+/* Research and About fill their window */
+.about-body, .research-body { font-size: 16px; }
+.about-body p { max-width: 62ch; }
+.research-panel, .about-panel { border: 0; }
+.research-sub { font-size: 15px; }
+@media (max-width: 430px) {
+  .game-session-stage { padding: 12px 8px; }
+  .game-session-stage > .stage-root { padding-inline: 0; }
+}
+
+/* A visible second instruction replaces the first: one line of help, not two */
+.stage-root:has(.stage-line.text-center.mb-3) > .flex:first-child:has(.stage-line):not(:has(button:not(.axiom-close-btn))) { display: none; }
+
+/* Focus moved by script onto a heading is for screen readers, not a box */
+#briefing-title:focus-visible, .axiom-result-title:focus-visible { outline: none !important; }
+
+/* Adapted arcade games, Memory Palace, Labs and Paper Soccer share the window's frame */
+.oss-game, .palace-game, .labs-modal { width: 100%; max-width: none; padding: 0; border: 0; background: none; box-shadow: none; }
+.oss-game__header, .palace-game__head { padding: 0 0 12px; border: 0; background: none; }
+.oss-game__header p:not(.oss-game__eyebrow) { font-size: 14px; }
+.oss-game__controls { padding: 8px 0 0; background: none; font-size: 14px; font-weight: 400; }
+.sudoku-board, .fifteen-board { padding: 1px; border: 0; }
+.sudoku-pad { margin-top: 12px; padding: 0; background: none; }
+.palace-map { padding: 0; background: none; }
+.palace-choices { padding: 8px 0 0; background: none; }
+.palace-choices:empty { display: none; }
+.research-pixels { width: fit-content; }
+.palace-status { padding: 0 0 12px; border: 0; background: none; font-size: 14px; }
+.labs-card-meta { border-top: 0; margin-top: 4px; padding-top: 0; font-family: var(--ax-body); text-transform: none; }
+.labs-card-sub, .labs-card-meta, .labs-foot { font-size: 14px; }
+.labs-foot { font-family: var(--ax-body); text-transform: none; }
+.labs-card:hover { transform: none; box-shadow: none; }
+
+/* Packs are equals: one even list, icons in one column */
+.labs-grid { grid-template-columns: 1fr; gap: 8px; margin: 12px 0; }
+.labs-card { grid-template-columns: 5.5rem 1fr auto; align-items: center; padding: 8px 12px; }
+.labs-card-meta { grid-column: 3; grid-row: 1 / span 2; margin: 0; padding-left: 12px; white-space: nowrap; }
+@media (max-width: 520px) {
+  .labs-card { grid-template-columns: 5.5rem 1fr; }
+  .labs-card-meta { grid-column: 2; grid-row: auto; padding-left: 0; }
+}
+
+/* Initials sit under their label */
+.axiom-initials-row { justify-content: flex-start; }
+.axiom-initials-label { color: var(--ax-ink-2); font-family: var(--ax-body); font-size: 14px; font-weight: 400; text-align: left; }
+
+/* Home foot: papers fill the width instead of one thin column */
+.edge-strip > * { padding: 16px; }
+.edge-strip > div:first-child { background: var(--ax-panel); }
+.edge-strip h2 { margin: 0; font-size: 18px; font-weight: 600; line-height: 1.3; }
+.edge-strip article small, .edge-strip article p { font-size: 14px; }
+.evidence-strip { grid-template-columns: .618fr 1fr; gap: 12px 32px; padding: 24px 16px; background: var(--ax-panel); }
+.evidence-strip > p { font-size: 14px; }
+.evidence-strip details { grid-column: 1 / -1; }
+.evidence-strip summary, .arcade-footer summary { justify-content: flex-start; font-size: 14px; }
+.evidence-strip ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); gap: 0 24px; margin: 0; }
+.arcade-footer details { grid-column: 1 / -1; }
+.arcade-footer details p { display: inline-block; width: min(100%, 20rem); margin: 0; }
+.arcade-footer { grid-template-columns: .618fr 1fr; min-height: 0; gap: 16px 32px; padding: 24px 16px 32px; font-size: 14px; }
+@media (max-width: 760px) { .evidence-strip, .arcade-footer { grid-template-columns: 1fr; } }
+
+/* Paper Soccer: while choosing sides, the pitch gives way so kick-off is on screen */
+@media (min-width: 761px) {
+  .paper-soccer:has(.ps-setup) .ps-pitch { display: block; width: auto; max-width: 100%; max-height: calc(100dvh - 430px); margin-inline: auto; }
+}

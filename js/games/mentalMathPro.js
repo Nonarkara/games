@@ -21,7 +21,7 @@
 import { soundFx } from '../audio.js';
 import { ScopedKeyboard, showResult } from '../ui.js';
 
-const FRAME = 'relative bg-black border border-amber-500/40 p-4 sm:p-6 text-white max-w-xl mx-auto font-mono-hud';
+const FRAME = 'stage-root relative text-white max-w-xl mx-auto font-mono-hud';
 const closeButton = () => '<button id="close-game-btn" class="axiom-close-btn" style="flex-shrink:0">✕ CLOSE</button>';
 
 const NUMBER_WORDS = {
@@ -93,14 +93,13 @@ export function renderMentalMathPro(container, onClose) {
 
     container.innerHTML = `
       <div class="${FRAME}">
-        <div class="flex justify-between items-center mb-4 border-b border-amber-500/40 pb-3">
+        <div class="flex justify-between items-center mb-4">
           <div>
-            <h2 class="text-xl font-black text-amber-400 tracking-wider">MENTAL MATH PRO</h2>
-            <p class="text-[10px] text-amber-500/80 uppercase">Parse the words · 45-second sprint</p>
+            <p class="stage-line">Parse the words · 45-second sprint</p>
           </div>
           ${closeButton()}
         </div>
-        <div class="flex justify-between items-center bg-zinc-950 border border-amber-500/40 p-3 mb-4 text-xs font-bold">
+        <div class="flex justify-between items-center stage-hud">
           <div>SCORE <span id="mmp-score" class="text-amber-400 text-base">0</span></div>
           <div><span id="mmp-time" class="text-white text-base">${DURATION}</span>s</div>
           <div>OK <span id="mmp-ok" class="text-white">0</span> · X <span id="mmp-bad" class="text-white">0</span></div>

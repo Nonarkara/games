@@ -6,7 +6,7 @@
 import { soundFx } from '../audio.js';
 import { showResult, attachReady } from '../ui.js';
 
-const FRAME = 'relative bg-black border border-amber-500/40 p-4 sm:p-6 text-white max-w-xl mx-auto font-mono-hud';
+const FRAME = 'stage-root relative text-white max-w-xl mx-auto font-mono-hud';
 const closeButton = () => '<button id="close-game-btn" class="axiom-close-btn" style="flex-shrink:0">CLOSE</button>';
 
 /** Build a grid of `size`×`size` with `count` lit cells. No duplicates. */
@@ -68,11 +68,11 @@ export function renderMemoryMatrix(container, onClose) {
 
     container.innerHTML = `
       <div class="${FRAME}">
-        <div class="flex justify-between items-center mb-4 border-b border-amber-500/40 pb-3">
-          <div><h2 class="text-xl font-black text-amber-400 tracking-wider">MEMORY MATRIX</h2><p class="text-[10px] text-amber-500/80 uppercase">REMEMBER THE LIT CELLS</p></div>
+        <div class="flex justify-between items-center mb-4">
+          <div><p class="stage-line">Remember the lit cells</p></div>
           ${closeButton()}
         </div>
-        <div class="flex justify-between bg-zinc-950 border border-amber-500/40 p-3 mb-4 text-xs font-bold text-center">
+        <div class="flex justify-between stage-hud text-center">
           <span>ROUND<br><b class="text-amber-400 text-lg">${round}</b></span>
           <span>CELLS<br><b class="text-white text-lg">${cellCount}</b></span>
           <span>SCORE<br><b class="text-green-400 text-lg">${score}</b></span>
@@ -94,7 +94,7 @@ export function renderMemoryMatrix(container, onClose) {
             return `<button data-cell="${i}" class="aspect-square ${cls} border-2 transition-colors duration-150" ${showPhase || locked || resultPhase ? 'disabled' : ''} aria-label="Cell ${i + 1}"></button>`;
           }).join('')}
         </div>
-        <p class="mt-4 text-[11px] leading-relaxed text-zinc-400 text-center min-h-[20px]">
+        <p class="mt-4 note-text leading-relaxed text-zinc-400 text-center min-h-[20px]">
           ${showPhase ? ' memorise the lit cells…' : resultPhase ? (round > 1 ? 'Round complete!' : '') : phase === 'input' ? `Tap the ${cellCount} cells you saw. Tap again to undo.` : 'TAP TO START'}
         </p>
       </div>`;

@@ -23,9 +23,10 @@
        4h browser TTL, so a new URL is the only thing that reaches an
        already-open tab. Drop this once the zone respects existing headers. -->
   <link rel="stylesheet" href="./css/tailwind.static.css?v=12" />
-  <link rel="stylesheet" href="./css/styles.css?v=38" />
-  <link rel="stylesheet" href="./css/typography.css?v=3" />
-  <link rel="stylesheet" href="./css/hierarchy.css?v=3" />
+  <link rel="stylesheet" href="./css/styles.css?v=39" />
+  <link rel="stylesheet" href="./css/typography.css?v=4" />
+  <link rel="stylesheet" href="./css/hierarchy.css?v=4" />
+  <link rel="stylesheet" href="./css/cabinet.css?v=1" />
   <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -58,7 +59,7 @@
 
     <section class="arcade-directory" aria-labelledby="directory-title">
       <header class="directory-header">
-        <div><p>CARTRIDGE DIRECTORY</p><h2 id="directory-title">Browse games</h2></div>
+        <div><h2 id="directory-title">Browse games</h2></div>
         <p>Four rooms. Every drill opens with a plain-language Brain Briefing. Free to play, no account, no ads.</p>
       </header>
       <nav id="category-bar" class="cabinet-wings" aria-label="Game rooms"></nav>
@@ -70,23 +71,22 @@
       <summary>What these games practise <span>Skills, evidence, and the limits of the claim</span></summary>
       <section class="edge-strip" aria-labelledby="edge-title">
       <div>
-        <p class="edge-kicker">THE STACK</p>
         <h2 id="edge-title">Not a game system. A brain expansion system.</h2>
       </div>
       <article>
-        <small>BRIEFING</small>
+        <small>Briefing</small>
         <p>Every cartridge names the skill, the round length, and the limit of the claim before play starts.</p>
       </article>
       <article>
-        <small>HONESTY</small>
+        <small>Honesty</small>
         <p>Near transfer is real. Far transfer is contested. Simons 2016 stays on the shelf on purpose.</p>
       </article>
       <article>
-        <small>STACK</small>
+        <small>Stack</small>
         <p>Five frameworks, one loop. Kahneman, Werbach, Thaler, neuroplasticity, Atomic Habits. Every round short enough to fit between meetings.</p>
       </article>
       <article>
-        <small>LABS</small>
+        <small>Labs</small>
         <p>Non-Trivial and Blow Into The Cartridge exist only here — personal packs, not another generic feed.</p>
       </article>
     </section>
@@ -95,12 +95,11 @@
 
     <section class="evidence-strip" aria-labelledby="evidence-title">
       <div>
-        <p>THE HONEST VERSION</p>
         <h2 id="evidence-title">Practice is specific.</h2>
       </div>
       <p>These games exercise the skill named on the cartridge. Near transfer can happen. Broad claims about becoming smarter at unrelated tasks remain contested.</p>
       <details>
-        <summary>READ THE PAPERS</summary>
+        <summary>Read the papers</summary>
         <ul>
           <li><a href="https://doi.org/10.1073/pnas.0801268105" target="_blank" rel="noopener">Jaeggi 2008 · N-back</a></li>
           <li><a href="https://doi.org/10.1037/h0043158" target="_blank" rel="noopener">Miller 1956 · Span</a></li>
@@ -123,7 +122,7 @@
     <div><b>DR NON</b><span>Non-Gaming System · Brain expansion, not killing time.</span></div>
     <p>No login. Progress stays in this browser. No ads.</p>
     <details>
-      <summary>OPEN-SOURCE CREDITS</summary>
+      <summary>Open-source credits</summary>
       <p><a href="https://github.com/kubowania/breakout" target="_blank" rel="noopener">Breakout · Ania Kubow · MIT</a></p>
       <p><a href="https://github.com/jakesgordon/javascript-pong" target="_blank" rel="noopener">Pong · Jake Gordon · MIT</a></p>
       <p><a href="https://github.com/robatron/sudoku.js" target="_blank" rel="noopener">Sudoku study · robatron/sudoku.js · MIT</a></p>
@@ -137,6 +136,6 @@
     <div id="game-modal-container" class="game-modal-container"></div>
   </div>
 
-  <script type="module" src="./js/app.js?v=36"></script>
+  <script type="module" src="./js/app.js?v=37"></script>
 </body>
 </html>

@@ -29,17 +29,17 @@ function renderParty(container, onClose, pirate) {
   let round, players = 2, effect = 'quiet', used = new Set(), finished = false;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   container.innerHTML = `<section class="chance-game" aria-label="${title}">
-    <header><h2>${title}</h2><button class="axiom-close-btn" data-close>✕ CLOSE</button></header>
+    <header><button class="axiom-close-btn" data-close>✕ CLOSE</button></header>
     <p>${pirate ? 'Pick an unused slot. One hidden slot makes the pirate pop — that player loses.' : 'Take turns pressing the button. One hidden trigger ends the round — that player loses. Screen-only: no real weapons.'}</p>
     <form data-setup><label>Players <select name="players">${Array.from({ length: 9 }, (_, i) => `<option>${i + 2}</option>`).join('')}</select></label>
     <label>Surprise <select name="effect"><option value="quiet">Quiet reveal</option><option value="pop">Sudden ${pirate ? 'pirate' : 'BOO!'} pop-up</option><option value="white">Single white reveal</option></select></label>
     <p class="chance-note">Surprise effects are optional. No strobe, loud sound, or vibration.${reduced ? ' Reduced motion is on: reveals stay still.' : ''}</p>
-    <button class="chance-action" type="submit">START ROUND</button></form>
+    <button class="chance-action" type="submit">Start round</button></form>
     <div data-play hidden><p class="chance-status" role="status" aria-live="polite"></p>
     <div class="chance-stage" data-stage aria-hidden="true">${pirate ? pirateArt : '?'}</div>
-    <div class="chance-slots" data-slots></div><button class="chance-action" data-trigger hidden>PRESS TRIGGER</button>
-    <button class="chance-action" data-next hidden>NEXT PLAYER READY</button>
-    <button class="chance-action" data-again hidden>PLAY AGAIN</button></div>
+    <div class="chance-slots" data-slots></div><button class="chance-action" data-trigger hidden>Press trigger</button>
+    <button class="chance-action" data-next hidden>Next player ready</button>
+    <button class="chance-action" data-again hidden>Play again</button></div>
     <details><summary>What can you learn?</summary><p>This is chance, not a brain test. One losing slot is chosen at the start and stays fixed. After each safe turn, the risk is 1 divided by the slots left. A safe streak does not make you lucky. No slot is safer than another.</p>${pirate ? '<p>Inspired by the Pop-Up Pirate tabletop toy. Original code and screen artwork; not affiliated with its makers.</p>' : ''}</details>
     </section>`;
   const $ = selector => container.querySelector(selector);
