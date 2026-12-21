@@ -1421,7 +1421,7 @@ export function renderPaperSoccer(container, onClose) {
     // on desktop). Measure the content box instead.
     const cs = getComputedStyle(wrap);
     const wrapPadX = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0);
-    const w = Math.max(320, (wrap.clientWidth || 640) - wrapPadX);
+    const w = Math.max(240, (wrap.clientWidth || 640) - wrapPadX);
     const h = Math.max(220, Math.min(w * 0.62, (window.innerHeight || 700) * 0.72));
     const dpr = Math.min(2, window.devicePixelRatio || 1);
     canvas.width = Math.round(w * dpr);

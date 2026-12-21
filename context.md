@@ -459,7 +459,7 @@ Do not report OAuth as shipped based on the August notes.
 ## Moving this repository to another machine · 2026-12-21
 
 A fresh clone is complete: no npm install, no build step, no secrets in the
-repo. Needs Node 22.5+ (the score test uses `node:sqlite`).
+repo. Needs Node 22.13+ (the score test uses `node:sqlite`).
 
 - Check it: `npm test && npm run check && npm run test:security`.
 - Serve it: `HOST=0.0.0.0 PORT=3000 node server.js`. This serves files only. The

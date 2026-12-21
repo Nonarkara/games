@@ -195,7 +195,7 @@ const bots = {
     async next(page, memory) {
       const seen = await page.evaluate(() => {
         if (document.querySelector('#stern-yes')) return { probe: document.querySelector('.game-session-stage .text-7xl')?.textContent.trim() };
-        return { set: [...document.querySelectorAll('.game-session-stage .text-5xl')].map(el => el.textContent.trim()) };
+        return { set: [...document.querySelectorAll('[data-memory-letter]')].map(el => el.textContent.trim()) };
       });
       if (seen.set?.length) memory.set = seen.set;
       return seen.probe ? (memory.set.includes(seen.probe) ? '#stern-yes' : '#stern-no') : null;

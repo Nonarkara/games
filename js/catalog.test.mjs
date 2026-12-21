@@ -11,7 +11,8 @@ const entries = [...catalog.matchAll(/\{ id: '([^']+)'[^\n]*?wing: '([^']+)'[^\n
 const readme = readFileSync(new URL('../README.md', import.meta.url), 'utf8');
 for (const line of catalog.split('\n')) {
   const title = line.match(/title: (['"])((?:\\.|(?!\1).)*)\1/)?.[2].replace(/\\/g, '');
-  if (title && !line.includes("wing: 'meta'")) assert.ok(readme.includes(`| ${title} |`), `README.md is missing "${title}"`);
+  const desc = line.match(/desc: '((?:\\'|[^'])*)'/)?.[1].replace(/\\'/g, "'");
+  if (title && !line.includes("wing: 'meta'")) assert.ok(readme.includes(`| ${title} | ${desc} |`), `README.md and the catalog disagree on "${title}"`);
 }
 
 assert.ok(entries.length >= 80, `expected the full floor, parsed ${entries.length}`);

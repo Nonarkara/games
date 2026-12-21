@@ -230,7 +230,6 @@ export function renderRavenMatrices(container, onClose) {
         <div class="${FRAME}">
           <div class="flex justify-between items-center mb-4 border-b border-amber-500/40 pb-3">
             <div class="flex items-center gap-3">
-              <span class="text-3xl text-amber-400">▦</span>
               <div><h2 class="text-xl font-black text-amber-400 tracking-wider">RAVEN'S MATRICES</h2>
               <p class="text-[10px] text-amber-500/80 uppercase">COMPLETE THE PATTERN · PICK THE MISSING CELL</p></div>
             </div>
@@ -337,7 +336,6 @@ export function renderSternberg(container, onClose) {
     }
 
     function renderShow() {
-      const cellW = 320 / setSize;
       container.innerHTML = `
         <div class="${FRAME}">
           <div class="flex justify-between items-center mb-4 border-b border-amber-500/40 pb-3">
@@ -353,7 +351,7 @@ export function renderSternberg(container, onClose) {
             <div>CORRECT: <span class="text-green-400 text-base">${correct}</span></div>
           </div>
           <div class="bg-zinc-900 border border-amber-500/60 p-6 mb-4 flex justify-center items-center" style="min-height:120px">
-            <div class="flex gap-3">${memSet.map(c => `<div class="text-5xl font-black text-amber-400" style="width:${cellW}px;text-align:center">${c}</div>`).join('')}</div>
+            <div class="flex gap-3">${memSet.map(c => `<div data-memory-letter class="text-4xl sm:text-5xl font-black text-amber-400">${c}</div>`).join('')}</div>
           </div>
           <div class="text-center text-zinc-400 text-[10px]">MEMORIZE · LETTERS WILL HIDE IN 2s</div>
         </div>`;
@@ -486,7 +484,6 @@ export function renderNumberSense(container, onClose) {
         <div class="${FRAME}">
           <div class="flex justify-between items-center mb-4 border-b border-amber-500/40 pb-3">
             <div class="flex items-center gap-3">
-              <span class="text-3xl text-amber-400">●</span>
               <div><h2 class="text-xl font-black text-amber-400 tracking-wider">NUMBER SENSE</h2>
               <p class="text-[10px] text-amber-500/80 uppercase">TAP THE SIDE WITH MORE DOTS · DO NOT COUNT</p></div>
             </div>
