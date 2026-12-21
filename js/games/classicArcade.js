@@ -314,7 +314,6 @@ export function renderCyberPacman(container, onClose) {
       <div class="phone-arcade phone-arcade--pad relative bg-black border border-amber-500/40 p-6 text-white max-w-xl mx-auto font-mono-hud">
         <div class="phone-arcade-head flex justify-between items-center mb-4 border-b border-amber-500/40 pb-3">
           <div class="flex items-center gap-3">
-            <span class="text-3xl text-yellow-400">🟡</span>
             <div>
               <h2 class="text-2xl font-black text-amber-400 tracking-wider">CYBER PAC-MAN</h2>
               <p class="text-[10px] text-amber-500/80 uppercase">EAT EVERY DOT · DODGE THE GHOSTS</p>
@@ -520,7 +519,7 @@ export function renderCyberPacman(container, onClose) {
       if (livesEl) livesEl.innerText = lives;
       const status = container.querySelector('#pac-status');
       status.innerHTML = frightTimer > 0
-        ? `<span class="text-cyan-400">⚡ POWER MODE (${frightTimer})</span>`
+        ? `<span class="text-cyan-400">POWER MODE (${frightTimer})</span>`
         : `DOTS LEFT: <span id="pac-dots">${dotsLeft}</span>`;
     }
 
@@ -647,7 +646,6 @@ export function renderRomLoader(container, onClose) {
     <div class="relative bg-black border border-amber-500/40 p-6 text-white max-w-2xl mx-auto font-mono-hud">
       <div class="flex justify-between items-center mb-6 border-b border-amber-500/40 pb-3">
         <div class="flex items-center gap-3">
-          <span class="text-3xl text-amber-400">💾</span>
           <div>
             <h2 class="text-2xl font-black text-amber-400 tracking-wider">LOCAL FILE INSPECTOR</h2>
             <p class="text-[10px] text-amber-500/80 uppercase">PREVIEW HEADER METADATA OF YOUR LEGAL GAME BACKUPS</p>
@@ -717,12 +715,12 @@ export function renderRomLoader(container, onClose) {
       }
 
       metaEl.innerHTML = `
-        <div><span class="text-zinc-500">FORMAT:</span> <span class="text-amber-400 font-bold">${format}</span></div>
-        <div><span class="text-zinc-500">FILE NAME:</span> <span class="text-white">${escapeHtml(file.name)}</span></div>
-        <div><span class="text-zinc-500">SIZE:</span> <span class="text-white">${(file.size / 1024).toFixed(1)} KB</span></div>
-        <div><span class="text-zinc-500">TYPE:</span> <span class="text-white">${file.type || 'application/octet-stream'}</span></div>
-        ${notes ? `<div><span class="text-zinc-500">HEADER:</span> <span class="text-white">${notes}</span></div>` : ''}
-        <div class="pt-2 mt-2 border-t border-amber-500/20 text-zinc-500 text-[10px]">
+        <div><span class="text-zinc-400">FORMAT:</span> <span class="text-amber-400 font-bold">${format}</span></div>
+        <div><span class="text-zinc-400">FILE NAME:</span> <span class="text-white">${escapeHtml(file.name)}</span></div>
+        <div><span class="text-zinc-400">SIZE:</span> <span class="text-white">${(file.size / 1024).toFixed(1)} KB</span></div>
+        <div><span class="text-zinc-400">TYPE:</span> <span class="text-white">${file.type || 'application/octet-stream'}</span></div>
+        ${notes ? `<div><span class="text-zinc-400">HEADER:</span> <span class="text-white">${notes}</span></div>` : ''}
+        <div class="pt-2 mt-2 border-t border-amber-500/20 text-zinc-400 text-[10px]">
           ⓘ This inspector reads metadata only. It does not execute or emulate the file.
         </div>
       `;

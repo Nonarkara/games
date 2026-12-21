@@ -87,7 +87,7 @@ export function renderReactionGate(container, onClose) {
           <span>HITS <b id="rg-hits" class="text-amber-400">0</b></span>
           <span>EARLY <b id="rg-fa" class="text-white">0</b></span>
         </div>
-        <button id="rg-stage" type="button" class="w-full h-[220px] bg-zinc-950 border border-amber-500/40 flex items-center justify-center text-2xl font-black tracking-widest text-zinc-500" aria-label="Tap when orange">WAIT</button>
+        <button id="rg-stage" type="button" class="w-full h-[220px] bg-zinc-950 border border-amber-500/40 flex items-center justify-center text-2xl font-black tracking-widest text-zinc-400" aria-label="Tap when orange">WAIT</button>
         <p class="mt-3 text-[11px] leading-relaxed text-zinc-400">Do nothing until the box turns orange. Then tap it as soon as you see the colour change.</p>
       </div>`;
 
@@ -220,7 +220,7 @@ export function renderOneBack(container, onClose) {
       } else {
         falseAlarms++; score -= 15; soundFx.playHit();
       }
-      scoreEl.textContent = Math.max(0, score);
+      scoreEl.textContent = score;
     }
 
     function step() {

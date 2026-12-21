@@ -188,15 +188,3 @@ export const STACK_CLAIM = {
   ]
 };
 
-/** Friendly framework name for the 16-bit chip. */
-export function frameworkLabel(id) {
-  return THEORY_STACK[id]?.short || id;
-}
-
-/** Resolve the frameworks a game engages. Pure lookup, never throws. */
-export function frameworksFor(stackTags) {
-  if (!Array.isArray(stackTags)) return [];
-  return stackTags
-    .map(id => THEORY_STACK[id])
-    .filter(Boolean);
-}

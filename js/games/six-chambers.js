@@ -297,7 +297,7 @@ export function renderSixChambers(container, onClose) {
         <button id="stop-btn" class="px-4 py-4 border border-zinc-600 text-zinc-300 font-bold text-xs tracking-widest min-h-[44px]">STOP</button>
       </div>
       <p id="six-feedback" class="text-xs mt-3 min-h-[1.2em] text-zinc-400">${p ? `True chance right now: ${formatProbability(p)}` : ''}</p>
-      <p class="text-[10px] text-zinc-500 mt-2">A rubber toy. The chambers hold a squib that only clicks — nothing fires, and no gun is drawn.</p>
+      <p class="text-[10px] text-zinc-400 mt-2">A rubber toy. The chambers hold a squib that only clicks — nothing fires, and no gun is drawn.</p>
     </div>`;
 
     container.querySelector('#close-game-btn').onclick = onClose;

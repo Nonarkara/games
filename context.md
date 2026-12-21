@@ -455,3 +455,19 @@ tests enter and clear a digit and verify clue protection.
 Historical account notes above are not the current implementation: Google OAuth
 and cloud-save endpoints are absent. Current player progress remains local.
 Do not report OAuth as shipped based on the August notes.
+
+## Moving this repository to another machine · 2026-12-21
+
+A fresh clone is complete: no npm install, no build step, no secrets in the
+repo. Needs Node 22.5+ (the score test uses `node:sqlite`).
+
+- Check it: `npm test && npm run check && npm run test:security`.
+- Serve it: `HOST=0.0.0.0 PORT=3000 node server.js`. This serves files only. The
+  leaderboard endpoints are Cloudflare Pages Functions with D1, so scores on a
+  self-hosted copy stay in each browser.
+- games.nonarkara.org stays on Cloudflare and does not depend on that machine.
+- Deploy from it: sign in once with `npx wrangler login`, then
+  `bash scripts/deploy.sh`. The geometry gate needs Google Chrome (`CHROME_PATH`
+  if it is not in /Applications).
+- Browser play-throughs need `PLAYWRIGHT_MODULE` pointing at playwright-core.
+- Git hooks do not travel with a clone: run `bash scripts/install-hooks.sh`.

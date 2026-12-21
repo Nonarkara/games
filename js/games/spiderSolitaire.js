@@ -209,6 +209,7 @@ export function renderSpiderSolitaire(container, onClose) {
     function rerenderAndCheck() {
       const r = checkAutoFoundations(state, mode);
       state = r.state;
+      if (r.moved) render(); // a collected run leaves the board now, not on the next tap
       if (isWon(state) && !over) {
         over = true;
         setTimeout(() => {

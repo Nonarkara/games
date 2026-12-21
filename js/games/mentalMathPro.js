@@ -44,21 +44,6 @@ export function numberWord(n) {
   return ones === 0 ? NUMBER_WORDS[tens] : `${NUMBER_WORDS[tens]}-${NUMBER_WORDS[ones]}`;
 }
 
-function wordToNumber(w) {
-  // Reverse lookup for the test suite. Not used by the live renderer.
-  for (const [k, v] of Object.entries(NUMBER_WORDS)) {
-    if (v === w) return Number(k);
-  }
-  // Hyphenated form: "twenty-one" → 21
-  const m = w.match(/^(\w+)-(\w+)$/);
-  if (m) {
-    const tens = Object.entries(NUMBER_WORDS).find(([, v]) => v === m[1]);
-    const ones = Object.entries(NUMBER_WORDS).find(([, v]) => v === m[2]);
-    if (tens && ones) return Number(tens[0]) + Number(ones[0]);
-  }
-  return null;
-}
-
 /**
  * Roll a problem. ~25% are "name this number" (no operation, just the
  * read-and-type round trip) to keep the parse-only failure mode alive.

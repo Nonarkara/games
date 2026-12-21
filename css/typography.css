@@ -26,7 +26,6 @@ h1, h2, h3, h4 { font-weight: 600; }
 .arcade-search input { font-size: 15px; }
 .attract-copy h1 { font-size: clamp(36px, 5vw, 64px); font-weight: 700; line-height: 1; }
 .attract-line { font-size: 20px; font-weight: 600; line-height: 1.35; }
-.attract-sub { font-size: 16px; line-height: 1.5; max-width: 48ch; }
 .attract-kicker, .attract-feature-kicker, .attract-moods-label { font-size: 11px; letter-spacing: .08em; }
 .attract-picks button b, .attract-moods b { font-size: 13px; letter-spacing: .04em; }
 .attract-picks span, .attract-moods span { font-size: 13px; }
@@ -46,10 +45,8 @@ h1, h2, h3, h4 { font-weight: 600; }
 .select-desc { font-size: 15px; line-height: 1.45; }
 .select-brain b { font-size: 14px; font-weight: 500; }
 .select-brain small, .select-age, .select-difficulty { font-size: 10px; letter-spacing: .04em; }
-.select-code, .select-high, .arcade-play-count b { font-family: 'JetBrains Mono', monospace; }
-.briefing-primary > h3 { font-size: clamp(28px, 4vw, 44px); font-weight: 600; margin-bottom: 20px; }
-.briefing-step p, .briefing-side blockquote { font-size: 16px; line-height: 1.5; max-width: 65ch; }
-.briefing-label, .briefing-step h4, .briefing-caveat { font-size: 12px; letter-spacing: .03em; }
+.select-code,
+.arcade-play-count b { font-family: 'JetBrains Mono', monospace; }
 .research-body p, .research-body li { font-size: 16px !important; line-height: 1.6; max-width: 65ch; }
 .research-tabs button b { font-size: 12px; letter-spacing: .04em; }
 .research-tabs button.is-active,
@@ -93,7 +90,6 @@ h1, h2, h3, h4 { font-weight: 600; }
   .attract-moods-label { font-size: 10px; }
   .select-name { font-size: 18px; margin-top: 0; }
   .select-brain b { font-size: 13px; }
-  .briefing-primary > h3 { font-size: 28px; }
   .stack-details > summary { padding: 8px 14px; font-size: 14px; }
   .stack-details > summary span { display: block; margin-left: 14px; font-size: 12px; }
 }

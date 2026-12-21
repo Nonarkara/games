@@ -40,7 +40,6 @@ export function renderDualNBack(container, onClose) {
       <div class="${FRAME}">
         <div class="flex justify-between items-center mb-4 border-b border-amber-500/40 pb-3">
           <div class="flex items-center gap-3">
-            <span class="text-3xl text-amber-400">🧠</span>
             <div>
               <h2 class="text-2xl font-black text-amber-400 tracking-wider">DUAL N-BACK</h2>
               <p class="text-[10px] text-amber-500/80 uppercase">The square and the letter · tap if either matches two turns ago</p>
@@ -83,7 +82,7 @@ export function renderDualNBack(container, onClose) {
       if (kind === 'pos') claimedPos = true; else claimedLet = true;
       if (isMatch) { hits++; score += 15; soundFx.playCoin(); }
       else { falseAlarms++; score -= 15; soundFx.playHit(); }
-      scoreEl.innerText = Math.max(0, score);
+      scoreEl.innerText = score;
     }
 
     function step() {
@@ -154,7 +153,6 @@ export function renderSchulteTable(container, onClose) {
       <div class="${FRAME}">
         <div class="flex justify-between items-center mb-4 border-b border-amber-500/40 pb-3">
           <div class="flex items-center gap-3">
-            <span class="text-3xl text-amber-400">🔢</span>
             <div>
               <h2 class="text-2xl font-black text-amber-400 tracking-wider">SCHULTE TABLE</h2>
               <p class="text-[10px] text-amber-500/80 uppercase">Tap 1 to 25 in order · keep your eyes near the middle</p>
@@ -240,7 +238,6 @@ export function renderAimTrainer(container, onClose) {
       <div class="${FRAME}">
         <div class="flex justify-between items-center mb-4 border-b border-amber-500/40 pb-3">
           <div class="flex items-center gap-3">
-            <span class="text-3xl text-amber-400">🎯</span>
             <div>
               <h2 class="text-2xl font-black text-amber-400 tracking-wider">AIM TRAINER</h2>
               <p class="text-[10px] text-amber-500/80 uppercase">Hand-eye speed drill · 30 seconds</p>

@@ -21,7 +21,6 @@ export function renderFlappyBird(container, onClose) {
       <div class="phone-arcade phone-arcade--flap relative bg-black border border-amber-500/40 p-6 text-white max-w-xl mx-auto font-mono-hud">
         <div class="phone-arcade-head flex justify-between items-center mb-4 border-b border-amber-500/40 pb-3">
           <div class="flex items-center gap-3">
-            <span class="text-3xl text-amber-400">🐦</span>
             <div>
               <h2 class="text-2xl font-black text-amber-400 tracking-wider">FLAPPY CYBER BIRD</h2>
               <p class="text-[10px] text-amber-500/80 uppercase">TAP TO FLY · MISS THE PIPES</p>
@@ -321,7 +320,6 @@ export function renderMinesweeper(container, onClose) {
         <div class="mine-play relative bg-black border border-amber-500/40 p-6 text-white max-w-md mx-auto font-mono-hud">
           <div class="flex justify-between items-center mb-4 border-b border-amber-500/40 pb-3">
             <div class="flex items-center gap-3">
-              <span class="text-3xl text-amber-400">💣</span>
               <div>
                 <h2 class="text-2xl font-black text-amber-400 tracking-wider">MINESWEEPER PRO</h2>
                 <p class="text-[10px] text-amber-500/80 uppercase"><span class="hint-touch">TAP TO OPEN · LONG-PRESS TO FLAG</span><span class="hint-keys">CLICK TO OPEN · RIGHT-CLICK TO FLAG</span></p>
@@ -352,7 +350,7 @@ export function renderMinesweeper(container, onClose) {
           </div>
           </div>
 
-          <p class="text-[10px] text-zinc-500 text-center"><span class="hint-keys">LEFT-CLICK REVEALS · RIGHT-CLICK FLAGS</span><span class="hint-touch">TAP REVEALS · LONG-PRESS FLAGS</span></p>
+          <p class="text-[10px] text-zinc-400 text-center"><span class="hint-keys">LEFT-CLICK REVEALS · RIGHT-CLICK FLAGS</span><span class="hint-touch">TAP REVEALS · LONG-PRESS FLAGS</span></p>
         </div>
       `;
 

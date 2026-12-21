@@ -131,7 +131,7 @@ export function renderTicTacToe(container, onClose) {
           ${winner === 'X' ? 'You won! Starting next round…' : winner === 'O' ? 'CPU wins. Starting next round…' : winner === 'draw' ? 'Draw. Starting next round…' : locked ? 'CPU is thinking…' : 'Tap an empty cell to place X.'}
         </p>
         <div class="flex items-center justify-center gap-3 mt-3">
-          <span class="text-[10px] text-zinc-500 uppercase">Mode</span>
+          <span class="text-[10px] text-zinc-400 uppercase">Mode</span>
           <button id="ttt-mode" class="px-3 border border-amber-500 text-amber-400 text-xs">${hardMode ? 'HARD (UNBEATABLE)' : 'EASY'}</button>
         </div>
       </div>`;

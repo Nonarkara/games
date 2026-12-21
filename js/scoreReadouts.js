@@ -268,7 +268,7 @@ const FAMILY = {
     skill: 'recall and retrieval',
     rough: {
       title: 'BLANK SPOTS',
-      feel: 'The cue did not unlock the answer. Retrieval failed — not because you are slow, but because the link is thin.',
+      feel: 'The cue did not bring the answer back. Retrieval failed — not because you are slow, but because the link is thin.',
       tip: 'After each miss, say the correct pair once with a place or story attached. Then replay only the misses.'
     },
     warming: {

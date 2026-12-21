@@ -81,7 +81,6 @@ export const BOX_HALF = 22;
 export const REDIRECT_ARC = 0.85;   // radians off the line the ball arrived on
 export const CANCEL_RADIUS = 3.5; // Drag within this radius of the ball to cancel kick
 export const GOALS_TO_WIN = 3;
-export const CHARGE_MS = 1050;
 
 /**
  * Table Soccer audio synthesizer: tactile wooden flicks, plastic disc clacks,
@@ -292,13 +291,6 @@ export function createMatch(redShape = '4-4-2', blueShape = '4-4-2') {
     log: 'KICK OFF'
   };
   return resetKickoff(state, 'red');
-}
-
-export function refreshPossession(state) {
-  const { player } = closestTo(state.ball, allPlayers(state));
-  state.possession = player.team;
-  state.possessorId = player.id;
-  return player;
 }
 
 export function resetKickoff(state, kickingTeam) {
@@ -854,27 +846,6 @@ function takeOver(state, player, log) {
   state.log = log;
   clearTheRing(state, player);
   return state;
-}
-
-function pullOnside(player, dest, opponents, ball) {
-  if (!isOffside({ ...player, ...dest }, opponents, ball)) return dest;
-  let lo = 0;
-  let hi = 1;
-  const from = { x: player.x, y: player.y };
-  let best = { x: from.x, y: from.y };
-  for (let i = 0; i < 12; i++) {
-    const mid = (lo + hi) / 2;
-    const trial = {
-      x: from.x + (dest.x - from.x) * mid,
-      y: from.y + (dest.y - from.y) * mid
-    };
-    if (isOffside({ ...player, ...trial }, opponents, ball)) hi = mid;
-    else {
-      best = trial;
-      lo = mid;
-    }
-  }
-  return best;
 }
 
 function separate(point, selfId, state) {

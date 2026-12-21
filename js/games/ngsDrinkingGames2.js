@@ -64,7 +64,6 @@ export function renderRideTheBus(container, onClose) {
         <div class="${FRAME}">
           <div class="flex justify-between items-center mb-4 border-b border-amber-500/40 pb-3">
             <div class="flex items-center gap-3">
-              <span class="text-3xl text-amber-400">🚌</span>
               <div><h2 class="text-xl font-black text-amber-400 tracking-wider">RIDE THE BUS</h2>
               <p class="text-[10px] text-amber-500/80 uppercase">PHASE ${phase + 1} / 4 · ${ph.name}</p></div>
             </div>
@@ -251,7 +250,6 @@ export function renderPowerHour(container, onClose) {
         <div class="${FRAME}">
           <div class="flex justify-between items-center mb-4 border-b border-amber-500/40 pb-3">
             <div class="flex items-center gap-3">
-              <span class="text-3xl text-amber-400">⏱</span>
               <div><h2 class="text-xl font-black text-amber-400 tracking-wider">POWER HOUR</h2>
               <p class="text-[10px] text-amber-500/80 uppercase">60 PROMPTS · 60 MINUTES · 60 SIPS</p></div>
             </div>
@@ -326,7 +324,6 @@ export function renderBuzz(container, onClose) {
         <div class="${FRAME}">
           <div class="flex justify-between items-center mb-4 border-b border-amber-500/40 pb-3">
             <div class="flex items-center gap-3">
-              <span class="text-3xl text-amber-400">🔢</span>
               <div><h2 class="text-xl font-black text-amber-400 tracking-wider">BUZZ (21)</h2>
               <p class="text-[10px] text-amber-500/80 uppercase">COUNT TO 21 · +1 +2 OR +3 · WHOEVER SAYS 21 DRINKS</p></div>
             </div>
@@ -456,7 +453,6 @@ export function renderTruthOrDare(container, onClose) {
         <div class="${FRAME}">
           <div class="flex justify-between items-center mb-4 border-b border-amber-500/40 pb-3">
             <div class="flex items-center gap-3">
-              <span class="text-3xl text-amber-400">${isTruth ? '💬' : '🔥'}</span>
               <div><h2 class="text-xl font-black text-amber-400 tracking-wider">TRUTH OR DARE</h2>
               <p class="text-[10px] text-amber-500/80 uppercase">18+ · ANSWER OR DRINK</p></div>
             </div>
@@ -515,7 +511,6 @@ export function renderHigherLower(container, onClose) {
         <div class="${FRAME}">
           <div class="flex justify-between items-center mb-4 border-b border-amber-500/40 pb-3">
             <div class="flex items-center gap-3">
-              <span class="text-3xl text-amber-400">↕</span>
               <div><h2 class="text-xl font-black text-amber-400 tracking-wider">HIGHER OR LOWER</h2>
               <p class="text-[10px] text-amber-500/80 uppercase">KEEP THE STREAK · FIVE MISSES END THE ROUND</p></div>
             </div>
@@ -650,7 +645,6 @@ export function renderTwoTruths(container, onClose) {
         <div class="${FRAME}">
           <div class="flex justify-between items-center mb-4 border-b border-amber-500/40 pb-3">
             <div class="flex items-center gap-3">
-              <span class="text-3xl text-amber-400">🎭</span>
               <div><h2 class="text-xl font-black text-amber-400 tracking-wider">2 TRUTHS & A LIE</h2>
               <p class="text-[10px] text-amber-500/80 uppercase">GROUP VOTES · THE LIE WINS THE ROUND</p></div>
             </div>

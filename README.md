@@ -1,7 +1,7 @@
 # Dr Non — Non-Gaming System
 
 <p align="center">
-  <img src="docs/hero-banner.png" alt="People of mixed ages around a city-building table, collaborating over hexagonal tiles. Overlay icons and dashboards are illustration only." width="100%" />
+  <img src="docs/hero-banner.webp" alt="People of mixed ages around a city-building table, collaborating over hexagonal tiles. Overlay icons and dashboards are illustration only." width="100%" />
 </p>
 
 <p align="center"><em>HUD overlays in the banner — speech-bubble icons, hex tokens, dashboard sheets — are illustration only. They are not the live floor interface.</em></p>
@@ -37,6 +37,11 @@ Guest-save migration preserves a newer save and retains the old copy if copying
 fails. When browser storage rejects a write, progress survives on the current
 page; it survives a reload only after a later save succeeds. Release builds put
 all browser modules under one content-hashed path to avoid stale mixed versions.
+
+Version 1.3 checks scoring in every game: better play never scores lower, and
+mashing the keys scores nothing. Quick Play now draws from a wider set of short
+games, each played to its end by a script. Emoji title icons are gone, dim text
+is brighter, and unused code and styles are removed.
 
 These are **experiments**, not a studio product and not a clinical tool.
 
@@ -88,7 +93,7 @@ Wings are folders of attention, not separate binaries. You run **one** floor.
 
 ## How to play or run
 
-Requires [Node.js](https://nodejs.org/). There is nothing to install from npm.
+Requires [Node.js](https://nodejs.org/) 22.5 or newer. There is nothing to install from npm.
 
 ```bash
 git clone https://github.com/Nonarkara/games.git
@@ -97,6 +102,15 @@ node server.js
 ```
 
 Same entry: `npm start`. Open [http://localhost:3000](http://localhost:3000).
+
+To open it from other devices on your own network, let the server listen beyond this machine:
+
+```bash
+HOST=0.0.0.0 PORT=3000 node server.js
+```
+
+The local server only serves files. Scores stay in each browser; the shared
+leaderboard runs on the live floor.
 
 Then play like a visitor: pick a wing (TRAIN / ARCADE / LEARN / LABS), open a title, read the briefing, start the round. Optional checks for people changing code:
 
@@ -150,6 +164,9 @@ Titles and play lines below are taken from the catalog in `js/app.js`. Nothing h
 | Oddball | Tap only when the rare shape appears. Ignore the common one. |
 | Backward Span | Watch digits, then type them back in reverse order. |
 | Memory Matrix | Watch cells light up, then tap the same cells from memory before the grid clears. |
+| Pirate in a Tank | Rotate the barrel to bring the deep hole to the knife, then push it home. |
+| Category Fluency | Name as many animals, foods or countries as you can before the clock stops. |
+| Symbol Coding | Read the key, type the digit matching each shape, keep going for 90 seconds. |
 
 ### ARCADE — classics, shooters, and the sandbox
 
@@ -175,6 +192,13 @@ Titles and play lines below are taken from the catalog in `js/app.js`. Nothing h
 | Frogger | Cross five lanes of traffic. Every crossing rebuilds the road faster. |
 | Connect Four | Drop discs into columns and connect four before the computer does. |
 | Klondike Solitaire | Build alternating-color stacks, then move each suit from Ace to King. |
+| Paper Soccer | Place a pass, bank off wooden rails, move one man. First to 3 wins. |
+| Reversi | Place a disc to catch their line between two of yours, and the whole line flips. |
+| Dots and Boxes | Draw one line a turn. Close the fourth side of a box to claim it and go again. |
+| Chess | Move your pieces against a depth-3 alphabeta. Full rules: castling, en passant, promotion. |
+| Checkers | Move your men on an American 8×8 board. Mandatory captures, multi-jumps, kinging. |
+| Spider Solitaire | Build K→A runs across two decks and 10 columns. 1-suit (any stack) or 4-suit (same suit). |
+| Go | Place stones on 9×9, 11×11, 13×13, or 19×19. Beginner, intermediate, or pro AI. Komi 6.5. |
 
 ### LEARN — math, language, science, kids drills
 
@@ -201,6 +225,10 @@ Titles and play lines below are taken from the catalog in `js/app.js`. Nothing h
 | Math Safari Rush | Solve equations to clear the path. |
 | Memory Match | Flip cards, match animal pairs, watch the streak. |
 | Word Search Quest | Find hidden words in a letter grid. |
+| Six Chambers | Predict the chance the next pull holds a squib, then pull the trigger and watch the odds. |
+| Sudoku | Tap an empty cell, then a digit. Use each of 1–9 once per row, column, and 3×3 box. |
+| Flood It | Pick an ink and the corner blob eats everything touching it. Fill the board in 22 moves. |
+| Peg Solitaire | Move a peg over its neighbour into the hole behind it. Take thirty-two down to one. |
 
 ### LABS — personal packs and party prompts
 
@@ -219,6 +247,9 @@ Drinking-prompt carts are **18+**. They are prompt decks, not a bar.
 | Truth or Dare | 30 truths, 30 dares. Answer or drink. |
 | Higher or Lower | Single deck streak. Guess the next card. Drink on a wrong guess. |
 | 2 Truths & a Lie | Tell two true statements and one lie, then let the group vote. |
+| Russian Roulette | Take turns pressing a button. One hidden trigger loses the round. 2–10 players. |
+| Pirate Barrel | Pick a slot. If the pirate pops up, you lose this round. 2–10 players. |
+| Heads Up! | Pick a category, name the word on screen before the 60-second clock runs out. |
 
 **About Dr Non** is the SIGNAL cart on the same floor (not a game): why the floor exists.
 

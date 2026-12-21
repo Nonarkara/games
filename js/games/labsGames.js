@@ -208,7 +208,7 @@ function renderHub(container, onClose) {
     <div class="labs-modal">
       <div class="labs-head">
         <button id="labs-close" class="axiom-close-btn">✕ CLOSE</button>
-        <div class="labs-eyebrow">🧪 LABS · PERSONAL PORTAL</div>
+        <div class="labs-eyebrow">LABS · PERSONAL PORTAL</div>
         <h2 class="labs-title">Pick a trivia</h2>
         <p class="labs-sub">Each one is hand-curated from Dr Non's own books, bike rides, and 100 days of writing. Play with friends. Add your own — see <code>labsGames.js</code>.</p>
       </div>
@@ -223,7 +223,7 @@ function renderHub(container, onClose) {
         `).join('')}
       </div>
       <div class="labs-foot">
-        <span class="labs-lock">🔒 PERSONAL · NOT ON THE PUBLIC GRID</span>
+        <span class="labs-lock">PERSONAL · NOT ON THE PUBLIC GRID</span>
         <span class="labs-foot-meta">v1 · 5 trivias · 40 questions</span>
       </div>
     </div>
@@ -251,7 +251,7 @@ function runTrivia(container, onClose, trivia) {
       <div class="labs-modal labs-modal--quiz">
         <div class="labs-head">
           <button id="labs-close" class="axiom-close-btn">✕ CLOSE</button>
-          <div class="labs-eyebrow">🧪 ${trivia.title.toUpperCase()}</div>
+          <div class="labs-eyebrow">${trivia.title.toUpperCase()}</div>
           <div class="labs-progress">
             <span class="labs-progress-text">Q ${i + 1} / ${qs.length}</span>
             <div class="labs-progress-bar"><div class="labs-progress-fill" style="width:${(i / qs.length) * 100}%"></div></div>

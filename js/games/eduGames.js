@@ -295,7 +295,7 @@ export function renderSimon(container, onClose) {
         <div class="grid grid-cols-2 gap-3 max-w-xs mx-auto">
           ${PADS.map((p,i) => `<button class="simon-pad aspect-square border-2" style="border-color:${p.hex};background:${p.hex}22;filter:brightness(0.6);transition:filter 0.1s" data-i="${i}"></button>`).join('')}
         </div>
-        <p class="text-[10px] text-zinc-500 text-center mt-4">WATCH THE PATTERN, THEN REPEAT IT</p>
+        <p class="text-[10px] text-zinc-400 text-center mt-4">WATCH THE PATTERN, THEN REPEAT IT</p>
       </div>`;
     container.querySelector('#close-game-btn').onclick = onClose;
     container.querySelectorAll('.simon-pad').forEach(b => b.onclick = () => tap(parseInt(b.dataset.i)));
@@ -338,7 +338,7 @@ export function renderAnagram(container, onClose) {
           </div>
           <form id="anagram-form" class="flex flex-col sm:flex-row gap-2">
             <input id="anagram-input" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="type the word..." class="flex-1 bg-black border border-amber-500/60 px-4 py-3 text-lg text-amber-200 focus:outline-none focus:border-amber-400 font-mono uppercase tracking-widest" />
-            <button class="px-6 py-3 bg-amber-600 hover:bg-amber-500 text-black font-black text-sm uppercase">SUBMIT</button>
+            <button class="px-6 py-3 bg-amber-600 hover:bg-amber-500 text-black font-black text-sm uppercase">CHECK WORD</button>
           </form>
         </div>`;
       container.querySelector('#close-game-btn').onclick = onClose;
@@ -483,7 +483,7 @@ export function renderTowerHanoi(container, onClose) {
           <div class="grid grid-cols-3 gap-3 bg-zinc-900 border border-amber-500/40 p-6 mb-4" style="min-height:220px">
             ${pegs.map((peg,pi)=>`<button class="hanoi-peg flex flex-col-reverse items-center justify-start relative pb-1 ${selected===pi?'bg-amber-950':'hover:bg-zinc-800'} transition" data-p="${pi}"><div class="absolute bottom-1 w-1 h-32 bg-amber-500/30"></div>${peg.map(s=>`<div class="z-10 h-7 flex items-center justify-center text-[10px] font-black mb-1 border" style="width:${30+s*28}px;background:${dc(s)}22;border-color:${dc(s)};color:${dc(s)}">${s}</div>`).join('')}</button>`).join('')}
           </div>
-          <p class="text-[10px] text-zinc-500 text-center">CLICK PEG TO SELECT, THEN TARGET · LARGER CAN'T GO ON SMALLER</p>
+          <p class="text-[10px] text-zinc-400 text-center">CLICK PEG TO SELECT, THEN TARGET · LARGER CAN'T GO ON SMALLER</p>
         </div>`;
       container.querySelector('#close-game-btn').onclick = onClose;
       container.querySelectorAll('.hanoi-peg').forEach(b => b.onclick = () => clickPeg(parseInt(b.dataset.p)));
@@ -532,9 +532,9 @@ export function renderWordBuilder(container, onClose) {
           </div>
           <form id="wb-form" class="flex flex-col sm:flex-row gap-2 mb-4">
             <input id="wb-input" type="text" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" placeholder="type a word..." class="flex-1 bg-black border border-amber-500/60 px-4 py-3 text-lg text-amber-200 focus:outline-none focus:border-amber-400 font-mono uppercase tracking-widest" />
-            <button class="px-6 py-3 bg-amber-600 hover:bg-amber-500 text-black font-black text-sm uppercase">SUBMIT</button>
+            <button class="px-6 py-3 bg-amber-600 hover:bg-amber-500 text-black font-black text-sm uppercase">ADD WORD</button>
           </form>
-          <div class="text-xs text-zinc-500 mb-1">FOUND WORDS:</div>
+          <div class="text-xs text-zinc-400 mb-1">FOUND WORDS:</div>
           <div class="flex flex-wrap gap-1 min-h-[28px]">${found.map(w=>`<span class="text-[10px] bg-emerald-900 text-emerald-200 px-2 py-0.5 border border-emerald-600">${w}</span>`).join('') || '<span class="text-zinc-700 text-xs">none yet</span>'}</div>
         </div>`;
       container.querySelector('#close-game-btn').onclick = () => { clearInterval(timer); onClose(); };

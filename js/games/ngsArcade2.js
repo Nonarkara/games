@@ -17,21 +17,9 @@
  * after itself so it is airtight standalone.
  */
 import { soundFx } from '../audio.js';
-import { ScopedKeyboard, showResult } from '../ui.js';
+import { ScopedKeyboard, showResult, gameHead as head } from '../ui.js';
 
 const FRAME = 'relative bg-black border border-amber-500/40 p-6 text-white max-w-xl mx-auto font-mono-hud';
-
-const head = (icon, title, sub) => `
-  <div class="flex justify-between items-center mb-4 border-b border-amber-500/40 pb-3">
-    <div class="flex items-center gap-3">
-      <span class="text-3xl text-amber-400">${icon}</span>
-      <div>
-        <h2 class="text-xl font-black text-amber-400 tracking-wider">${title}</h2>
-        <p class="text-[10px] text-amber-500/80 uppercase">${sub}</p>
-      </div>
-    </div>
-    <button id="close-game-btn" class="axiom-close-btn" style="flex-shrink:0">✕ CLOSE</button>
-  </div>`;
 
 const AMBER = '#f59e0b';
 const INK = '#e6edf3';
@@ -77,7 +65,7 @@ export function renderAsteroids(container, onClose) {
 
     container.innerHTML = `
       <div class="${FRAME}">
-        ${head('🪨', 'ASTEROIDS', 'Atari 1979 · rotate, thrust, fire')}
+        ${head('ASTEROIDS', 'Atari 1979 · rotate, thrust, fire')}
         <div class="text-amber-500/80 text-[10px] uppercase text-center mb-3">
           ← → rotate · ↑ thrust · SPACE fire. The screen wraps: fly off one edge, arrive at the other.
           Big rocks split into smaller, faster ones.
@@ -308,7 +296,7 @@ export function renderFrogger(container, onClose) {
 
     container.innerHTML = `
       <div class="${FRAME}">
-        ${head('🐸', 'FROGGER', 'Konami 1981 · cross the road, mind the gaps')}
+        ${head('FROGGER', 'Konami 1981 · cross the road, mind the gaps')}
         <div class="text-amber-500/80 text-[10px] uppercase text-center mb-3">
           <span class="hint-keys">Arrow keys.</span><span class="hint-touch">Use the pad below.</span> Reach the far bank — every crossing scores and the traffic gets faster.
           The green strip in the middle is safe: wait there and read the next gap. Touch a car and you lose a frog.
@@ -529,7 +517,7 @@ export function renderConnectFour(container, onClose) {
       const hl = new Set((highlight || []).map(([r, c]) => `${r},${c}`));
       container.innerHTML = `
         <div class="${FRAME}">
-          ${head('🔴', 'CONNECT FOUR', 'Minimax opponent · it is actually thinking')}
+          ${head('CONNECT FOUR', 'Minimax opponent · it is actually thinking')}
           <div class="text-amber-500/80 text-[10px] uppercase text-center mb-3">
             Drop a disc into any column. Four in a row — any direction — wins.
             The machine searches five moves ahead, so a careless drop gets punished.
@@ -736,7 +724,7 @@ export function renderSolitaire(container, onClose) {
       const selKey = sel ? `${sel.from}-${sel.pile}-${sel.idx}` : '';
       container.innerHTML = `
         <div class="${FRAME}">
-          ${head('🂡', 'KLONDIKE', 'Draw one · click a card, then click where it goes')}
+          ${head('KLONDIKE', 'Draw one · click a card, then click where it goes')}
           <div class="text-amber-500/80 text-[10px] uppercase text-center mb-3">
             Tableau builds down in alternating colours. Foundations build up by suit from the Ace.
             Only a King moves into an empty column. Click the deck to draw.

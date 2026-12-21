@@ -86,7 +86,7 @@ export function renderStopSignal(container, onClose) {
         <button class="sst-key py-5 border-2 border-amber-500 text-amber-400 font-black" data-dir="right">RIGHT</button>
       </div>
       <button id="sst-start" class="w-full mt-3 py-4 bg-amber-500 text-black font-black">START 24 TRIALS</button>
-      <p class="mt-3 text-[10px] text-zinc-500">Adaptive stop delay aims for a useful mix of saves and escapes. Practice variant; not a diagnostic test.</p>
+      <p class="mt-3 text-[10px] text-zinc-400">Adaptive stop delay aims for a useful mix of saves and escapes. Practice variant; not a diagnostic test.</p>
     </div>`;
 
   const signal = container.querySelector('#sst-signal');
@@ -160,7 +160,7 @@ export function renderStopSignal(container, onClose) {
     responded = false;
     stopShown = false;
     signal.textContent = '+';
-    signal.className = 'text-7xl text-zinc-500';
+    signal.className = 'text-7xl text-zinc-400';
     note.textContent = 'FIXATE';
     screen.style.borderColor = '#f59e0b';
     updateStats();
@@ -305,7 +305,7 @@ export function renderWarehousePush(container, onClose) {
           <span></span><button class="warehouse-key py-3 border-2 border-amber-500 text-amber-400" data-dr="1" data-dc="0">DOWN</button><span></span>
         </div>
         <button id="warehouse-reset" class="w-full mt-3 py-3 border border-zinc-600 text-zinc-300 text-xs">RESET ROOM</button>
-        <p class="mt-3 text-[10px] text-zinc-500">Planning lesson: a legal push can still create an unwinnable corner. Inspect the destination before committing.</p>
+        <p class="mt-3 text-[10px] text-zinc-400">Planning lesson: a legal push can still create an unwinnable corner. Inspect the destination before committing.</p>
       </div>`;
     const board = container.querySelector('#warehouse-board');
     for (let r = 0; r < state.rows; r++) {
@@ -456,7 +456,7 @@ export function renderLightsOut(container, onClose) {
           <button id="lights-hint" class="py-3 border-2 border-amber-500 text-amber-400 text-xs">REVEAL ONE PRESS</button>
           <button id="lights-reset" class="py-3 border-2 border-zinc-600 text-zinc-300 text-xs">RESET BOARD</button>
         </div>
-        <p id="lights-note" class="mt-3 text-[10px] text-zinc-500">A press is its own inverse, and press order does not matter. This is parity disguised as a toy.</p>
+        <p id="lights-note" class="mt-3 text-[10px] text-zinc-400">A press is its own inverse, and press order does not matter. This is parity disguised as a toy.</p>
       </div>`;
     const grid = container.querySelector('#lights-board');
     board.forEach((on, index) => {

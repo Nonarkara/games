@@ -62,7 +62,6 @@ export function renderTrailMaking(container, onClose) {
         <div class="${FRAME}">
           <div class="flex justify-between items-center mb-4 border-b border-amber-500/40 pb-3">
             <div class="flex items-center gap-3">
-              <span class="text-3xl text-amber-400">🔗</span>
               <div><h2 class="text-xl font-black text-amber-400 tracking-wider">TRAIL MAKING — PART ${phase}</h2>
               <p class="text-[10px] text-amber-500/80 uppercase">${phase === 'A' ? 'CLICK 1 → 2 → 3 → ... IN ORDER' : 'CLICK 1 → A → 2 → B → 3 → C ALTERNATING'}</p></div>
             </div>
@@ -314,7 +313,6 @@ export function renderIowaGambling(container, onClose) {
         <div class="${FRAME}">
           <div class="flex justify-between items-center mb-4 border-b border-amber-500/40 pb-3">
             <div class="flex items-center gap-3">
-              <span class="text-3xl text-amber-400">♠</span>
               <div><h2 class="text-xl font-black text-amber-400 tracking-wider">IOWA GAMBLING TASK</h2>
               <p class="text-[10px] text-amber-500/80 uppercase">40 TRIALS · SOME DECKS ARE BETTER THAN OTHERS · LEARN WHICH</p></div>
             </div>
@@ -332,7 +330,7 @@ export function renderIowaGambling(container, onClose) {
                 +$${lastResult.win}${lastResult.loss > 0 ? ' / -$' + lastResult.loss : ''}
                 <span class="text-zinc-400 text-sm">= ${lastResult.delta >= 0 ? '+' : ''}$${lastResult.delta}</span>
               </div>
-            </div>` : '<div class="bg-zinc-900 border border-amber-500/30 p-3 mb-4 text-center text-zinc-500 text-xs">PICK A DECK TO START</div>'}
+            </div>` : '<div class="bg-zinc-900 border border-amber-500/30 p-3 mb-4 text-center text-zinc-400 text-xs">PICK A DECK TO START</div>'}
           <div class="grid grid-cols-4 gap-2 mb-3">
             ${DECKS.map(d => `
               <button class="igt-deck py-8 border-2 font-black text-2xl" style="border-color:${d.color};color:${d.color}" data-deck="${d.id}">
@@ -340,7 +338,7 @@ export function renderIowaGambling(container, onClose) {
                 <div class="text-[10px] font-normal opacity-60">${counts[d.id]} picks</div>
               </button>`).join('')}
           </div>
-          <div class="text-center text-zinc-500 text-[10px]">TWO DECKS ARE GOOD · TWO DECKS ARE BAD · FIGURE OUT WHICH</div>
+          <div class="text-center text-zinc-400 text-[10px]">TWO DECKS ARE GOOD · TWO DECKS ARE BAD · FIGURE OUT WHICH</div>
         </div>`;
       container.querySelector('#close-game-btn').onclick = () => { clearTimeout(timer); onClose(); };
       container.querySelectorAll('.igt-deck').forEach(b => b.onclick = () => onPick(b.dataset.deck));

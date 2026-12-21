@@ -13,21 +13,9 @@
  * an unmuted device — each says so on screen rather than failing silently.
  */
 import { soundFx } from '../audio.js';
-import { ScopedKeyboard, showResult } from '../ui.js';
+import { ScopedKeyboard, showResult, gameHead as head } from '../ui.js';
 
 const FRAME = 'relative bg-black border border-amber-500/40 p-6 text-white max-w-xl mx-auto font-mono-hud';
-
-const head = (icon, title, sub) => `
-  <div class="flex justify-between items-center mb-4 border-b border-amber-500/40 pb-3">
-    <div class="flex items-center gap-3">
-      <span class="text-3xl text-amber-400">${icon}</span>
-      <div>
-        <h2 class="text-xl font-black text-amber-400 tracking-wider">${title}</h2>
-        <p class="text-[10px] text-amber-500/80 uppercase">${sub}</p>
-      </div>
-    </div>
-    <button id="close-game-btn" class="axiom-close-btn" style="flex-shrink:0">✕ CLOSE</button>
-  </div>`;
 
 function shuffle(a) {
   const b = a.slice();
@@ -140,7 +128,7 @@ export function renderWordGuess(container, onClose) {
       const keyRows = ['QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM'];
       container.innerHTML = `
         <div class="${FRAME}">
-          ${head('🟩', 'WORD GUESS', 'Five letters · six tries · green is the right place, orange is in the word')}
+          ${head('WORD GUESS', 'Five letters · six tries · green is the right place, orange is in the word')}
           <div class="flex justify-between items-center bg-zinc-950 border border-amber-500/40 p-3 mb-3 text-xs font-bold">
             <div>TRY <span class="text-white text-base">${Math.min(guesses.length + 1, TRIES)}</span> / ${TRIES}</div>
             <div id="wg-note" class="text-amber-400">${note || (done ? '' : 'TYPE A WORD')}</div>
@@ -241,7 +229,7 @@ export function renderMateInOne(container, onClose) {
       const p = puzzles[i];
       container.innerHTML = `
         <div class="${FRAME}">
-          ${head('♞', 'MATE IN ONE', 'White to move and mate · click the piece, then its square')}
+          ${head('MATE IN ONE', 'White to move and mate · click the piece, then its square')}
           <div class="text-amber-500/80 text-[10px] uppercase text-center mb-3">
             White plays and mates immediately. ${p.already ? 'This one is already on the board — find the piece that delivers it and click it twice.' : 'Find the single move that ends the game.'}
           </div>
@@ -384,7 +372,7 @@ export function renderEarTrainer(container, onClose) {
     function render(state) {
       container.innerHTML = `
         <div class="${FRAME}">
-          ${head('🎵', 'EAR TRAINER', 'Name the interval · two tones, always ascending')}
+          ${head('EAR TRAINER', 'Name the interval · two tones, always ascending')}
           <div class="text-amber-500/80 text-[10px] uppercase text-center mb-3">
             Sound on. You will hear a note, then a second note above it. Name the distance between them.
             Replay as often as you like — the ear learns by repetition, not by pressure.
@@ -497,7 +485,7 @@ export function renderMorseCode(container, onClose) {
       if (!answered && (!opts.length || !opts.includes(letter))) opts = options();
       container.innerHTML = `
         <div class="${FRAME}">
-          ${head('📻', 'MORSE CODE', 'Decode the beeps · short is a dit, long is a dah')}
+          ${head('MORSE CODE', 'Decode the beeps · short is a dit, long is a dah')}
           <div class="text-amber-500/80 text-[10px] uppercase text-center mb-3">
             Sound on. One letter plays as short and long tones. Pick it below.
             The alphabet is ordered easiest first — E is one dit, T is one dah.

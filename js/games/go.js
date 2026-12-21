@@ -276,6 +276,13 @@ export function whitePassesBack(board, blackPasses) {
   return white > black || blackPasses >= 2;
 }
 
+/** Take back to your own last turn. One ply would leave White to move with nobody playing it. */
+export function undoToBlack(history) {
+  let last = null;
+  do last = history.pop() ?? last; while (history.length && last.turn !== 'B');
+  return last;
+}
+
 // You play Black; the machine is White.
 export const goResult = ({ black, white }) => black > white ? { score: 1000, tone: 'win' } : { score: 200, tone: 'over' };
 
@@ -303,9 +310,9 @@ export function renderGo(container, onClose) {
         return;
       }
       const opp = turn === 'B' ? 'W' : 'B';
-      captures[opp] += result.captured;
       prevBoard = board;
-      history.push({ board: board, turn, passes, captures: { ...captures } });
+      history.push({ board, turn, passes, captures: { ...captures } });
+      captures[opp] += result.captured;
       board = result.board;
       turn = opp;
       moveCount++;
@@ -332,13 +339,14 @@ export function renderGo(container, onClose) {
     }
 
     function undo() {
-      if (history.length === 0 || over) return;
-      const last = history.pop();
+      if (history.length === 0 || over || thinking) return;
+      const before = history.length;
+      const last = undoToBlack(history);
       board = last.board;
       turn = last.turn;
       passes = last.passes;
       captures = last.captures;
-      moveCount--;
+      moveCount -= before - history.length;
       // Re-derive prevBoard from history
       prevBoard = history.length ? history[history.length - 1].board : null;
       soundFx.playClick();
@@ -468,10 +476,10 @@ export function renderGo(container, onClose) {
 
       container.querySelector('#close-game-btn').onclick = onClose;
       container.querySelectorAll('[data-size]').forEach(btn => {
-        btn.onclick = () => start(Number(btn.dataset.size), LEVEL);
+        btn.onclick = () => { over = true; start(Number(btn.dataset.size), LEVEL); };
       });
       container.querySelectorAll('[data-level]').forEach(btn => {
-        btn.onclick = () => start(SIZE, btn.dataset.level);
+        btn.onclick = () => { over = true; start(SIZE, btn.dataset.level); };
       });
       container.querySelectorAll('[data-stone]').forEach(g => {
         g.onclick = () => {

@@ -13,22 +13,9 @@
  * test can reach, and that is how a game quietly stops being the game.
  */
 import { soundFx } from '../audio.js';
-import { ScopedKeyboard, showResult, attachReady } from '../ui.js';
+import { ScopedKeyboard, showResult, attachReady, gameHead as head } from '../ui.js';
 
 const FRAME = 'relative bg-black border border-amber-500/40 p-4 sm:p-6 text-white max-w-xl mx-auto font-mono-hud';
-const closeButton = () => '<button id="close-game-btn" class="axiom-close-btn" style="flex-shrink:0">CLOSE</button>';
-
-const head = (icon, title, sub) => `
-  <div class="flex justify-between items-center mb-4 border-b border-amber-500/40 pb-3">
-    <div class="flex items-center gap-3">
-      <span class="text-3xl text-amber-400">${icon}</span>
-      <div>
-        <h2 class="text-xl font-black text-amber-400 tracking-wider">${title}</h2>
-        <p class="text-[10px] text-amber-500/80 uppercase">${sub}</p>
-      </div>
-    </div>
-    ${closeButton()}
-  </div>`;
 
 function shuffled(values, rng = Math.random) {
   const copy = [...values];
@@ -167,7 +154,7 @@ export function renderVerbalFluency(container, onClose) {
 
     container.innerHTML = `
       <div class="${FRAME}">
-        ${head('🗣', 'CATEGORY FLUENCY', 'Neuropsych staple · retrieval under a clock')}
+        ${head('CATEGORY FLUENCY', 'Neuropsych staple · retrieval under a clock')}
         <div class="text-amber-500/80 text-[10px] uppercase text-center mb-3">
           Name as many as you can in ${SECONDS} seconds. Type one, press ENTER, keep going.
           Only words on this cartridge's list count — a real clinic has a human to judge
@@ -282,7 +269,7 @@ export function renderSymbolCoding(container, onClose) {
 
     container.innerHTML = `
       <div class="${FRAME}">
-        ${head('🔢', 'SYMBOL CODING', 'Processing speed · the key never leaves the screen')}
+        ${head('SYMBOL CODING', 'Processing speed · the key never leaves the screen')}
         <div class="text-amber-500/80 text-[10px] uppercase text-center mb-3">
           Read the key, type the digit for the shape shown. Nothing to memorise —
           this only measures how fast you can look it up and move.
@@ -459,7 +446,7 @@ export function renderReversi(container, onClose) {
 
     container.innerHTML = `
       <div class="${FRAME}">
-        ${head('⚫', 'REVERSI', 'Othello 1883 · corners are forever')}
+        ${head('REVERSI', 'Othello 1883 · corners are forever')}
         <div class="text-amber-500/80 text-[10px] uppercase text-center mb-3">
           Trap a line of the machine's discs between two of yours and the whole line turns.
           Most discs at the end wins. Take corners — nothing can ever flip them back.
@@ -618,7 +605,7 @@ export function renderDotsBoxes(container, onClose) {
 
     container.innerHTML = `
       <div class="${FRAME}">
-        ${head('⬚', 'DOTS AND BOXES', 'Close the fourth side, keep the turn')}
+        ${head('DOTS AND BOXES', 'Close the fourth side, keep the turn')}
         <div class="text-amber-500/80 text-[10px] uppercase text-center mb-3">
           Draw one line per turn. Close a box and it is yours — and you go again.
           Late on, the trick is to hand over a small chain so you are given a big one.
@@ -791,7 +778,7 @@ export function renderFloodIt(container, onClose) {
 
     container.innerHTML = `
       <div class="${FRAME}">
-        ${head('🌊', 'FLOOD IT', 'Fill the board from the corner in 22 moves')}
+        ${head('FLOOD IT', 'Fill the board from the corner in 22 moves')}
         <div class="text-amber-500/80 text-[10px] uppercase text-center mb-3">
           The top-left blob takes the ink you pick, and everything touching it joins in.
           Turn the whole board one ink before the moves run out. Marks, not colours —
@@ -912,7 +899,7 @@ export function renderPegSolitaire(container, onClose) {
 
     container.innerHTML = `
       <div class="${FRAME}">
-        ${head('⊙', 'PEG SOLITAIRE', 'Jump to remove · 32 down to 1')}
+        ${head('PEG SOLITAIRE', 'Jump to remove · 32 down to 1')}
         <div class="text-amber-500/80 text-[10px] uppercase text-center mb-3">
           Tap a peg, then tap an empty hole two squares away in a straight line —
           the peg you jump over comes off. One peg left is a solved board. Two is close.

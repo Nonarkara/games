@@ -18,21 +18,9 @@
  * but each game cleans up after itself so it is airtight standalone.
  */
 import { soundFx } from '../audio.js';
-import { ScopedKeyboard, showResult } from '../ui.js';
+import { ScopedKeyboard, showResult, gameHead as head } from '../ui.js';
 
 const FRAME = 'relative bg-black border border-amber-500/40 p-6 text-white max-w-xl mx-auto font-mono-hud';
-
-const head = (icon, title, sub) => `
-  <div class="flex justify-between items-center mb-4 border-b border-amber-500/40 pb-3">
-    <div class="flex items-center gap-3">
-      <span class="text-3xl text-amber-400">${icon}</span>
-      <div>
-        <h2 class="text-xl font-black text-amber-400 tracking-wider">${title}</h2>
-        <p class="text-[10px] text-amber-500/80 uppercase">${sub}</p>
-      </div>
-    </div>
-    <button id="close-game-btn" class="axiom-close-btn" style="flex-shrink:0">✕ CLOSE</button>
-  </div>`;
 
 /* ===========================================================================
  * 1. POSNER CUEING — Posner 1980
@@ -66,7 +54,7 @@ export function renderPosnerCueing(container, onClose) {
 
     container.innerHTML = `
       <div class="${FRAME}">
-        ${head('👁', 'POSNER CUEING', 'Watch the flash · tap when the dot appears')}
+        ${head('POSNER CUEING', 'Watch the flash · tap when the dot appears')}
         <div class="text-amber-500/80 text-[10px] uppercase text-center mb-3">
           Keep your eyes on the centre cross. A box flashes, then a dot appears.
           Press ← or → for the side the DOT is on — not the box. Most flashes predict correctly; some lie.
@@ -206,7 +194,7 @@ export function renderChangeBlindness(container, onClose) {
 
     container.innerHTML = `
       <div class="${FRAME}">
-        ${head('🫥', 'CHANGE BLINDNESS', 'Find the square that changes')}
+        ${head('CHANGE BLINDNESS', 'Find the square that changes')}
         <div class="text-amber-500/80 text-[10px] uppercase text-center mb-3">
           One square keeps changing colour. The blank flash between frames hides the movement your eye would normally catch.
           Click the square that changes. 20 seconds per round.
@@ -336,7 +324,7 @@ export function renderOperationSpan(container, onClose) {
     function shell(inner) {
       container.innerHTML = `
         <div class="${FRAME}">
-          ${head('🧮', 'OPERATION SPAN', 'Check the sum · remember the letter · type the letters at the end')}
+          ${head('OPERATION SPAN', 'Check the sum · remember the letter · type the letters at the end')}
           <div class="flex justify-between items-center bg-zinc-950 border border-amber-500/40 p-3 mb-4 text-xs font-bold">
             <div>SET <span class="text-white">${Math.min(setIdx + 1, SETS.length)}</span> / ${SETS.length}</div>
             <div>MATH <span class="text-amber-400">${mathHits}/${mathTotal}</span></div>
@@ -396,7 +384,7 @@ export function renderOperationSpan(container, onClose) {
         <form id="os-form" class="text-center">
           <input id="os-input" class="axiom-initials-input" style="width:12ch;letter-spacing:.3em"
                  maxlength="${SETS[setIdx]}" autocomplete="off" spellcheck="false" placeholder="${'·'.repeat(SETS[setIdx])}" />
-          <div class="mt-4"><button type="submit" class="axiom-btn axiom-btn-primary px-8">SUBMIT</button></div>
+          <div class="mt-4"><button type="submit" class="axiom-btn axiom-btn-primary px-8">CHECK LETTERS</button></div>
         </form>`);
       const input = container.querySelector('#os-input');
       input.oninput = () => { input.value = input.value.toUpperCase().replace(/[^A-Z]/g, ''); };

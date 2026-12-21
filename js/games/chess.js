@@ -104,13 +104,6 @@ const pieceType = p => p && p.toLowerCase();
 
 /** Algebraic helpers. */
 export function sqName(r, c) { return FILES[c] + (8 - r); }
-export function parseSq(s) {
-  if (!s || s.length < 2) return null;
-  const c = FILES.indexOf(s[0].toLowerCase());
-  const r = 8 - parseInt(s[1], 10);
-  if (c < 0 || r < 0 || r > 7) return null;
-  return [r, c];
-}
 
 /** Pseudo-legal moves (ignoring king-in-check). Caller is responsible for legality. */
 function pseudoMoves(board, r, c, opts = {}) {

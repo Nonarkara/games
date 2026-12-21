@@ -48,7 +48,6 @@ export function renderMathSafari(container, onClose) {
         <div class="relative bg-black border border-amber-500/40 p-6 text-white max-w-xl mx-auto font-mono-hud">
           <div class="flex justify-between items-center mb-6 border-b border-amber-500/40 pb-3">
             <div class="flex items-center gap-3">
-              <span class="text-3xl text-amber-400">🧮</span>
               <div>
                 <h2 class="text-2xl font-black text-amber-400 tracking-wider">MATH SAFARI RUSH</h2>
                 <p class="text-[10px] text-amber-500/80 uppercase">EDUCAPLAY MODULE — SPEED ARITHMETIC REACTION</p>
@@ -138,7 +137,6 @@ export function renderMemoryMatch(container, onClose) {
         <div class="relative bg-black border border-amber-500/40 p-6 text-white max-w-xl mx-auto font-mono-hud">
           <div class="flex justify-between items-center mb-6 border-b border-amber-500/40 pb-3">
             <div class="flex items-center gap-3">
-              <span class="text-3xl text-amber-400">🧠</span>
               <div>
                 <h2 class="text-2xl font-black text-amber-400 tracking-wider">MEMORY MATCH MANIA</h2>
                 <p class="text-[10px] text-amber-500/80 uppercase">EDUCAPLAY MODULE — PATTERN MATCHING</p>
@@ -157,7 +155,7 @@ export function renderMemoryMatch(container, onClose) {
             ${cards.map((icon, idx) => {
               const isFlipped = flipped.includes(idx) || matched.includes(idx);
               return `
-                <button class="memory-card-btn aspect-square text-[11px] leading-tight px-1 flex items-center justify-center font-bold transition border ${isFlipped ? 'bg-amber-950 border-amber-400 text-white' : 'bg-zinc-900 hover:bg-zinc-800 border-zinc-700 text-zinc-500'}" data-idx="${idx}">
+                <button class="memory-card-btn aspect-square text-[11px] leading-tight px-1 flex items-center justify-center font-bold transition border ${isFlipped ? 'bg-amber-950 border-amber-400 text-white' : 'bg-zinc-900 hover:bg-zinc-800 border-zinc-700 text-zinc-400'}" data-idx="${idx}">
                   ${isFlipped ? icon : '?'}
                 </button>
               `;
@@ -262,7 +260,6 @@ export function renderWordSearch(container, onClose) {
         <div class="relative bg-black border border-amber-500/40 p-6 text-white max-w-xl mx-auto font-mono-hud">
           <div class="flex justify-between items-center mb-4 border-b border-amber-500/40 pb-3">
             <div class="flex items-center gap-3">
-              <span class="text-3xl text-amber-400">🔤</span>
               <div>
                 <h2 class="text-2xl font-black text-amber-400 tracking-wider">WORD SEARCH QUEST</h2>
                 <p class="text-[10px] text-amber-500/80 uppercase">EDUCAPLAY MODULE — VOCABULARY MATRIX</p>

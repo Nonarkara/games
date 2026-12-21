@@ -46,13 +46,6 @@
       "scope": "file"
     },
     {
-      "key": "emoji-icons@js/games/adultMind.js",
-      "rule": "emoji-icons",
-      "file": "js/games/adultMind.js",
-      "severity": "P1",
-      "scope": "file"
-    },
-    {
       "key": "eyebrow-caps@css/styles.css",
       "rule": "eyebrow-caps",
       "file": "css/styles.css",
@@ -67,38 +60,10 @@
       "scope": "project"
     },
     {
-      "key": "generic-cta@js/games/eduGames.js",
-      "rule": "generic-cta",
-      "file": "js/games/eduGames.js",
-      "severity": "P2",
-      "scope": "file"
-    },
-    {
-      "key": "generic-cta@js/games/ngsAttentionSuite.js",
-      "rule": "generic-cta",
-      "file": "js/games/ngsAttentionSuite.js",
-      "severity": "P2",
-      "scope": "file"
-    },
-    {
       "key": "glass@css/tailwind.static.css",
       "rule": "glass",
       "file": "css/tailwind.static.css",
       "severity": "P1",
-      "scope": "file"
-    },
-    {
-      "key": "heavy-image@docs/hero-banner.png",
-      "rule": "heavy-image",
-      "file": "docs/hero-banner.png",
-      "severity": "P2",
-      "scope": "file"
-    },
-    {
-      "key": "hype-copy@js/scoreReadouts.js",
-      "rule": "hype-copy",
-      "file": "js/scoreReadouts.js",
-      "severity": "P2",
       "scope": "file"
     },
     {
@@ -119,34 +84,6 @@
       "key": "img-alt@js/scoreGate.test.mjs",
       "rule": "img-alt",
       "file": "js/scoreGate.test.mjs",
-      "severity": "P1",
-      "scope": "file"
-    },
-    {
-      "key": "low-contrast@css/styles.css",
-      "rule": "low-contrast",
-      "file": "css/styles.css",
-      "severity": "P1",
-      "scope": "file"
-    },
-    {
-      "key": "low-contrast@js/games/ngsNewTrainers.js",
-      "rule": "low-contrast",
-      "file": "js/games/ngsNewTrainers.js",
-      "severity": "P1",
-      "scope": "file"
-    },
-    {
-      "key": "purple-gradient@css/styles.css",
-      "rule": "purple-gradient",
-      "file": "css/styles.css",
-      "severity": "P0",
-      "scope": "file"
-    },
-    {
-      "key": "shadow-everything@css/styles.css",
-      "rule": "shadow-everything",
-      "file": "css/styles.css",
       "severity": "P1",
       "scope": "file"
     },

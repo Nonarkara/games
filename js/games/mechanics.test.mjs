@@ -4,7 +4,7 @@ import { applyToLMove, eyesMarkup, minimumToLMoves, prepareEyesTrial, TOL_CAPACI
 import { higherLowerScore, renderTwoTruths, rideTheBusScore } from './ngsDrinkingGames2.js';
 import { minesweeperScore } from './casualArcade.js';
 import { posnerScore } from './ngsAttentionSuite.js';
-import { goResult, whitePassesBack } from './go.js';
+import { goResult, undoToBlack, whitePassesBack } from './go.js';
 import { nBackSequence } from './ngsDailySuite.js';
 import { flankerPoints, goNoGoScore } from './trainerGames.js';
 import { reversiNext } from './ngsMindGym.js';
@@ -1282,6 +1282,12 @@ for (let game = 0; game < 200; game++) {
   const black = empty.map((row, r) => row.map((_, c) => r === 4 ? 'B' : null));
   assert.equal(whitePassesBack(black, 1), false, 'White plays on when behind');
   assert.equal(whitePassesBack(black, 2), true, 'the second pass always ends it');
+}
+// Undo once stopped on White's turn, so two passes from there handed Black the win.
+{
+  const history = [{ turn: 'B', id: 1 }, { turn: 'W', id: 2 }, { turn: 'B', id: 3 }, { turn: 'W', id: 4 }];
+  assert.equal(undoToBlack(history).id, 3, 'undo returns to your own last turn');
+  assert.equal(history.length, 2, 'and takes back both plies');
 }
 // Every verdict band has to be reachable, or the top one is a promise nobody can collect.
 // The toys score 0 or 1 and have no bands to climb.
