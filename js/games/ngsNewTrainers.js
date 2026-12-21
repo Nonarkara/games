@@ -14,7 +14,7 @@
 import { soundFx } from '../audio.js';
 import { showResult } from '../ui.js';
 
-const FRAME = 'relative bg-black border border-amber-500/40 p-6 text-white max-w-xl mx-auto font-mono-hud';
+const FRAME = 'stage-root relative text-white max-w-xl mx-auto font-mono-hud';
 
 /* ===========================================================================
  * 1. TRAIL MAKING TEST — Reitan 1958
@@ -60,14 +60,14 @@ export function renderTrailMaking(container, onClose) {
       const target = labels[targetIdx];
       container.innerHTML = `
         <div class="${FRAME}">
-          <div class="flex justify-between items-center mb-4 border-b border-amber-500/40 pb-3">
+          <div class="flex justify-between items-center mb-4">
             <div class="flex items-center gap-3">
-              <div><h2 class="text-xl font-black text-amber-400 tracking-wider">TRAIL MAKING — PART ${phase}</h2>
-              <p class="text-[10px] text-amber-500/80 uppercase">${phase === 'A' ? 'CLICK 1 → 2 → 3 → ... IN ORDER' : 'CLICK 1 → A → 2 → B → 3 → C ALTERNATING'}</p></div>
+              <div><h2 class="text-xl font-black text-amber-400 tracking-wider">Part ${phase}</h2>
+              <p class="stage-line">${phase === 'A' ? 'Click 1 → 2 → 3 → ... in order' : 'Click 1 → A → 2 → B → 3 → C alternating'}</p></div>
             </div>
             <button id="close-game-btn" class="axiom-close-btn" style="flex-shrink:0">✕ CLOSE</button>
           </div>
-          <div class="flex justify-between bg-zinc-950 border border-amber-500/40 p-3 mb-4 text-xs font-bold">
+          <div class="flex justify-between stage-hud">
             <div>TARGET: <span class="text-amber-400 text-base">${target}</span></div>
             <div>STEP: <span class="text-white text-base">${targetIdx + 1}/${labels.length}</span></div>
             <div>ERRORS: <span class="text-red-500 text-base">${errors}</span></div>
@@ -113,11 +113,11 @@ export function renderTrailMaking(container, onClose) {
     function renderPartIntro(next, prevTime) {
       container.innerHTML = `
         <div class="${FRAME}">
-          <div class="flex justify-between items-center mb-4 border-b border-amber-500/40 pb-3">
+          <div class="flex justify-between items-center mb-4">
             <div><h2 class="text-xl font-black text-amber-400 tracking-wider">PART A DONE — ${prevTime.toFixed(1)}s</h2></div>
           </div>
           <p class="text-zinc-200 text-sm mb-4">Part A complete in ${prevTime.toFixed(1)}s with ${errors} error${errors === 1 ? '' : 's'}. Part B alternates numbers and letters. Click continue when ready.</p>
-          <button id="tmt-continue" class="w-full py-4 bg-amber-500 text-black font-black tracking-widest text-sm hover:opacity-90">CONTINUE TO PART B →</button>
+          <button id="tmt-continue" class="w-full py-4 bg-amber-500 text-black font-black tracking-widest text-sm hover:opacity-90">Continue to part B →</button>
         </div>`;
       container.querySelector('#tmt-continue').onclick = () => start('B', prevTime);
     }
@@ -203,14 +203,13 @@ export function renderMentalRotation(container, onClose) {
       const remaining = TRIALS - trial;
       container.innerHTML = `
         <div class="${FRAME}">
-          <div class="flex justify-between items-center mb-4 border-b border-amber-500/40 pb-3">
+          <div class="flex justify-between items-center mb-4">
             <div class="flex items-center gap-3">
-              <div><h2 class="text-xl font-black text-amber-400 tracking-wider">MENTAL ROTATION</h2>
-              <p class="text-[10px] text-amber-500/80 uppercase">SAME = RIGHT IS ROTATED · MIRROR = RIGHT IS FLIPPED</p></div>
+              <div><p class="stage-line">Same: the right shape is rotated. Mirror: it is flipped</p></div>
             </div>
             <button id="close-game-btn" class="axiom-close-btn" style="flex-shrink:0">✕ CLOSE</button>
           </div>
-          <div class="flex justify-between bg-zinc-950 border border-amber-500/40 p-3 mb-4 text-xs font-bold">
+          <div class="flex justify-between stage-hud">
             <div>TRIAL: <span class="text-white text-base">${trial + 1}/${TRIALS}</span></div>
             <div>CORRECT: <span class="text-green-400 text-base">${correct}</span></div>
             <div>WRONG: <span class="text-red-500 text-base">${wrong}</span></div>
@@ -310,14 +309,13 @@ export function renderIowaGambling(container, onClose) {
       const remaining = TRIALS - trial;
       container.innerHTML = `
         <div class="${FRAME}">
-          <div class="flex justify-between items-center mb-4 border-b border-amber-500/40 pb-3">
+          <div class="flex justify-between items-center mb-4">
             <div class="flex items-center gap-3">
-              <div><h2 class="text-xl font-black text-amber-400 tracking-wider">IOWA GAMBLING TASK</h2>
-              <p class="text-[10px] text-amber-500/80 uppercase">40 TRIALS · SOME DECKS ARE BETTER THAN OTHERS · LEARN WHICH</p></div>
+              <div><p class="stage-line">40 trials. Some decks are better than others. Learn which</p></div>
             </div>
             <button id="close-game-btn" class="axiom-close-btn" style="flex-shrink:0">✕ CLOSE</button>
           </div>
-          <div class="flex justify-between bg-zinc-950 border border-amber-500/40 p-3 mb-4 text-xs font-bold">
+          <div class="flex justify-between stage-hud">
             <div>TRIAL: <span class="text-white text-base">${trial + 1}/${TRIALS}</span></div>
             <div>NET: <span class="${net >= 0 ? 'text-green-400' : 'text-red-500'} text-base">$${net.toLocaleString()}</span></div>
             <div>LEFT: <span class="text-amber-400 text-base">${remaining}</span></div>
@@ -329,15 +327,14 @@ export function renderIowaGambling(container, onClose) {
                 +$${lastResult.win}${lastResult.loss > 0 ? ' / -$' + lastResult.loss : ''}
                 <span class="text-zinc-400 text-sm">= ${lastResult.delta >= 0 ? '+' : ''}$${lastResult.delta}</span>
               </div>
-            </div>` : '<div class="bg-zinc-900 border border-amber-500/30 p-3 mb-4 text-center text-zinc-400 text-xs">PICK A DECK TO START</div>'}
+            </div>` : '<div class="bg-zinc-900 border border-amber-500/30 p-3 mb-4 text-center text-zinc-400 text-xs">Pick a deck to start</div>'}
           <div class="grid grid-cols-4 gap-2 mb-3">
             ${DECKS.map(d => `
               <button class="igt-deck py-8 border-2 font-black text-2xl" style="border-color:${d.color};color:${d.color}" data-deck="${d.id}">
                 ${d.id}
-                <div class="text-[10px] font-normal opacity-60">${counts[d.id]} picks</div>
+                <div class="note-text font-normal">${counts[d.id]} picks</div>
               </button>`).join('')}
           </div>
-          <div class="text-center text-zinc-400 text-[10px]">TWO DECKS ARE GOOD · TWO DECKS ARE BAD · FIGURE OUT WHICH</div>
         </div>`;
       container.querySelector('#close-game-btn').onclick = () => { clearTimeout(timer); onClose(); };
       container.querySelectorAll('.igt-deck').forEach(b => b.onclick = () => onPick(b.dataset.deck));

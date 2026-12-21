@@ -83,18 +83,17 @@ function renderStroopMode(container, onClose, { gameId, title, subtitle, hint, w
         ? 'border-color:#e6edf3;color:#e6edf3'
         : `border-color:${c.hex};color:${c.hex}`;
       container.innerHTML = `
-        <div class="relative bg-black border border-amber-500/40 p-4 sm:p-6 text-white max-w-xl mx-auto font-mono-hud">
-          <div class="flex justify-between items-center gap-2 mb-4 border-b border-amber-500/40 pb-3">
-            <div class="min-w-0"><h2 class="text-base sm:text-xl font-black text-amber-400 tracking-wider">${title}</h2><p class="text-[9px] text-amber-500/80 uppercase">${subtitle}</p></div>
+        <div class="stage-root relative text-white max-w-xl mx-auto font-mono-hud">
+          <div class="flex justify-between items-center gap-2 mb-4">
+            <div class="min-w-0"><p class="stage-line">${subtitle}</p></div>
             <button id="close-game-btn" class="axiom-close-btn" style="flex-shrink:0">CLOSE</button>
           </div>
-          <div class="flex justify-between bg-zinc-950 border border-amber-500/40 p-3 mb-6 text-xs font-bold">
+          <div class="flex justify-between stage-hud">
             <div>SCORE: <span class="text-white text-base">${score}</span></div>
             <div>ROUND: <span class="text-amber-400 text-base">${round + 1}</span></div>
             <div>LIVES: <span class="text-red-500 text-base">${Math.max(0, lives)}/3</span></div>
           </div>
           <div class="bg-zinc-900 border border-amber-500/60 p-5 sm:p-10 text-center mb-6">
-            <div class="text-amber-500 text-xs mb-3">${hint}</div>
             <div class="text-4xl sm:text-6xl font-black break-all mb-2" style="color:${current.ink.hex}">${current.word.name}</div>
           </div>
           <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
@@ -113,9 +112,7 @@ function renderStroopMode(container, onClose, { gameId, title, subtitle, hint, w
 export function renderStroop(container, onClose) {
   renderStroopMode(container, onClose, {
     gameId: 'stroop-match',
-    title: 'COLOUR MATCH',
-    subtitle: 'PICK THE INK COLOUR · IGNORE THE WORD',
-    hint: 'TAP THE COLOUR OF THE INK ↓',
+    subtitle: 'Pick the ink colour. Ignore the word',
     whiteAnswers: false
   });
 }
@@ -123,9 +120,7 @@ export function renderStroop(container, onClose) {
 export function renderStroopPro(container, onClose) {
   renderStroopMode(container, onClose, {
     gameId: 'stroop-match-pro',
-    title: 'COLOUR MATCH PRO',
-    subtitle: 'ALL ANSWERS WHITE · TAP THE INK COLOUR',
-    hint: 'TAP THE INK COLOUR · BUTTONS ARE WHITE ↓',
+    subtitle: 'All answers are white. Tap the ink colour',
     whiteAnswers: true
   });
 }
@@ -283,19 +278,18 @@ export function renderSimon(container, onClose) {
       else { accepting = false; soundFx.playGameOver(); showResult({ container, title:'SEQUENCE BROKEN', message:`Reached round ${round}.`, score:round-1, gameId:'simon-seq', onRestart:()=>start(), onClose }); }
     }
     container.innerHTML = `
-      <div class="relative bg-black border border-amber-500/40 p-6 text-white max-w-md mx-auto font-mono-hud">
-        <div class="flex justify-between items-center mb-4 border-b border-amber-500/40 pb-3">
-          <div><h2 class="text-xl font-black text-amber-400 tracking-wider">SIMON SEQUENCE</h2><p class="text-[10px] text-amber-500/80 uppercase">WATCH THE PADS · TAP THEM BACK IN ORDER</p></div>
+      <div class="stage-root relative text-white max-w-md mx-auto font-mono-hud">
+        <div class="flex justify-between items-center mb-4">
+          <div><p class="stage-line">Watch the pads. Tap them back in order</p></div>
           <button id="close-game-btn" class="axiom-close-btn" style="flex-shrink:0">✕ CLOSE</button>
         </div>
-        <div class="flex justify-between bg-zinc-950 border border-amber-500/40 p-3 mb-6 text-xs font-bold">
+        <div class="flex justify-between stage-hud">
           <div>ROUND: <span class="text-white text-base">${round}</span></div>
           <div>HIGH: <span class="text-amber-400 text-base">${StorageService.getHighScore('simon-seq')}</span></div>
         </div>
         <div class="grid grid-cols-2 gap-3 max-w-xs mx-auto">
           ${PADS.map((p,i) => `<button class="simon-pad aspect-square border-2" style="border-color:${p.hex};background:${p.hex}22;filter:brightness(0.6);transition:filter 0.1s" data-i="${i}"></button>`).join('')}
         </div>
-        <p class="text-[10px] text-zinc-400 text-center mt-4">WATCH THE PATTERN, THEN REPEAT IT</p>
       </div>`;
     container.querySelector('#close-game-btn').onclick = onClose;
     container.querySelectorAll('.simon-pad').forEach(b => b.onclick = () => tap(parseInt(b.dataset.i)));
@@ -322,23 +316,23 @@ export function renderAnagram(container, onClose) {
     }
     function render() {
       container.innerHTML = `
-        <div class="relative bg-black border border-amber-500/40 p-4 sm:p-6 text-white max-w-xl mx-auto font-mono-hud">
-          <div class="flex justify-between items-center gap-2 mb-4 border-b border-amber-500/40 pb-3">
-            <div class="min-w-0"><h2 class="text-base sm:text-xl font-black text-amber-400 tracking-wider">ANAGRAM SCRAMBLE</h2><p class="text-[9px] text-amber-500/80 uppercase">UNSCRAMBLE THE WORD</p></div>
+        <div class="stage-root relative text-white max-w-xl mx-auto font-mono-hud">
+          <div class="flex justify-between items-center gap-2 mb-4">
+            <div class="min-w-0"><p class="stage-line">Unscramble the word</p></div>
             <button id="close-game-btn" class="axiom-close-btn" style="flex-shrink:0">CLOSE</button>
           </div>
-          <div class="flex justify-between bg-zinc-950 border border-amber-500/40 p-3 mb-6 text-xs font-bold">
+          <div class="flex justify-between stage-hud">
             <div>SCORE: <span class="text-white text-base">${score}</span></div>
             <div>SOLVED: <span class="text-amber-400 text-base">${solved}</span></div>
             <div>TRIES: <span class="text-red-500 text-base">${attempts}</span></div>
           </div>
           <div class="bg-zinc-900 border border-amber-500/60 p-5 sm:p-10 text-center mb-6">
-            <div class="text-amber-500 text-xs mb-3">UNSCRAMBLE THESE LETTERS</div>
+            <div class="text-amber-500 text-xs mb-3">Unscramble these letters</div>
             <div class="text-3xl sm:text-5xl font-black tracking-[0.15em] sm:tracking-[0.3em] text-white break-all">${current.scrambled.toUpperCase()}</div>
           </div>
           <form id="anagram-form" class="flex flex-col sm:flex-row gap-2">
             <input id="anagram-input" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="type the word..." class="flex-1 bg-black border border-amber-500/60 px-4 py-3 text-lg text-amber-200 focus:outline-none focus:border-amber-400 font-mono uppercase tracking-widest" />
-            <button class="px-6 py-3 bg-amber-600 hover:bg-amber-500 text-black font-black text-sm uppercase">CHECK WORD</button>
+            <button class="px-6 py-3 bg-amber-500 hover:bg-amber-400 text-black font-black text-sm uppercase">Check word</button>
           </form>
         </div>`;
       container.querySelector('#close-game-btn').onclick = onClose;
@@ -367,17 +361,17 @@ export function renderPeriodicQuest(container, onClose) {
     function answer(n) { q++; if (n === current.el.n) { score += 10; soundFx.playCoin(); } else soundFx.playHit(); if (q>=max) return showResult({container,title:'SCIENCE COMPLETE',message:`${score}/${max*10} points.`,score,gameId:'periodic-quest',tone:'win',onRestart:()=>start(),onClose}); current = makeQ(); render(); }
     function render() {
       container.innerHTML = `
-        <div class="relative bg-black border border-amber-500/40 p-6 text-white max-w-xl mx-auto font-mono-hud">
-          <div class="flex justify-between items-center mb-4 border-b border-amber-500/40 pb-3">
-            <div><h2 class="text-xl font-black text-amber-400 tracking-wider">PERIODIC QUEST</h2><p class="text-[10px] text-amber-500/80 uppercase">CHEMISTRY — WHICH ELEMENT IS THIS?</p></div>
+        <div class="stage-root relative text-white max-w-xl mx-auto font-mono-hud">
+          <div class="flex justify-between items-center mb-4">
+            <div><p class="stage-line">Which element is this?</p></div>
             <button id="close-game-btn" class="axiom-close-btn" style="flex-shrink:0">✕ CLOSE</button>
           </div>
-          <div class="flex justify-between bg-zinc-950 border border-amber-500/40 p-3 mb-6 text-xs font-bold">
+          <div class="flex justify-between stage-hud">
             <div>SCORE: <span class="text-white text-base">${score}</span></div>
             <div>Q: <span class="text-amber-400 text-base">${q+1}/${max}</span></div>
             <div>HIGH: <span class="text-amber-400 text-base">${StorageService.getHighScore('periodic-quest')}</span></div>
           </div>
-          <div class="bg-zinc-900 border border-amber-500/60 p-10 text-center mb-6"><div class="text-amber-500 text-xs mb-3">ELEMENT #${current.el.a}</div><div class="text-7xl font-black text-white">${current.el.s}</div></div>
+          <div class="bg-zinc-900 border border-amber-500/60 p-10 text-center mb-6"><div class="text-amber-500 text-xs mb-3">Element #${current.el.a}</div><div class="text-7xl font-black text-white">${current.el.s}</div></div>
           <div class="grid grid-cols-2 gap-3">${current.options.map(o=>`<button class="pq-btn py-4 bg-zinc-900 hover:bg-amber-600 hover:text-black border border-amber-500/40 font-bold text-sm transition" data-n="${o.n}">${o.n}</button>`).join('')}</div>
         </div>`;
       container.querySelector('#close-game-btn').onclick = onClose;
@@ -397,17 +391,17 @@ export function renderCapitalQuiz(container, onClose) {
     function answer(c) { q++; if (c === current.item.c) { score += 10; soundFx.playCoin(); } else soundFx.playHit(); if (q>=max) { const passed = score >= 70; return showResult({container,title: passed ? 'GEO COMPLETE' : 'GEO ROUND',message:`${score}/${max*10} points.`,score,gameId:'capital-quiz',tone: passed ? 'win' : 'over',onRestart:()=>start(),onClose}); } current = makeQ(); render(); }
     function render() {
       container.innerHTML = `
-        <div class="relative bg-black border border-amber-500/40 p-6 text-white max-w-xl mx-auto font-mono-hud">
-          <div class="flex justify-between items-center mb-4 border-b border-amber-500/40 pb-3">
-            <div><h2 class="text-xl font-black text-amber-400 tracking-wider">CAPITAL QUEST</h2><p class="text-[10px] text-amber-500/80 uppercase">WORLD GEOGRAPHY — CAPITAL OF THIS COUNTRY?</p></div>
+        <div class="stage-root relative text-white max-w-xl mx-auto font-mono-hud">
+          <div class="flex justify-between items-center mb-4">
+            <div><p class="stage-line">Name the capital of this country</p></div>
             <button id="close-game-btn" class="axiom-close-btn" style="flex-shrink:0">✕ CLOSE</button>
           </div>
-          <div class="flex justify-between bg-zinc-950 border border-amber-500/40 p-3 mb-6 text-xs font-bold">
+          <div class="flex justify-between stage-hud">
             <div>SCORE: <span class="text-white text-base">${score}</span></div>
             <div>Q: <span class="text-amber-400 text-base">${q+1}/${max}</span></div>
             <div>HIGH: <span class="text-amber-400 text-base">${StorageService.getHighScore('capital-quiz')}</span></div>
           </div>
-          <div class="bg-zinc-900 border border-amber-500/60 p-10 text-center mb-6"><div class="text-amber-500 text-xs mb-3">WHAT IS THE CAPITAL OF</div><div class="text-4xl font-black text-white">${current.item.co}?</div></div>
+          <div class="bg-zinc-900 border border-amber-500/60 p-10 text-center mb-6"><div class="text-amber-500 text-xs mb-3">What is the capital of</div><div class="text-4xl font-black text-white">${current.item.co}?</div></div>
           <div class="grid grid-cols-2 gap-3">${current.options.map(o=>`<button class="cq-btn py-4 bg-zinc-900 hover:bg-amber-600 hover:text-black border border-amber-500/40 font-bold text-sm transition" data-c="${o.c}">${o.c}</button>`).join('')}</div>
         </div>`;
       container.querySelector('#close-game-btn').onclick = onClose;
@@ -434,17 +428,17 @@ export function renderNumberChain(container, onClose) {
     function answer(v) { q++; if (v === current.ans) { score += 10; soundFx.playCoin(); } else soundFx.playHit(); if (q>=max) return showResult({container,title:'PATTERN COMPLETE',message:`${score}/${max*10} points.`,score,gameId:'number-chain',tone:'win',onRestart:()=>start(),onClose}); current = makeQ(); render(); }
     function render() {
       container.innerHTML = `
-        <div class="relative bg-black border border-amber-500/40 p-6 text-white max-w-xl mx-auto font-mono-hud">
-          <div class="flex justify-between items-center mb-4 border-b border-amber-500/40 pb-3">
-            <div><h2 class="text-xl font-black text-amber-400 tracking-wider">NUMBER CHAIN</h2><p class="text-[10px] text-amber-500/80 uppercase">NUMERICAL REASONING — FIND THE NEXT NUMBER</p></div>
+        <div class="stage-root relative text-white max-w-xl mx-auto font-mono-hud">
+          <div class="flex justify-between items-center mb-4">
+            <div><p class="stage-line">Find the next number</p></div>
             <button id="close-game-btn" class="axiom-close-btn" style="flex-shrink:0">✕ CLOSE</button>
           </div>
-          <div class="flex justify-between bg-zinc-950 border border-amber-500/40 p-3 mb-6 text-xs font-bold">
+          <div class="flex justify-between stage-hud">
             <div>SCORE: <span class="text-white text-base">${score}</span></div>
             <div>Q: <span class="text-amber-400 text-base">${q+1}/${max}</span></div>
             <div>HIGH: <span class="text-amber-400 text-base">${StorageService.getHighScore('number-chain')}</span></div>
           </div>
-          <div class="bg-zinc-900 border border-amber-500/60 p-10 text-center mb-6"><div class="text-amber-500 text-xs mb-3">WHAT COMES NEXT?</div><div class="text-3xl font-black tracking-widest text-white">${current.seq.join(' · ')} · <span class="text-amber-500">?</span></div></div>
+          <div class="bg-zinc-900 border border-amber-500/60 p-10 text-center mb-6"><div class="text-amber-500 text-xs mb-3">What comes next?</div><div class="text-3xl font-black tracking-widest text-white">${current.seq.join(' · ')} · <span class="text-amber-500">?</span></div></div>
           <div class="grid grid-cols-4 gap-3">${current.options.map(o=>`<button class="nc-btn py-5 bg-zinc-900 hover:bg-amber-600 hover:text-black border border-amber-500/40 font-bold text-xl transition" data-v="${o}">${o}</button>`).join('')}</div>
         </div>`;
       container.querySelector('#close-game-btn').onclick = onClose;
@@ -470,20 +464,20 @@ export function renderTowerHanoi(container, onClose) {
     function dc(s) { return ['#f59e0b','#22c55e','#3b82f6','#a855f7','#ef4444'][(s-1)%5]; }
     function render() {
       container.innerHTML = `
-        <div class="relative bg-black border border-amber-500/40 p-6 text-white max-w-xl mx-auto font-mono-hud">
-          <div class="flex justify-between items-center mb-4 border-b border-amber-500/40 pb-3">
-            <div><h2 class="text-xl font-black text-amber-400 tracking-wider">TOWER OF HANOI</h2><p class="text-[10px] text-amber-500/80 uppercase">PLANNING & LOGIC — MOVE ALL DISKS TO PEG 3</p></div>
+        <div class="stage-root relative text-white max-w-xl mx-auto font-mono-hud">
+          <div class="flex justify-between items-center mb-4">
+            <div><p class="stage-line">Move every disk to peg 3</p></div>
             <button id="close-game-btn" class="axiom-close-btn" style="flex-shrink:0">✕ CLOSE</button>
           </div>
-          <div class="flex justify-between bg-zinc-950 border border-amber-500/40 p-3 mb-6 text-xs font-bold">
+          <div class="flex justify-between stage-hud">
             <div>MOVES: <span class="text-white text-base">${moves}</span></div>
             <div>OPTIMAL: <span class="text-amber-400 text-base">${minMoves}</span></div>
             <div>HIGH: <span class="text-amber-400 text-base">${StorageService.getHighScore('tower-hanoi')}</span></div>
           </div>
           <div class="grid grid-cols-3 gap-3 bg-zinc-900 border border-amber-500/40 p-6 mb-4" style="min-height:220px">
-            ${pegs.map((peg,pi)=>`<button class="hanoi-peg flex flex-col-reverse items-center justify-start relative pb-1 ${selected===pi?'bg-amber-950':'hover:bg-zinc-800'} transition" data-p="${pi}"><div class="absolute bottom-1 w-1 h-32 bg-amber-500/30"></div>${peg.map(s=>`<div class="z-10 h-7 flex items-center justify-center text-[10px] font-black mb-1 border" style="width:${30+s*28}px;background:${dc(s)}22;border-color:${dc(s)};color:${dc(s)}">${s}</div>`).join('')}</button>`).join('')}
+            ${pegs.map((peg,pi)=>`<button class="hanoi-peg flex flex-col-reverse items-center justify-start relative pb-1 ${selected===pi?'bg-amber-950':'hover:bg-zinc-800'} transition" data-p="${pi}"><div class="absolute bottom-1 w-1 h-32 bg-amber-500/30"></div>${peg.map(s=>`<div class="z-10 h-7 flex items-center justify-center note-text font-black mb-1 border" style="width:${30+s*28}px;background:${dc(s)}22;border-color:${dc(s)};color:${dc(s)}">${s}</div>`).join('')}</button>`).join('')}
           </div>
-          <p class="text-[10px] text-zinc-400 text-center">CLICK PEG TO SELECT, THEN TARGET · LARGER CAN'T GO ON SMALLER</p>
+          <p class="note-text text-zinc-400 text-center">Click peg to select, then target · Larger can't go on smaller</p>
         </div>`;
       container.querySelector('#close-game-btn').onclick = onClose;
       container.querySelectorAll('.hanoi-peg').forEach(b => b.onclick = () => clickPeg(parseInt(b.dataset.p)));
@@ -516,26 +510,26 @@ export function renderWordBuilder(container, onClose) {
     function endGame() { over = true; clearInterval(timer); showResult({ container, title:'TIME UP', message:`Found ${found.length} words.`, score, gameId:'word-builder', tone:'win', onRestart:()=>start(), onClose }); }
     function render() {
       container.innerHTML = `
-        <div class="relative bg-black border border-amber-500/40 p-4 sm:p-6 text-white max-w-xl mx-auto font-mono-hud">
-          <div class="flex justify-between items-center gap-2 mb-4 border-b border-amber-500/40 pb-3">
-            <div class="min-w-0"><h2 class="text-base sm:text-xl font-black text-amber-400 tracking-wider">WORD BUILDER</h2><p class="text-[9px] text-amber-500/80 uppercase">BUILD WORDS FROM 7 TILES · 60S</p></div>
+        <div class="stage-root relative text-white max-w-xl mx-auto font-mono-hud">
+          <div class="flex justify-between items-center gap-2 mb-4">
+            <div class="min-w-0"><p class="stage-line">Build words from 7 tiles in 60 seconds</p></div>
             <button id="close-game-btn" class="axiom-close-btn" style="flex-shrink:0">CLOSE</button>
           </div>
-          <div class="flex justify-between bg-zinc-950 border border-amber-500/40 p-3 mb-6 text-xs font-bold">
+          <div class="flex justify-between stage-hud">
             <div>SCORE: <span class="text-white text-base">${score}</span></div>
             <div>WORDS: <span class="text-amber-400 text-base">${found.length}</span></div>
             <div>TIME: <span id="wb-time" class="text-amber-400 text-base">${timeLeft}s</span></div>
           </div>
           <div class="bg-zinc-900 border border-amber-500/60 p-6 mb-6 text-center">
-            <div class="text-amber-500 text-xs mb-3">YOUR LETTER TILES</div>
+            <div class="text-amber-500 text-xs mb-3">Your letter tiles</div>
             <div class="flex justify-center gap-2 flex-wrap">${tiles.map(t=>`<div class="w-12 h-12 bg-black border-2 border-amber-500 flex items-center justify-center text-2xl font-black text-white">${t}</div>`).join('')}</div>
           </div>
           <form id="wb-form" class="flex flex-col sm:flex-row gap-2 mb-4">
             <input id="wb-input" type="text" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" placeholder="type a word..." class="flex-1 bg-black border border-amber-500/60 px-4 py-3 text-lg text-amber-200 focus:outline-none focus:border-amber-400 font-mono uppercase tracking-widest" />
-            <button class="px-6 py-3 bg-amber-600 hover:bg-amber-500 text-black font-black text-sm uppercase">ADD WORD</button>
+            <button class="px-6 py-3 bg-amber-500 hover:bg-amber-400 text-black font-black text-sm uppercase">Add word</button>
           </form>
-          <div class="text-xs text-zinc-400 mb-1">FOUND WORDS:</div>
-          <div class="flex flex-wrap gap-1 min-h-[28px]">${found.map(w=>`<span class="text-[10px] bg-emerald-900 text-emerald-200 px-2 py-0.5 border border-emerald-600">${w}</span>`).join('') || '<span class="text-zinc-700 text-xs">none yet</span>'}</div>
+          <div class="text-xs text-zinc-400 mb-1">Found words:</div>
+          <div class="flex flex-wrap gap-1 min-h-[28px]">${found.map(w=>`<span class="note-text bg-emerald-900 text-emerald-200 px-2 py-0.5 border border-emerald-600">${w}</span>`).join('') || '<span class="text-zinc-400 text-xs">none yet</span>'}</div>
         </div>`;
       container.querySelector('#close-game-btn').onclick = () => { clearInterval(timer); onClose(); };
       const input = container.querySelector('#wb-input'); input.focus();

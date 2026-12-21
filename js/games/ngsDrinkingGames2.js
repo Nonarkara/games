@@ -16,7 +16,7 @@
 import { soundFx } from '../audio.js';
 import { showResult } from '../ui.js';
 
-const FRAME = 'relative bg-black border border-amber-500/40 p-6 text-white max-w-xl mx-auto font-mono-hud';
+const FRAME = 'stage-root relative text-white max-w-xl mx-auto font-mono-hud';
 
 /* ===========================================================================
  * 1. RIDE THE BUS — the canonical 4-phase card game
@@ -62,14 +62,13 @@ export function renderRideTheBus(container, onClose) {
       const red = card.color === 'red';
       container.innerHTML = `
         <div class="${FRAME}">
-          <div class="flex justify-between items-center mb-4 border-b border-amber-500/40 pb-3">
+          <div class="flex justify-between items-center mb-4">
             <div class="flex items-center gap-3">
-              <div><h2 class="text-xl font-black text-amber-400 tracking-wider">RIDE THE BUS</h2>
-              <p class="text-[10px] text-amber-500/80 uppercase">PHASE ${phase + 1} / 4 · ${ph.name}</p></div>
+              <div><p class="stage-line">Guess the next card. A miss means a drink</p></div>
             </div>
             <button id="close-game-btn" class="axiom-close-btn" style="flex-shrink:0">✕ CLOSE</button>
           </div>
-          <div class="flex justify-between bg-zinc-950 border border-amber-500/40 p-3 mb-4 text-xs font-bold">
+          <div class="flex justify-between stage-hud">
             <div>STREAK: <span class="text-amber-400 text-base">${streak}</span></div>
             <div>DRINKS: <span class="text-red-500 text-base">${drinks}</span></div>
             <div>PHASE: <span class="text-white text-base">${phase + 1}/4</span></div>
@@ -207,6 +206,8 @@ const POWER_HOUR_PROMPTS = [
   'Take a sip',
   'Take a sip',
   'Take a sip',
+  'Take a sip',
+  'Take a sip',
   'Take a sip — you survived Power Hour'
 ];
 
@@ -248,24 +249,23 @@ export function renderPowerHour(container, onClose) {
       const min = minute + 1;
       container.innerHTML = `
         <div class="${FRAME}">
-          <div class="flex justify-between items-center mb-4 border-b border-amber-500/40 pb-3">
+          <div class="flex justify-between items-center mb-4">
             <div class="flex items-center gap-3">
-              <div><h2 class="text-xl font-black text-amber-400 tracking-wider">POWER HOUR</h2>
-              <p class="text-[10px] text-amber-500/80 uppercase">60 PROMPTS · 60 MINUTES · 60 SIPS</p></div>
+              <div><p class="stage-line">60 prompts. 60 minutes. 60 sips</p></div>
             </div>
             <button id="close-game-btn" class="axiom-close-btn" style="flex-shrink:0">✕ CLOSE</button>
           </div>
-          <div class="flex justify-between items-center bg-zinc-950 border border-amber-500/40 p-3 mb-4 text-xs font-bold">
+          <div class="flex justify-between items-center stage-hud">
             <div>MINUTE: <span class="text-amber-400 text-base">${min}/${totalMinutes}</span></div>
             <div>DRINKS: <span class="text-red-500 text-base">${min}</span></div>
-            <button id="ph-auto" style="border:1px solid rgba(245,158,11,0.5);color:#f59e0b;font-size:10px;font-weight:700;padding:10px 14px">${auto ? 'CLOCK ON · <span id=\'ph-clock\'>60s</span>' : 'START CLOCK'}</button>
+            <button id="ph-auto" style="border:1px solid rgba(245,158,11,0.5);color:#f59e0b;font-size:12px;font-weight:700;padding:10px 14px">${auto ? 'Clock on · <span id=\'ph-clock\'>60s</span>' : 'Start clock'}</button>
           </div>
           <div class="bg-amber-500/10 border-2 border-amber-500 p-10 mb-4 text-center" style="min-height:200px">
             <div class="text-zinc-400 text-xs mb-3">MINUTE ${min} OF ${totalMinutes}</div>
             <div class="text-amber-400 text-3xl font-black leading-tight">${prompt}</div>
           </div>
           <button id="ph-next" class="w-full py-4 bg-amber-500 text-black font-black tracking-widest text-sm hover:opacity-90">
-            ${min >= totalMinutes ? 'FINISH' : 'NEXT MINUTE →'}
+            ${min >= totalMinutes ? 'FINISH' : 'Next minute →'}
           </button>
         </div>`;
       container.querySelector('#close-game-btn').onclick = () => { stopClock(); onClose(); };
@@ -322,20 +322,19 @@ export function renderBuzz(container, onClose) {
     function render(note) {
       container.innerHTML = `
         <div class="${FRAME}">
-          <div class="flex justify-between items-center mb-4 border-b border-amber-500/40 pb-3">
+          <div class="flex justify-between items-center mb-4">
             <div class="flex items-center gap-3">
-              <div><h2 class="text-xl font-black text-amber-400 tracking-wider">BUZZ (21)</h2>
-              <p class="text-[10px] text-amber-500/80 uppercase">COUNT TO 21 · +1 +2 OR +3 · WHOEVER SAYS 21 DRINKS</p></div>
+              <div><p class="stage-line">Count to 21. +1 +2 or +3. Whoever says 21 drinks</p></div>
             </div>
             <button id="close-game-btn" class="axiom-close-btn" style="flex-shrink:0">✕ CLOSE</button>
           </div>
-          <div class="flex justify-between bg-zinc-950 border border-amber-500/40 p-3 mb-4 text-xs font-bold">
+          <div class="flex justify-between stage-hud">
             <div>CURRENT: <span class="text-amber-400 text-4xl font-black">${current}</span></div>
             <div>TARGET: <span class="text-red-500 text-base">21</span></div>
             <div>ROUNDS: <span class="text-white text-base">${rounds}</span></div>
           </div>
           ${note ? `<div class="bg-zinc-900 border border-amber-500/60 p-3 mb-4 text-center text-amber-400">${note}</div>` : ''}
-          <div class="text-zinc-200 text-sm mb-3 text-center">YOUR TURN — PICK +1, +2, OR +3</div>
+          <div class="text-zinc-200 text-sm mb-3 text-center">Your turn — pick +1, +2, or +3</div>
           <div class="grid grid-cols-3 gap-3">
             <button class="buzz-opt py-6 border-2 border-amber-500 text-amber-400 font-black text-3xl hover:bg-amber-500 hover:text-black" data-advance="1">+1</button>
             <button class="buzz-opt py-6 border-2 border-amber-500 text-amber-400 font-black text-3xl hover:bg-amber-500 hover:text-black" data-advance="2">+2</button>
@@ -451,14 +450,13 @@ export function renderTruthOrDare(container, onClose) {
       const isTruth = kind === 'TRUTH';
       container.innerHTML = `
         <div class="${FRAME}">
-          <div class="flex justify-between items-center mb-4 border-b border-amber-500/40 pb-3">
+          <div class="flex justify-between items-center mb-4">
             <div class="flex items-center gap-3">
-              <div><h2 class="text-xl font-black text-amber-400 tracking-wider">TRUTH OR DARE</h2>
-              <p class="text-[10px] text-amber-500/80 uppercase">18+ · ANSWER OR DRINK</p></div>
+              <div><p class="stage-line">18+. Answer or drink</p></div>
             </div>
             <button id="close-game-btn" class="axiom-close-btn" style="flex-shrink:0">✕ CLOSE</button>
           </div>
-          <div class="flex justify-between bg-zinc-950 border border-amber-500/40 p-3 mb-4 text-xs font-bold">
+          <div class="flex justify-between stage-hud">
             <div>ROUND: <span class="text-amber-400 text-base">${round}</span></div>
             <div>KIND: <span class="text-${isTruth ? 'green' : 'red'}-400 text-base">${kind}</span></div>
           </div>
@@ -470,7 +468,7 @@ export function renderTruthOrDare(container, onClose) {
             <button id="tod-did" class="py-5 border-2 border-green-500 text-green-400 font-black tracking-widest text-base hover:bg-green-500 hover:text-black">DID IT</button>
             <button id="tod-drink" class="py-5 border-2 border-red-500 text-red-400 font-black tracking-widest text-base hover:bg-red-500 hover:text-black">DRINK</button>
           </div>
-          <button id="tod-next" class="w-full mt-3 py-3 bg-amber-500 text-black font-black tracking-widest text-sm hover:opacity-90">NEXT ROUND →</button>
+          <button id="tod-next" class="w-full mt-3 py-3 bg-amber-500 text-black font-black tracking-widest text-sm hover:opacity-90">Next round →</button>
         </div>`;
       container.querySelector('#close-game-btn').onclick = () => { clearTimeout(timer); onClose(); };
       container.querySelector('#tod-did').onclick = () => { soundFx.playCoin(); };
@@ -509,20 +507,19 @@ export function renderHigherLower(container, onClose) {
       const red = card.color === 'red';
       container.innerHTML = `
         <div class="${FRAME}">
-          <div class="flex justify-between items-center mb-4 border-b border-amber-500/40 pb-3">
+          <div class="flex justify-between items-center mb-4">
             <div class="flex items-center gap-3">
-              <div><h2 class="text-xl font-black text-amber-400 tracking-wider">HIGHER OR LOWER</h2>
-              <p class="text-[10px] text-amber-500/80 uppercase">KEEP THE STREAK · FIVE MISSES END THE ROUND</p></div>
+              <div><p class="stage-line">Keep the streak. Five misses end the round</p></div>
             </div>
             <button id="close-game-btn" class="axiom-close-btn" style="flex-shrink:0">✕ CLOSE</button>
           </div>
-          <div class="flex justify-between bg-zinc-950 border border-amber-500/40 p-3 mb-4 text-xs font-bold">
+          <div class="flex justify-between stage-hud">
             <div>STREAK: <span class="text-amber-400 text-base">${streak}</span></div>
             <div>BEST: <span class="text-amber-400 text-base">${best}</span></div>
             <div>MISSES: <span class="text-red-500 text-base">${misses}/5</span></div>
           </div>
           <div class="bg-zinc-900 border-2 ${red ? 'border-red-500' : 'border-white'} p-8 mb-4 text-center" style="min-height:180px">
-            <div class="text-zinc-400 text-xs mb-3">CURRENT CARD</div>
+            <div class="text-zinc-400 text-xs mb-3">Current card</div>
             <div class="text-7xl font-black ${red ? 'text-red-500' : 'text-white'}">${card.rank}</div>
             <div class="text-2xl ${red ? 'text-red-500' : 'text-white'}">${card.suit}</div>
           </div>
@@ -643,14 +640,13 @@ export function renderTwoTruths(container, onClose) {
     function render() {
       container.innerHTML = `
         <div class="${FRAME}">
-          <div class="flex justify-between items-center mb-4 border-b border-amber-500/40 pb-3">
+          <div class="flex justify-between items-center mb-4">
             <div class="flex items-center gap-3">
-              <div><h2 class="text-xl font-black text-amber-400 tracking-wider">2 TRUTHS & A LIE</h2>
-              <p class="text-[10px] text-amber-500/80 uppercase">GROUP VOTES · THE LIE WINS THE ROUND</p></div>
+              <div><p class="stage-line">Group votes. The lie wins the round</p></div>
             </div>
             <button id="close-game-btn" class="axiom-close-btn" style="flex-shrink:0">✕ CLOSE</button>
           </div>
-          <div class="flex justify-between bg-zinc-950 border border-amber-500/40 p-3 mb-4 text-xs font-bold">
+          <div class="flex justify-between stage-hud">
             <div>ROUND: <span class="text-amber-400 text-base">${round + 1}</span></div>
             <div>CORRECT VOTES: <span class="text-green-400 text-base">${correct}</span></div>
           </div>
@@ -667,7 +663,7 @@ export function renderTwoTruths(container, onClose) {
               </button>
             `).join('')}
           </div>
-          ${!revealed ? `<button id="ttl-reveal" class="w-full py-4 bg-amber-500 text-black font-black tracking-widest text-sm hover:opacity-90">REVEAL THE LIE</button>` : `<button id="ttl-next" class="w-full py-4 bg-amber-500 text-black font-black tracking-widest text-sm hover:opacity-90">${round + 1 >= 5 ? 'END GAME' : 'NEXT ROUND →'}</button>`}
+          ${!revealed ? `<button id="ttl-reveal" class="w-full py-4 bg-amber-500 text-black font-black tracking-widest text-sm hover:opacity-90">Reveal the lie</button>` : `<button id="ttl-next" class="w-full py-4 bg-amber-500 text-black font-black tracking-widest text-sm hover:opacity-90">${round + 1 >= 5 ? 'End game' : 'Next round →'}</button>`}
         </div>`;
       container.querySelector('#close-game-btn').onclick = () => { clearTimeout(timer); onClose(); };
       container.querySelectorAll('.ttl-opt').forEach(b => b.onclick = () => { vote = parseInt(b.dataset.idx, 10); render(); });

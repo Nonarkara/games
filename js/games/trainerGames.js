@@ -16,7 +16,7 @@ import { nBackSequence } from './ngsDailySuite.js';
 import { soundFx } from '../audio.js';
 import { ScopedKeyboard, showResult, attachReady } from '../ui.js';
 
-const FRAME = 'relative bg-black border border-amber-500/40 p-6 text-white max-w-xl mx-auto font-mono-hud';
+const FRAME = 'stage-root relative text-white max-w-xl mx-auto font-mono-hud';
 
 /* ===========================================================================
  * 1. DUAL N-BACK — position + letter, 2-back
@@ -38,21 +38,20 @@ export function renderDualNBack(container, onClose) {
 
     container.innerHTML = `
       <div class="${FRAME}">
-        <div class="flex justify-between items-center mb-4 border-b border-amber-500/40 pb-3">
+        <div class="flex justify-between items-center mb-4">
           <div class="flex items-center gap-3">
             <div>
-              <h2 class="text-2xl font-black text-amber-400 tracking-wider">DUAL N-BACK</h2>
-              <p class="text-[10px] text-amber-500/80 uppercase">The square and the letter · tap if either matches two turns ago</p>
+              <p class="stage-line">The square and the letter · tap if either matches two turns ago</p>
             </div>
           </div>
           <button id="close-game-btn" class="axiom-close-btn" style="flex-shrink:0">✕ CLOSE</button>
         </div>
 
-        <div class="text-amber-500/80 text-[10px] uppercase text-center mb-3">
+        <div class="stage-line text-center mb-3">
           Watch the lit square and the letter. If either matches two turns ago, tap that button. Both can match at once.
         </div>
 
-        <div class="flex justify-between items-center bg-zinc-950 border border-amber-500/40 p-3 mb-4 text-xs font-bold">
+        <div class="flex justify-between items-center stage-hud">
           <div>TRIAL <span id="nb-trial" class="text-white">0</span> / ${TRIALS}</div>
           <div>SCORE <span id="nb-score" class="text-amber-400">0</span></div>
         </div>
@@ -151,21 +150,20 @@ export function renderSchulteTable(container, onClose) {
 
     container.innerHTML = `
       <div class="${FRAME}">
-        <div class="flex justify-between items-center mb-4 border-b border-amber-500/40 pb-3">
+        <div class="flex justify-between items-center mb-4">
           <div class="flex items-center gap-3">
             <div>
-              <h2 class="text-2xl font-black text-amber-400 tracking-wider">SCHULTE TABLE</h2>
-              <p class="text-[10px] text-amber-500/80 uppercase">Tap 1 to 25 in order · keep your eyes near the middle</p>
+              <p class="stage-line">Tap 1 to 25 in order · keep your eyes near the middle</p>
             </div>
           </div>
           <button id="close-game-btn" class="axiom-close-btn" style="flex-shrink:0">✕ CLOSE</button>
         </div>
 
-        <div class="text-amber-500/80 text-[10px] uppercase text-center mb-3">
+        <div class="stage-line text-center mb-3">
           Tap 1 → 25 in order. Keep your eyes near the middle. Let the sides of the grid come to you.
         </div>
 
-        <div class="flex justify-between items-center bg-zinc-950 border border-amber-500/40 p-3 mb-4 text-xs font-bold">
+        <div class="flex justify-between items-center stage-hud">
           <div>FIND <span id="sch-next" class="text-amber-400 text-base">1</span></div>
           <div><span id="sch-time" class="text-white text-base">0.0</span>s</div>
           <div>ERRORS <span id="sch-err" class="text-white">0</span></div>
@@ -236,21 +234,20 @@ export function renderAimTrainer(container, onClose) {
 
     container.innerHTML = `
       <div class="${FRAME}">
-        <div class="flex justify-between items-center mb-4 border-b border-amber-500/40 pb-3">
+        <div class="flex justify-between items-center mb-4">
           <div class="flex items-center gap-3">
             <div>
-              <h2 class="text-2xl font-black text-amber-400 tracking-wider">AIM TRAINER</h2>
-              <p class="text-[10px] text-amber-500/80 uppercase">Hand-eye speed drill · 30 seconds</p>
+              <p class="stage-line">Hit each target before it moves. 30 seconds</p>
             </div>
           </div>
           <button id="close-game-btn" class="axiom-close-btn" style="flex-shrink:0">✕ CLOSE</button>
         </div>
 
-        <div class="text-amber-500/80 text-[10px] uppercase text-center mb-3">
+        <div class="stage-line text-center mb-3">
           Hit the orange target as fast as it appears. Empty clicks cost points. 30 seconds on the clock.
         </div>
 
-        <div class="flex justify-between items-center bg-zinc-950 border border-amber-500/40 p-3 mb-4 text-xs font-bold">
+        <div class="flex justify-between items-center stage-hud">
           <div>SCORE <span id="aim-score" class="text-amber-400 text-base">0</span></div>
           <div><span id="aim-time" class="text-white text-base">${DURATION}</span>s</div>
           <div>AVG <span id="aim-avg" class="text-white">—</span></div>
@@ -350,17 +347,16 @@ export function renderGoNoGo(container, onClose) {
 
     container.innerHTML = `
       <div class="${FRAME}">
-        <div class="flex justify-between items-center mb-4 border-b border-amber-500/40 pb-3">
+        <div class="flex justify-between items-center mb-4">
           <div>
-            <h2 class="text-2xl font-black text-amber-400 tracking-wider">GO / NO-GO</h2>
-            <p class="text-[10px] text-amber-500/80 uppercase">Tap GO · stay still on NOGO</p>
+            <p class="stage-line">Tap GO · stay still on NOGO</p>
           </div>
           <button id="close-game-btn" class="axiom-close-btn" style="flex-shrink:0">✕ CLOSE</button>
         </div>
-        <div class="text-amber-500/80 text-[10px] uppercase text-center mb-3">
+        <div class="stage-line text-center mb-3">
           Tap GO. Stay still on NOGO. A tap on NOGO costs more than a slow GO.
         </div>
-        <div class="flex justify-between items-center bg-zinc-950 border border-amber-500/40 p-3 mb-4 text-xs font-bold">
+        <div class="flex justify-between items-center stage-hud">
           <div>TRIAL <span id="gng-trial" class="text-white">0</span> / ${TRIALS}</div>
           <div>HITS <span id="gng-hits" class="text-amber-400">0</span></div>
           <div>EARLY <span id="gng-fa" class="text-white">0</span></div>
@@ -461,17 +457,16 @@ export function renderDigitSpan(container, onClose) {
 
     container.innerHTML = `
       <div class="${FRAME}">
-        <div class="flex justify-between items-center mb-4 border-b border-amber-500/40 pb-3">
+        <div class="flex justify-between items-center mb-4">
           <div>
-            <h2 class="text-2xl font-black text-amber-400 tracking-wider">DIGIT SPAN</h2>
-            <p class="text-[10px] text-amber-500/80 uppercase">Watch the numbers · type them back in order</p>
+            <p class="stage-line">Watch the numbers · type them back in order</p>
           </div>
           <button id="close-game-btn" class="axiom-close-btn" style="flex-shrink:0">✕ CLOSE</button>
         </div>
-        <div class="text-amber-500/80 text-[10px] uppercase text-center mb-3">
+        <div class="stage-line text-center mb-3">
           Watch the numbers. When they clear, type them back in the same order. Each win adds one digit.
         </div>
-        <div class="flex justify-between items-center bg-zinc-950 border border-amber-500/40 p-3 mb-4 text-xs font-bold">
+        <div class="flex justify-between items-center stage-hud">
           <div>SPAN <span id="ds-span" class="text-amber-400 text-base">3</span></div>
           <div>SCORE <span id="ds-score" class="text-white">0</span></div>
           <div>LIVES <span id="ds-lives" class="text-white">3</span></div>
@@ -613,14 +608,13 @@ export function renderMentalMath(container, onClose) {
 
     container.innerHTML = `
       <div class="${FRAME}">
-        <div class="flex justify-between items-center mb-4 border-b border-amber-500/40 pb-3">
+        <div class="flex justify-between items-center mb-4">
           <div>
-            <h2 class="text-2xl font-black text-amber-400 tracking-wider">MENTAL MATH</h2>
-            <p class="text-[10px] text-amber-500/80 uppercase">Arithmetic fluency · 45-second sprint</p>
+            <p class="stage-line">Solve as many as you can in 45 seconds</p>
           </div>
           <button id="close-game-btn" class="axiom-close-btn" style="flex-shrink:0">✕ CLOSE</button>
         </div>
-        <div class="flex justify-between items-center bg-zinc-950 border border-amber-500/40 p-3 mb-4 text-xs font-bold">
+        <div class="flex justify-between items-center stage-hud">
           <div>SCORE <span id="mm-score" class="text-amber-400 text-base">0</span></div>
           <div><span id="mm-time" class="text-white text-base">${DURATION}</span>s</div>
           <div>OK <span id="mm-ok" class="text-white">0</span> · X <span id="mm-bad" class="text-white">0</span></div>
@@ -731,17 +725,16 @@ export function renderVisualSearch(container, onClose) {
 
       container.innerHTML = `
         <div class="${FRAME}">
-          <div class="flex justify-between items-center mb-4 border-b border-amber-500/40 pb-3">
+          <div class="flex justify-between items-center mb-4">
             <div>
-              <h2 class="text-2xl font-black text-amber-400 tracking-wider">VISUAL SEARCH</h2>
-              <p class="text-[10px] text-amber-500/80 uppercase">Selective attention · Green &amp; Bavelier paradigm</p>
+              <p class="stage-line">Find the odd rotated letter · Green &amp; Bavelier</p>
             </div>
             <button id="close-game-btn" class="axiom-close-btn" style="flex-shrink:0">✕ CLOSE</button>
           </div>
-          <div class="text-amber-500/80 text-[10px] uppercase text-center mb-3">
+          <div class="stage-line text-center mb-3">
             Find the odd letter — the one rotated differently from the rest. Distractors grow each round.
           </div>
-          <div class="flex justify-between items-center bg-zinc-950 border border-amber-500/40 p-3 mb-4 text-xs font-bold">
+          <div class="flex justify-between items-center stage-hud">
             <div>ROUND <span class="text-white">${round}</span> / ${ROUNDS}</div>
             <div>SCORE <span id="vs-score" class="text-amber-400">${score}</span></div>
             <div>AVG <span id="vs-avg" class="text-white">${reactions.length ? Math.round(reactions.reduce((a,b)=>a+b,0)/reactions.length) : '—'}ms</span></div>
@@ -799,21 +792,20 @@ export function renderCorsiBlocks(container, onClose) {
     let span = 3, score = 0, peak = 0, lives = 3, phase = 'idle';
     let sequence = [], step = 0;
 
-    const FRAME = 'relative bg-black border border-amber-500/40 p-6 text-white max-w-xl mx-auto font-mono-hud';
+    const FRAME = 'stage-root relative text-white max-w-xl mx-auto font-mono-hud';
 
     container.innerHTML = `
       <div class="${FRAME}">
-        <div class="flex justify-between items-center mb-4 border-b border-amber-500/40 pb-3">
+        <div class="flex justify-between items-center mb-4">
           <div>
-            <h2 class="text-2xl font-black text-amber-400 tracking-wider">CORSI BLOCKS</h2>
-            <p class="text-[10px] text-amber-500/80 uppercase">Visuospatial working memory · Corsi 1972</p>
+            <p class="stage-line">Watch the blocks light up. Tap them in the same order</p>
           </div>
           <button id="close-game-btn" class="axiom-close-btn" style="flex-shrink:0">✕ CLOSE</button>
         </div>
-        <div class="text-amber-500/80 text-[10px] uppercase text-center mb-3">
+        <div class="stage-line text-center mb-3">
           Watch the blocks light up. Tap them back in the same order. Span grows on success.
         </div>
-        <div class="flex justify-between items-center bg-zinc-950 border border-amber-500/40 p-3 mb-4 text-xs font-bold">
+        <div class="flex justify-between items-center stage-hud">
           <div>SPAN <span id="cb-span" class="text-amber-400 text-base">3</span></div>
           <div>SCORE <span id="cb-score" class="text-white">0</span></div>
           <div>LIVES <span id="cb-lives" class="text-white">3</span></div>
@@ -930,21 +922,20 @@ export function renderFlanker(container, onClose) {
     let t = 0, score = 0, correct = 0, wrong = 0, reactions = [];
     let shownAt = 0, target = '>', armed = false;
 
-    const FRAME = 'relative bg-black border border-amber-500/40 p-6 text-white max-w-xl mx-auto font-mono-hud';
+    const FRAME = 'stage-root relative text-white max-w-xl mx-auto font-mono-hud';
 
     container.innerHTML = `
       <div class="${FRAME}">
-        <div class="flex justify-between items-center mb-4 border-b border-amber-500/40 pb-3">
+        <div class="flex justify-between items-center mb-4">
           <div>
-            <h2 class="text-2xl font-black text-amber-400 tracking-wider">FLANKER</h2>
-            <p class="text-[10px] text-amber-500/80 uppercase">Tap LEFT or RIGHT for the middle arrow only</p>
+            <p class="stage-line">Tap LEFT or RIGHT for the middle arrow only</p>
           </div>
           <button id="close-game-btn" class="axiom-close-btn" style="flex-shrink:0">✕ CLOSE</button>
         </div>
-        <div class="text-amber-500/80 text-[10px] uppercase text-center mb-3">
+        <div class="stage-line text-center mb-3">
           Tap LEFT or RIGHT for the CENTER arrow. Ignore the arrows on both sides.
         </div>
-        <div class="flex justify-between items-center bg-zinc-950 border border-amber-500/40 p-3 mb-4 text-xs font-bold">
+        <div class="flex justify-between items-center stage-hud">
           <div>TRIAL <span id="fk-trial" class="text-white">0</span> / ${TRIALS}</div>
           <div>OK <span id="fk-ok" class="text-amber-400">0</span></div>
           <div>AVG <span id="fk-avg" class="text-white">—</span></div>
@@ -1063,8 +1054,7 @@ export function renderMemoryPalace(container, onClose) {
       <section class="palace-game" aria-label="Memory Palace">
         <header class="palace-game__head">
           <div>
-            <p>METHOD OF LOCI · YATES 1966</p>
-            <h2>MEMORY PALACE</h2>
+            <p class="stage-line">Walk the house and remember what is in each place</p>
           </div>
           <div class="palace-game__stats">
             <span>SPAN <b id="mp-span">3</b></span>
@@ -1072,7 +1062,7 @@ export function renderMemoryPalace(container, onClose) {
             <span>LIVES <b id="mp-lives">3</b></span>
           </div>
         </header>
-        <p class="palace-status" id="mp-status">WALK THE HOUSE. PLANT EACH OBJECT.</p>
+        <p class="palace-status" id="mp-status">Walk the house. Plant each object.</p>
         <div class="palace-map" id="mp-map" role="list">
           ${PALACE_LOCI.map(l => `
             <div class="palace-locus" data-locus="${l.id}" role="listitem">
@@ -1127,7 +1117,7 @@ export function renderMemoryPalace(container, onClose) {
       }
       span = Math.max(3, span - 1);
       spanEl.textContent = span;
-      status.textContent = 'MISS. WALK AGAIN.';
+      status.textContent = 'Miss. Walk again.';
       timers.push(setTimeout(encodeWalk, 900));
     }
 
@@ -1139,7 +1129,7 @@ export function renderMemoryPalace(container, onClose) {
         span = Math.min(PALACE_LOCI.length, span + 1);
         spanEl.textContent = span;
         soundFx.playCoin();
-        status.textContent = 'CLEAN WALK. SPAN UP.';
+        status.textContent = 'Clean walk. Span up.';
         timers.push(setTimeout(encodeWalk, 900));
         return;
       }
@@ -1149,7 +1139,7 @@ export function renderMemoryPalace(container, onClose) {
       paintItems(false);
       const el = lociEls[target.locus];
       el.classList.add('is-ask');
-      status.textContent = `WHAT WAS AT THE ${PALACE_LOCI[target.locus].label}?`;
+      status.textContent = `What was at the ${PALACE_LOCI[target.locus].label.toLowerCase()}?`;
 
       const decoys = pickItems(3).filter(x => x !== target.item);
       while (decoys.length < 3) {
@@ -1194,13 +1184,13 @@ export function renderMemoryPalace(container, onClose) {
       }
       placed = items.map((item, i) => ({ locus: lociOrder[i], item }));
       paintItems(false);
-      status.textContent = 'ENCODE — WATCH EACH LOCUS';
+      status.textContent = 'Watch each place';
       let step = 0;
 
       const showStep = () => {
         if (step >= placed.length) {
           paintItems(false);
-          status.textContent = 'RECALL — WALK THE HOUSE';
+          status.textContent = 'Recall — walk the house';
           askIndex = 0;
           timers.push(setTimeout(askNext, 500));
           return;

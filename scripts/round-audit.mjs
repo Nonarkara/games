@@ -86,7 +86,7 @@ try {
   await page.locator('#result-post button').click();
   await status.filter({ hasText: 'You are number 2 on the global board' }).waitFor();
   assert.equal(await page.locator('#result-post button').isVisible(), false);
-  assert.match(await page.locator('#result-board').innerText(), /GLOBAL[\s\S]*TOP[\s\S]*NON/);
+  assert.match(await page.locator('#result-board').innerText(), /Top 5, everyone[\s\S]*NON/);
   if (process.env.ROUND_SHOTS) await page.screenshot({ path: process.env.ROUND_SHOTS + '/posted.png' });
   assert.equal(posts, 2);
   await page.unroute('**/api/**', fake);
@@ -122,7 +122,7 @@ try {
     await cells.nth(i).click();
     await pad(n).click();
   }
-  assert.equal(await page.locator('#result-title').textContent(), 'CLEAN GRID');
+  assert.equal(await page.locator('#result-title').textContent(), 'Clean grid');
   assert.ok(Number(await score()) > 0);
   await returnToFloor();
   assert.deepEqual(errors, []);

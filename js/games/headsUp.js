@@ -22,7 +22,7 @@
 import { soundFx } from '../audio.js';
 import { showResult } from '../ui.js';
 
-const FRAME = 'relative bg-black border border-amber-500/40 p-4 sm:p-6 text-white max-w-2xl mx-auto font-mono-hud';
+const FRAME = 'stage-root relative text-white max-w-2xl mx-auto font-mono-hud';
 const closeButton = () => '<button id="close-game-btn" class="axiom-close-btn" style="flex-shrink:0">CLOSE</button>';
 
 const ROUND_SECONDS = 60;
@@ -292,15 +292,14 @@ export function renderHeadsUp(container, onClose) {
           `<button data-cat="${cat.id}" class="block w-full text-left p-3 border-2 border-amber-500/40 hover:border-amber-400 hover:bg-amber-500/10 transition-colors">
             <div class="text-amber-400 font-black tracking-widest text-base">${cat.label}</div>
             <div class="text-zinc-400 text-xs">${cat.desc}</div>
-            <div class="text-amber-500/50 text-[10px] mt-1">${cat.words.length} words</div>
+            <div class="text-zinc-400 note-text mt-1">${cat.words.length} words</div>
           </button>`
         ).join('');
         container.innerHTML = `
           <div class="${FRAME}">
-            <div class="flex justify-between items-center mb-4 border-b border-amber-500/40 pb-3">
+            <div class="flex justify-between items-center mb-4">
               <div>
-                <h2 class="text-xl font-black text-amber-400 tracking-wider">HEADS UP!</h2>
-                <p class="text-[10px] text-amber-500/80 uppercase">60 seconds · big word · shout clues</p>
+                <p class="stage-line">60 seconds · big word · shout clues</p>
               </div>
               ${closeButton()}
             </div>
@@ -323,14 +322,14 @@ export function renderHeadsUp(container, onClose) {
         const pct = Math.max(0, (secondsLeft / ROUND_SECONDS) * 100);
         container.innerHTML = `
           <div class="${FRAME}">
-            <div class="flex justify-between items-center mb-3 border-b border-amber-500/40 pb-2">
+            <div class="flex justify-between items-center mb-3">
               <div>
                 <h2 class="text-xl font-black text-amber-400 tracking-wider">${category.label}</h2>
-                <p class="text-[10px] text-amber-500/80 uppercase">Hold the phone facing the room</p>
+                <p class="stage-line">Hold the phone facing the room</p>
               </div>
               ${closeButton()}
             </div>
-            <div class="flex justify-between bg-zinc-950 border border-amber-500/40 p-2 mb-2 text-xs font-bold text-center">
+            <div class="flex justify-between stage-hud text-center">
               <span>GOT IT<br><b class="text-green-400 text-base">${correct}</b></span>
               <span>TIME<br><b data-timer class="text-amber-400 text-base">${secondsLeft}</b></span>
               <span>PASS<br><b class="text-red-400 text-base">${passed}</b></span>

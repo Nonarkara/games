@@ -176,11 +176,11 @@ const gamesCatalog = [
   { id: 'flappy-bird', code: 'FLP', title: 'Flappy Cyber Bird', wing: 'arcade', category: 'casual-friv', domain: 'Timing', age: 'All', desc: 'Tap to fly through the pipes. Do not hit them.', tags: ['Casual', 'Timing'], renderer: renderFlappyBird },
   { id: 'minesweeper', code: 'MNE', title: 'Minesweeper Pro', wing: 'arcade', category: 'casual-friv', domain: 'Logic', age: '10+', desc: 'Flag mines, read the numbers, clear the grid.', tags: ['Logic', 'Grid'], renderer: renderMinesweeper },
   { id: 'slide-2048', code: '204', title: 'Slide 2048', wing: 'arcade', category: 'casual-friv', domain: 'Planning', age: 'All', desc: 'Merge matching tiles. Reach 2048 without boxing yourself in.', tags: ['Strategy', 'Merge'], renderer: renderSlide2048 },
-  { id: 'sudoku-sprint', code: 'SDK', title: 'Sudoku Sprint', wing: 'learn', category: 'math-logic', domain: 'Constraint logic', age: '10+', desc: 'Fill the empty cells with 1–9. No repeats in a row, column, or 3×3 box.', tags: ['Logic', 'Open source'], credit: 'robatron/sudoku.js · MIT', source: 'https://github.com/robatron/sudoku.js', renderer: renderSudokuSprint },
+  { id: 'sudoku-sprint', code: 'SDK', title: 'Sudoku Sprint', wing: 'learn', category: 'math-logic', domain: 'Constraint logic', age: '10+', desc: 'Fill the 4×4 grid with 1–4. No repeats in a row, column or box.', tags: ['Logic', 'Open source'], credit: 'robatron/sudoku.js · MIT', source: 'https://github.com/robatron/sudoku.js', renderer: renderSudokuSprint },
   { id: 'fifteen-puzzle', code: '15P', title: 'Fifteen Puzzle', wing: 'learn', category: 'math-logic', domain: 'Spatial planning', age: '8+', desc: 'Slide the tiles into 1–15 order. Use the empty square to move.', tags: ['Planning', 'Open source'], credit: 'imshubhamsingh/15-puzzle · MIT', source: 'https://github.com/imshubhamsingh/15-puzzle', renderer: renderFifteenPuzzle },
   { id: 'cyber-blackjack', code: 'BJ21', title: 'Cyber Blackjack 21', wing: 'arcade', category: 'adult-mind', domain: 'Cards', age: '18+', desc: 'Hit for another card. Stand to stop. Stay at 21 or under.', tags: ['Cards', 'Casino'], renderer: renderBlackjack },
   { id: 'trivia-master', code: 'TRV', title: 'Trivia Master', wing: 'arcade', category: 'adult-mind', domain: 'Knowledge', age: 'Teen+', desc: 'Answer quick questions about history, science, sci-fi, and games.', tags: ['Trivia', 'Quiz'], renderer: renderTriviaMaster },
-  { id: 'pattern-breaker', code: 'PTN', title: 'Pattern Breaker', wing: 'arcade', category: 'adult-mind', domain: 'Deduction', age: 'Teen+', desc: 'Guess the hidden 4-colour code. Hints show colour and place after each try.', tags: ['Logic', 'Deduction'], renderer: renderPatternBreaker },
+  { id: 'pattern-breaker', code: 'PTN', title: 'Pattern Breaker', wing: 'arcade', category: 'adult-mind', domain: 'Deduction', age: 'Teen+', desc: 'Find the hidden path of four joined cells. Hints show which are right after each try.', tags: ['Logic', 'Deduction'], renderer: renderPatternBreaker },
   { id: 'rom-loader', code: 'ROM', title: 'ROM / SWF Inspector', wing: 'arcade', category: 'classics', domain: 'Files', age: 'All', desc: 'Drop a .nes / .gb / .sfc / .swf file. This only reads the header, never plays it.', tags: ['Local', 'Inspector'], renderer: renderRomLoader },
   { id: 'ai-sandbox', code: 'AIG', title: 'AI Game Builder', wing: 'arcade', category: 'ai-studio', domain: 'Sandbox', age: 'All', desc: 'Type a prompt or pick a preset. A tiny game appears you can play.', tags: ['AI', 'Sandbox'], renderer: renderAIGameStudio },
   { id: 'warehouse-push', code: 'WHK', title: 'Warehouse Push', wing: 'arcade', category: 'classics', domain: 'Spatial planning', age: '8+', desc: 'Push every crate onto a target. You can undo a step, but you can never pull.', tags: ['Classic', 'Planning', 'Open source'], credit: 'Steven Lambert · CC0', source: 'https://gist.github.com/straker/2fddb507d4bb6bec54ea2fdb022d020c', renderer: renderWarehousePush },
@@ -839,19 +839,19 @@ class NgsApp {
       container.innerHTML = `
         <div class="game-session-shell route-${game.wing}${isMarch ? ' march-shell' : ''}">
           <header class="game-session-bar">
-            <div><b>${game.code}</b><span class="game-session-title">${game.title}</span></div>
+            <h2 class="game-session-title">${game.title}</h2>
             <details>
-              <summary>BRAIN NOTE</summary>
+              <summary>How to play</summary>
               <div>
                 <b>${guide.label}${isMarch ? ' · Paused' : ''}</b>
-                <p><span>HOW TO PLAY</span> ${game.desc}</p>
-                <p><span>IN THE ROUND</span> ${guide.practice}</p>
-                <p><span>WHY</span> ${guide.why}</p>
+                <p>${game.desc}</p>
+                <p>${guide.practice}</p>
+                <p>${guide.why}</p>
                 <p>${guide.tip}</p>
                 <small>${TRANSFER_CAVEAT}</small>
               </div>
             </details>
-            <button type="button">EXIT</button>
+            <button type="button">Exit</button>
           </header>
           <div class="game-session-stage"></div>
         </div>`;
@@ -873,7 +873,7 @@ class NgsApp {
           if (el.querySelector('div, p, button, canvas, svg, input, .hint-keys, .hint-touch')) return;
           if (el.closest('.chess-board, .sdk-board, .chess-meta, .axiom-result-card, .host-question, .host-fact, .labs-option')) return;
           const cls = typeof el.className === 'string' ? el.className : '';
-          if (!/text-\[(9|10|11)px\]|text-zinc-[45]00|text-amber-500/.test(cls)) return;
+          if (!/stage-line|note-text|text-zinc-[45]00|text-amber-500/.test(cls)) return;
           if (el.textContent.trim().length > 80) el.classList.add('game-help');
         });
       };
@@ -901,7 +901,7 @@ class NgsApp {
     };
 
     // First open shows the briefing. After starting once, later opens
-    // go straight in. BRAIN NOTE still holds the full note.
+    // go straight in. "How to play" still holds the full note.
     if (this.knowsGame(game.id)) enterPlay();
     else renderBriefing();
   }

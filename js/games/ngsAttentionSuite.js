@@ -20,7 +20,7 @@
 import { soundFx } from '../audio.js';
 import { ScopedKeyboard, showResult, gameHead as head } from '../ui.js';
 
-const FRAME = 'relative bg-black border border-amber-500/40 p-6 text-white max-w-xl mx-auto font-mono-hud';
+const FRAME = 'stage-root relative text-white max-w-xl mx-auto font-mono-hud';
 
 /* ===========================================================================
  * 1. POSNER CUEING — Posner 1980
@@ -55,11 +55,11 @@ export function renderPosnerCueing(container, onClose) {
     container.innerHTML = `
       <div class="${FRAME}">
         ${head('POSNER CUEING', 'Watch the flash · tap when the dot appears')}
-        <div class="text-amber-500/80 text-[10px] uppercase text-center mb-3">
+        <div class="stage-line text-center mb-3">
           Keep your eyes on the centre cross. A box flashes, then a dot appears.
           Press ← or → for the side the DOT is on — not the box. Most flashes predict correctly; some lie.
         </div>
-        <div class="flex justify-between items-center bg-zinc-950 border border-amber-500/40 p-3 mb-4 text-xs font-bold">
+        <div class="flex justify-between items-center stage-hud">
           <div>TRIAL <span id="pc-trial" class="text-white">0</span> / ${TRIALS}</div>
           <div>CUE EFFECT <span id="pc-eff" class="text-amber-400">—</span></div>
           <div>ERRORS <span id="pc-err" class="text-white">0</span></div>
@@ -69,7 +69,7 @@ export function renderPosnerCueing(container, onClose) {
           <div class="text-amber-400 text-3xl font-black select-none">+</div>
           <div id="pc-right" class="w-20 h-20 border-2 border-zinc-700 flex items-center justify-center"></div>
         </div>
-        <p id="pc-status" class="text-center text-amber-500/80 text-[11px] uppercase mt-3">Tap a side to begin</p>
+        <p id="pc-status" class="text-center stage-line mt-3">Tap a side to begin</p>
         <div class="flex justify-center gap-3 mt-3">
           <button id="pc-l" class="axiom-dpad-btn px-8 py-3">← LEFT</button>
           <button id="pc-r" class="axiom-dpad-btn px-8 py-3">RIGHT →</button>
@@ -195,11 +195,11 @@ export function renderChangeBlindness(container, onClose) {
     container.innerHTML = `
       <div class="${FRAME}">
         ${head('CHANGE BLINDNESS', 'Find the square that changes')}
-        <div class="text-amber-500/80 text-[10px] uppercase text-center mb-3">
+        <div class="stage-line text-center mb-3">
           One square keeps changing colour. The blank flash between frames hides the movement your eye would normally catch.
           Click the square that changes. 20 seconds per round.
         </div>
-        <div class="flex justify-between items-center bg-zinc-950 border border-amber-500/40 p-3 mb-4 text-xs font-bold">
+        <div class="flex justify-between items-center stage-hud">
           <div>ROUND <span id="cb-round" class="text-white">1</span> / ${ROUNDS}</div>
           <div>FOUND <span id="cb-found" class="text-amber-400">0</span></div>
           <div><span id="cb-time" class="text-white">20.0</span>s</div>
@@ -325,7 +325,7 @@ export function renderOperationSpan(container, onClose) {
       container.innerHTML = `
         <div class="${FRAME}">
           ${head('OPERATION SPAN', 'Check the sum · remember the letter · type the letters at the end')}
-          <div class="flex justify-between items-center bg-zinc-950 border border-amber-500/40 p-3 mb-4 text-xs font-bold">
+          <div class="flex justify-between items-center stage-hud">
             <div>SET <span class="text-white">${Math.min(setIdx + 1, SETS.length)}</span> / ${SETS.length}</div>
             <div>MATH <span class="text-amber-400">${mathHits}/${mathTotal}</span></div>
             <div>RECALL <span class="text-amber-400">${recalled}/${totalLetters}</span></div>
@@ -348,7 +348,7 @@ export function renderOperationSpan(container, onClose) {
     function askMath() {
       current = makeEquation();
       shell(`
-        <div class="text-amber-500/80 text-[10px] uppercase text-center mb-3">Is this equation true? Then remember the letter that follows.</div>
+        <div class="stage-line text-center mb-3">Is this equation true? Then remember the letter that follows.</div>
         <div class="bg-zinc-950 border border-amber-500/40 py-10 text-center text-4xl font-black text-white mb-4">${current.text}</div>
         <div class="flex justify-center gap-3">
           <button id="os-t" class="axiom-dpad-btn px-10 py-3">TRUE</button>
@@ -369,7 +369,7 @@ export function renderOperationSpan(container, onClose) {
       const L = LETTERS[Math.floor(Math.random() * LETTERS.length)];
       letters.push(L);
       shell(`
-        <div class="text-amber-500/80 text-[10px] uppercase text-center mb-3">Remember this letter</div>
+        <div class="stage-line text-center mb-3">Remember this letter</div>
         <div class="bg-zinc-950 border border-amber-500/40 py-12 text-center text-6xl font-black text-amber-400 mb-4">${L}</div>`);
       later(() => {
         itemIdx++;
@@ -380,7 +380,7 @@ export function renderOperationSpan(container, onClose) {
 
     function askRecall() {
       shell(`
-        <div class="text-amber-500/80 text-[10px] uppercase text-center mb-3">Type the letters in the order they appeared</div>
+        <div class="stage-line text-center mb-3">Type the letters in the order they appeared</div>
         <form id="os-form" class="text-center">
           <input id="os-input" class="axiom-initials-input" style="width:12ch;letter-spacing:.3em"
                  maxlength="${SETS[setIdx]}" autocomplete="off" spellcheck="false" placeholder="${'·'.repeat(SETS[setIdx])}" />

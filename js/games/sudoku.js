@@ -21,7 +21,7 @@
 import { soundFx } from '../audio.js';
 import { showResult } from '../ui.js';
 
-const FRAME = 'relative bg-black border border-amber-500/40 p-4 sm:p-6 text-white max-w-2xl mx-auto font-mono-hud';
+const FRAME = 'stage-root relative text-white max-w-2xl mx-auto font-mono-hud';
 const closeButton = () => '<button id="close-game-btn" class="axiom-close-btn" style="flex-shrink:0">CLOSE</button>';
 
 const SIZE = 9;
@@ -279,15 +279,14 @@ export function renderSudoku(container, onClose) {
 
       container.innerHTML = `
         <div class="${FRAME}">
-          <div class="flex justify-between items-center mb-3 border-b border-amber-500/40 pb-2">
+          <div class="flex justify-between items-center mb-3">
             <div>
-              <h2 class="text-xl font-black text-amber-400 tracking-wider">SUDOKU</h2>
-              <p class="text-[10px] text-amber-500/80 uppercase">${diff.label} · ${fixed.filter(Boolean).length} clues · fresh board every play</p>
+              <p class="stage-line">Fill every row, column and box with 1 to 9</p>
             </div>
             ${closeButton()}
           </div>
-          <div class="flex justify-between bg-zinc-950 border border-amber-500/40 p-2 mb-2 text-xs font-bold text-center">
-            <span>FILLED<br><b data-filled class="text-amber-400 text-base">0</b><span class="text-amber-500/50 text-[10px]">/81</span></span>
+          <div class="flex justify-between stage-hud text-center">
+            <span>FILLED<br><b data-filled class="text-amber-400 text-base">0</b><span class="text-zinc-400 note-text">/81</span></span>
             <span>MISTAKES<br><b data-mistakes class="text-red-400 text-base">0</b></span>
             <span>TIME<br><b data-time class="text-amber-400 text-base">${elapsed}s</b></span>
           </div>
@@ -299,11 +298,11 @@ export function renderSudoku(container, onClose) {
           </div>
           <div class="flex flex-wrap gap-2 mt-3 justify-center">
             ${Object.keys(DIFFICULTY).map(d =>
-              `<button type="button" data-diff="${d}" class="sdk-diff px-2 py-1 text-[10px] border ${d === difficulty ? 'border-amber-400 text-amber-400' : 'border-amber-500/30 text-amber-500/60'}">${DIFFICULTY[d].label}</button>`
+              `<button type="button" data-diff="${d}" class="sdk-diff px-2 py-1 note-text border ${d === difficulty ? 'border-amber-400 text-amber-400' : 'border-amber-500/30 text-zinc-300'}">${DIFFICULTY[d].label}</button>`
             ).join('')}
-            <button type="button" data-new class="sdk-diff px-2 py-1 text-[10px] border border-amber-500 text-amber-400">NEW PUZZLE</button>
+            <button type="button" data-new class="sdk-diff px-2 py-1 note-text border border-amber-500 text-amber-400">New puzzle</button>
           </div>
-          <p class="mt-2 text-[11px] leading-relaxed text-zinc-400 text-center">
+          <p class="mt-2 note-text leading-relaxed text-zinc-400 text-center">
             ${diff.desc} Tap a cell, then a digit. CLR clears. Bold lines are the 3×3 boxes.
           </p>
         </div>`;

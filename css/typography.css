@@ -19,19 +19,19 @@
 body { font-size: 16px; line-height: 1.5; }
 h1, h2, h3, h4 { font-weight: 600; }
 
-.arcade-brand b { font-size: 16px; letter-spacing: .05em; }
-.arcade-brand small { font-size: 10px; letter-spacing: .06em; }
-.arcade-search > span, .arcade-play-count span { font-size: 10px; letter-spacing: .06em; }
-.arcade-about-link, .arcade-sound, .arcade-research-link { font-size: 12px; letter-spacing: .05em; }
+.arcade-brand b { font-size: 16px; letter-spacing: .02em; }
+.arcade-brand small { font-size: 12px; letter-spacing: .02em; }
+.arcade-search > span, .arcade-play-count span { font-size: 12px; letter-spacing: .02em; }
+.arcade-about-link, .arcade-sound, .arcade-research-link { font-size: 12px; letter-spacing: .02em; }
 .arcade-search input { font-size: 15px; }
 
-.attract-moods-label { font-size: 11px; letter-spacing: .08em; }
+.attract-moods-label { font-size: 12px; letter-spacing: .02em; }
 .attract-moods b { font-size: 13px; letter-spacing: .04em; }
 .attract-moods span { font-size: 13px; }
 
 .edge-strip h2 { font-size: 22px; font-weight: 600; line-height: 1.2; }
 .edge-strip article p { font-size: 15px; line-height: 1.45; }
-.edge-strip article small, .edge-strip .edge-kicker { font-size: 11px; letter-spacing: .06em; }
+.edge-strip article small { font-size: 12px; letter-spacing: .02em; }
 .directory-header h2, .select-block-header h2 { font-size: 26px; font-weight: 600; }
 .directory-header > p, .select-block-header > p { font-size: 15px; line-height: 1.5; max-width: 65ch; }
 .cabinet-wing-copy b { font-size: 13px; letter-spacing: .04em; }
@@ -39,7 +39,7 @@ h1, h2, h3, h4 { font-weight: 600; }
 .select-name { font-size: 20px; line-height: 1.25; font-weight: 600; margin-top: 12px; }
 .select-desc { font-size: 15px; line-height: 1.45; }
 .select-brain b { font-size: 14px; font-weight: 500; }
-.select-brain small { font-size: 10px; letter-spacing: .04em; }
+.select-brain small { font-size: 12px; letter-spacing: .04em; }
 .arcade-play-count b { font-family: 'JetBrains Mono', monospace; }
 .research-body p, .research-body li { font-size: 16px !important; line-height: 1.6; max-width: 65ch; }
 .research-tabs button b { font-size: 12px; letter-spacing: .04em; }
@@ -69,7 +69,7 @@ h1, h2, h3, h4 { font-weight: 600; }
 
   .attract-moods b { font-size: 12px; }
 
-  .attract-moods-label { font-size: 10px; }
+  .attract-moods-label { font-size: 12px; }
   .select-name { font-size: 18px; margin-top: 0; }
   .select-brain b { font-size: 13px; }
   .stack-details > summary { padding: 8px 14px; font-size: 14px; }

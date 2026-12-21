@@ -45,31 +45,30 @@ export function renderMathSafari(container, onClose) {
 
     function render() {
       container.innerHTML = `
-        <div class="relative bg-black border border-amber-500/40 p-6 text-white max-w-xl mx-auto font-mono-hud">
-          <div class="flex justify-between items-center mb-6 border-b border-amber-500/40 pb-3">
+        <div class="stage-root relative text-white max-w-xl mx-auto font-mono-hud">
+          <div class="flex justify-between items-center mb-6">
             <div class="flex items-center gap-3">
               <div>
-                <h2 class="text-2xl font-black text-amber-400 tracking-wider">MATH SAFARI RUSH</h2>
-                <p class="text-[10px] text-amber-500/80 uppercase">EDUCAPLAY MODULE — SPEED ARITHMETIC REACTION</p>
+                <p class="stage-line">Solve it, then tap the answer</p>
               </div>
             </div>
             <button id="close-game-btn" class="axiom-close-btn" style="flex-shrink:0">✕ TERMINATE</button>
           </div>
 
-          <div class="flex justify-between items-center bg-zinc-950 border border-amber-500/40 p-4 mb-6 text-xs font-bold">
+          <div class="flex justify-between items-center stage-hud">
             <div>SCORE: <span id="math-score" class="text-white text-lg">${score}</span></div>
             <div>HIGH SCORE: <span class="text-amber-400 text-lg">${high}</span></div>
             <div>LIVES: <span id="math-lives" class="text-red-500 text-lg">${'●'.repeat(lives)}${'○'.repeat(Math.max(0, 3 - lives))}</span></div>
           </div>
 
           <div id="math-display" class="bg-zinc-900 border border-amber-500/60 p-8 text-center mb-6">
-            <div class="text-amber-500 text-xs mb-2">SOLVE EQUATION TO LEAP</div>
+            <div class="text-amber-500 text-xs mb-2">Solve equation to leap</div>
             <div class="text-5xl font-extrabold text-white tracking-widest my-2">${currentProblem.a} ${currentProblem.op} ${currentProblem.b} = ?</div>
           </div>
 
           <div class="grid grid-cols-3 gap-4">
             ${currentProblem.choices.map(choice => `
-              <button class="math-choice-btn py-5 text-2xl font-bold bg-zinc-900 hover:bg-amber-600 hover:text-black border border-amber-500/50 transition shadow-lg" data-choice="${choice}">
+              <button class="math-choice-btn py-5 text-2xl font-bold bg-zinc-900 hover:bg-amber-600 hover:text-black border border-amber-500/50 transition" data-choice="${choice}">
                 ${choice}
               </button>
             `).join('')}
@@ -134,18 +133,17 @@ export function renderMemoryMatch(container, onClose) {
 
     function render() {
       container.innerHTML = `
-        <div class="relative bg-black border border-amber-500/40 p-6 text-white max-w-xl mx-auto font-mono-hud">
-          <div class="flex justify-between items-center mb-6 border-b border-amber-500/40 pb-3">
+        <div class="stage-root relative text-white max-w-xl mx-auto font-mono-hud">
+          <div class="flex justify-between items-center mb-6">
             <div class="flex items-center gap-3">
               <div>
-                <h2 class="text-2xl font-black text-amber-400 tracking-wider">MEMORY MATCH MANIA</h2>
-                <p class="text-[10px] text-amber-500/80 uppercase">EDUCAPLAY MODULE — PATTERN MATCHING</p>
+                <p class="stage-line">Turn two cards. Find every pair</p>
               </div>
             </div>
             <button id="close-game-btn" class="axiom-close-btn" style="flex-shrink:0">✕ TERMINATE</button>
           </div>
 
-          <div class="flex justify-between items-center bg-zinc-950 border border-amber-500/40 p-4 mb-6 text-xs font-bold">
+          <div class="flex justify-between items-center stage-hud">
             <div>MOVES: <span class="text-amber-400">${moves}</span></div>
             <div>MATCHED: <span class="text-emerald-400">${matched.length / 2} / 8</span></div>
             <div>HIGH SCORE: <span class="text-amber-400">${high}</span></div>
@@ -155,7 +153,7 @@ export function renderMemoryMatch(container, onClose) {
             ${cards.map((icon, idx) => {
               const isFlipped = flipped.includes(idx) || matched.includes(idx);
               return `
-                <button class="memory-card-btn aspect-square text-[11px] leading-tight px-1 flex items-center justify-center font-bold transition border ${isFlipped ? 'bg-amber-950 border-amber-400 text-white' : 'bg-zinc-900 hover:bg-zinc-800 border-zinc-700 text-zinc-400'}" data-idx="${idx}">
+                <button class="memory-card-btn aspect-square note-text leading-tight px-1 flex items-center justify-center font-bold transition border ${isFlipped ? 'bg-amber-950 border-amber-400 text-white' : 'bg-zinc-900 hover:bg-zinc-800 border-zinc-700 text-zinc-400'}" data-idx="${idx}">
                   ${isFlipped ? icon : '?'}
                 </button>
               `;
@@ -257,19 +255,18 @@ export function renderWordSearch(container, onClose) {
 
     function render() {
       container.innerHTML = `
-        <div class="relative bg-black border border-amber-500/40 p-6 text-white max-w-xl mx-auto font-mono-hud">
-          <div class="flex justify-between items-center mb-4 border-b border-amber-500/40 pb-3">
+        <div class="stage-root relative text-white max-w-xl mx-auto font-mono-hud">
+          <div class="flex justify-between items-center mb-4">
             <div class="flex items-center gap-3">
               <div>
-                <h2 class="text-2xl font-black text-amber-400 tracking-wider">WORD SEARCH QUEST</h2>
-                <p class="text-[10px] text-amber-500/80 uppercase">EDUCAPLAY MODULE — VOCABULARY MATRIX</p>
+                <p class="stage-line">Find the listed words in the grid</p>
               </div>
             </div>
             <button id="close-game-btn" class="axiom-close-btn" style="flex-shrink:0">✕ TERMINATE</button>
           </div>
 
           <div class="text-amber-500 text-xs mb-3">
-            ${selStart ? 'NOW CLICK THE LAST LETTER OF THE WORD' : 'CLICK THE FIRST LETTER OF A WORD, THEN ITS LAST LETTER'}
+            ${selStart ? 'Now click the last letter of the word' : 'Click the first letter of a word, then its last letter'}
           </div>
 
           <div class="mb-4 flex flex-wrap gap-2">

@@ -183,7 +183,7 @@ Titles and play lines below are taken from the catalog in `js/app.js`. Nothing h
 | Slide 2048 | Merge matching tiles. Reach 2048 without boxing yourself in. |
 | Cyber Blackjack 21 | Hit for another card. Stand to stop. Stay at 21 or under. |
 | Trivia Master | Answer quick questions about history, science, sci-fi, and games. |
-| Pattern Breaker | Guess the hidden 4-colour code. Hints show colour and place after each try. |
+| Pattern Breaker | Find the hidden path of four joined cells. Hints show which are right after each try. |
 | ROM / SWF Inspector | Drop a .nes / .gb / .sfc / .swf file. This only reads the header, never plays it. |
 | AI Game Builder | Type a prompt or pick a preset. A tiny game appears you can play. |
 | Warehouse Push | Push every crate onto a target. You can undo a step, but you can never pull. |
@@ -204,7 +204,7 @@ Titles and play lines below are taken from the catalog in `js/app.js`. Nothing h
 
 | Game | Play |
 |---|---|
-| Sudoku Sprint | Fill the empty cells with 1–9. No repeats in a row, column, or 3×3 box. |
+| Sudoku Sprint | Fill the 4×4 grid with 1–4. No repeats in a row, column or box. |
 | Fifteen Puzzle | Slide the tiles into 1–15 order. Use the empty square to move. |
 | Monty Hall | Pick a door, see one empty door opened, then choose whether to stay or switch. |
 | Number Chain | Find the rule linking a number sequence, then enter the next number. |

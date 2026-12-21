@@ -28,8 +28,6 @@ function gameFrame({ title, subtitle, score, high, credit, canvasId }) {
     <section class="oss-game" aria-label="${title}">
       <header class="oss-game__header">
         <div>
-          <p class="oss-game__eyebrow">OPEN-SOURCE ARCADE ADAPTATION</p>
-          <h2>${title}</h2>
           <p>${subtitle}</p>
         </div>
         <div class="oss-game__score" aria-live="polite">
@@ -39,12 +37,12 @@ function gameFrame({ title, subtitle, score, high, credit, canvasId }) {
       </header>
       <div class="oss-game__screen">
         <canvas id="${canvasId}" width="640" height="420"></canvas>
-        <button class="oss-game__serve" id="oss-serve" type="button">START ROUND</button>
+        <button class="oss-game__serve" id="oss-serve" type="button">Start round</button>
       </div>
       <div class="oss-game__controls">
-        <span class="hint-keys">KEYS: ARROWS / A D</span>
-        <span class="hint-touch">TOUCH: DRAG ON SCREEN</span>
-        <a href="${credit.url}" target="_blank" rel="noopener">SOURCE: ${credit.name} · MIT</a>
+        <span class="hint-keys">Arrow keys, or A and D</span>
+        <span class="hint-touch">Drag on the screen</span>
+        <a href="${credit.url}" target="_blank" rel="noopener">Adapted from ${credit.name} · MIT</a>
       </div>
     </section>`;
 }
@@ -453,8 +451,6 @@ export function renderSudokuSprint(container, onClose) {
     <section class="oss-game" aria-label="Sudoku Sprint">
       <header class="oss-game__header">
         <div>
-          <p class="oss-game__eyebrow">OPEN-SOURCE PUZZLE STUDY</p>
-          <h2>SUDOKU SPRINT</h2>
           <p>${size}×${size} board. Fill every cell. No guessing required.</p>
         </div>
         <div class="oss-game__score" aria-live="polite">
@@ -473,8 +469,8 @@ export function renderSudokuSprint(container, onClose) {
         <button type="button" class="sudoku-digit" data-n="0">CLR</button>
       </div>
       <div class="oss-game__controls">
-        <span>TAP A CELL, THEN A DIGIT</span>
-        <a href="${credit.url}" target="_blank" rel="noopener">SOURCE STUDY: ${credit.name} · MIT</a>
+        <span>Tap a cell, then a digit</span>
+        <a href="${credit.url}" target="_blank" rel="noopener">Studied from ${credit.name} · MIT</a>
       </div>
     </section>`;
 
@@ -567,8 +563,6 @@ export function renderFifteenPuzzle(container, onClose) {
     <section class="oss-game" aria-label="Fifteen Puzzle">
       <header class="oss-game__header">
         <div>
-          <p class="oss-game__eyebrow">OPEN-SOURCE PUZZLE STUDY</p>
-          <h2>FIFTEEN PUZZLE</h2>
           <p>Slide numbered tiles into order. Only the blank cell moves.</p>
         </div>
         <div class="oss-game__score" aria-live="polite">
@@ -583,8 +577,8 @@ export function renderFifteenPuzzle(container, onClose) {
           </button>`).join('')}
       </div>
       <div class="oss-game__controls">
-        <button type="button" id="fp-reshuffle">RESHUFFLE</button>
-        <a href="${credit.url}" target="_blank" rel="noopener">SOURCE STUDY: ${credit.name} · MIT</a>
+        <button type="button" id="fp-reshuffle">Reshuffle</button>
+        <a href="${credit.url}" target="_blank" rel="noopener">Studied from ${credit.name} · MIT</a>
       </div>
     </section>`;
 

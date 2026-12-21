@@ -21,7 +21,7 @@
 import { soundFx } from '../audio.js';
 import { showResult } from '../ui.js';
 
-const FRAME = 'relative bg-black border border-amber-500/40 p-4 sm:p-6 text-white max-w-5xl mx-auto font-mono-hud';
+const FRAME = 'stage-root relative text-white max-w-5xl mx-auto font-mono-hud';
 const closeButton = () => '<button id="close-game-btn" class="axiom-close-btn" style="flex-shrink:0">CLOSE</button>';
 
 export function newBoard(size) {
@@ -425,29 +425,27 @@ export function renderGo(container, onClose) {
       }
 
       const statusText = over ? 'GAME OVER' : thinking ? 'WHITE THINKING…' : turn === 'B' ? 'YOUR MOVE (B)' : 'WHITE TO MOVE';
-      const levelLabel = LEVEL === 'beginner' ? 'BEGINNER' : LEVEL === 'intermediate' ? 'INTERMEDIATE' : 'PRO';
 
       // Header now carries size + level selectors so the player can change them mid-game
       // (each click restarts the game with the new settings).
       const sizeBtns = [9, 11, 13, 19].map(s =>
-        `<button data-size="${s}" class="go-choice border ${SIZE === s ? 'border-amber-400 text-amber-400' : 'border-amber-500/30 text-amber-500/60'}">${s}×${s}</button>`
+        `<button data-size="${s}" class="go-choice border ${SIZE === s ? 'border-amber-400 text-amber-400' : 'border-amber-500/30 text-zinc-300'}">${s}×${s}</button>`
       ).join('');
       const levelBtns = ['beginner', 'intermediate', 'pro'].map(l =>
-        `<button data-level="${l}" class="go-choice border ${LEVEL === l ? 'border-amber-400 text-amber-400' : 'border-amber-500/30 text-amber-500/60'}">${l.toUpperCase()}</button>`
+        `<button data-level="${l}" class="go-choice border ${LEVEL === l ? 'border-amber-400 text-amber-400' : 'border-amber-500/30 text-zinc-300'}">${l.toUpperCase()}</button>`
       ).join('');
 
       container.innerHTML = `
         <div class="${FRAME}">
-          <div class="flex justify-between items-center gap-2 mb-3 border-b border-amber-500/40 pb-2">
+          <div class="flex justify-between items-center gap-2 mb-3">
             <div class="min-w-0 flex-1">
-              <h2 class="text-xl font-black text-amber-400 tracking-wider">GO</h2>
-              <p class="text-[10px] text-amber-500/80 uppercase">${SIZE}×${SIZE} · ${levelLabel} · komi 6.5</p>
+              <p class="stage-line">Surround more of the board than the computer. White gets 6.5 points</p>
               <div class="flex flex-wrap gap-1 mt-1">${sizeBtns}</div>
               <div class="flex flex-wrap gap-1 mt-1">${levelBtns}</div>
             </div>
             ${closeButton()}
           </div>
-          <div class="flex justify-between bg-zinc-950 border border-amber-500/40 p-2 mb-2 text-xs font-bold text-center">
+          <div class="flex justify-between stage-hud text-center">
             <span>BLACK (YOU)<br><b class="text-amber-300 text-base">${captures.W}</b></span>
             <span>MOVE ${moveCount}<br><b class="text-amber-400 text-base">${statusText}</b></span>
             <span>WHITE (CPU)<br><b class="text-zinc-100 text-base">${captures.B}</b></span>
@@ -461,10 +459,10 @@ export function renderGo(container, onClose) {
           </div>
           <div class="flex flex-wrap gap-2 justify-center mb-2">
             <button data-act="pass" class="go-choice border border-amber-500 text-amber-400 text-xs font-bold">PASS</button>
-            <button data-act="undo" class="go-choice border border-amber-500/40 text-amber-500/70 text-xs font-bold">UNDO</button>
+            <button data-act="undo" class="go-choice border border-amber-500/40 text-zinc-300 text-xs font-bold">UNDO</button>
             <button data-act="resign" class="go-choice border border-red-500/40 text-red-400 text-xs font-bold">RESIGN</button>
           </div>
-          <p class="mt-2 text-[11px] leading-relaxed text-zinc-400 text-center">
+          <p class="mt-2 note-text leading-relaxed text-zinc-400 text-center">
             ${LEVEL === 'beginner'
               ? 'Beginner: white plays a random legal move. Good for learning the rules.'
               : LEVEL === 'intermediate'

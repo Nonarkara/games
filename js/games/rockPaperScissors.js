@@ -5,7 +5,7 @@
 import { soundFx } from '../audio.js';
 import { showResult } from '../ui.js';
 
-const FRAME = 'relative bg-black border border-amber-500/40 p-4 sm:p-6 text-white max-w-xl mx-auto font-mono-hud';
+const FRAME = 'stage-root relative text-white max-w-xl mx-auto font-mono-hud';
 const closeButton = () => '<button id="close-game-btn" class="axiom-close-btn" style="flex-shrink:0">CLOSE</button>';
 
 export const CHOICES = ['rock', 'paper', 'scissors'];
@@ -50,11 +50,11 @@ export function renderRockPaperScissors(container, onClose) {
   function draw() {
     container.innerHTML = `
       <div class="${FRAME}">
-        <div class="flex justify-between items-center mb-4 border-b border-amber-500/40 pb-3">
-          <div><h2 class="text-xl font-black text-amber-400 tracking-wider">ROCK PAPER SCISSORS</h2><p class="text-[10px] text-amber-500/80 uppercase">FIRST TO ${TARGET} WINS</p></div>
+        <div class="flex justify-between items-center mb-4">
+          <div><p class="stage-line">Pick your throw. First to ${TARGET} wins</p></div>
           ${closeButton()}
         </div>
-        <div class="flex justify-between bg-zinc-950 border border-amber-500/40 p-3 mb-4 text-xs font-bold text-center">
+        <div class="flex justify-between stage-hud text-center">
           <span>YOU<br><b class="text-green-400 text-lg">${playerScore}</b></span>
           <span>ROUND<br><b class="text-amber-400 text-lg">${round}</b></span>
           <span>CPU<br><b class="text-red-400 text-lg">${cpuScore}</b></span>
@@ -62,19 +62,19 @@ export function renderRockPaperScissors(container, onClose) {
         <div class="flex justify-center items-center gap-8 mb-4 min-h-[80px]">
           <div class="text-center">
             <div class="text-5xl mb-1">${lastPlayer ? RPS_ICONS[lastPlayer] : '—'}</div>
-            <div class="text-[10px] text-zinc-400">YOU</div>
+            <div class="note-text text-zinc-400">YOU</div>
           </div>
           <div class="text-amber-500 text-xl font-black">VS</div>
           <div class="text-center">
             <div class="text-5xl mb-1">${lastCPU ? RPS_ICONS[lastCPU] : '—'}</div>
-            <div class="text-[10px] text-zinc-400">CPU</div>
+            <div class="note-text text-zinc-400">CPU</div>
           </div>
         </div>
-        ${lastResult ? `<p class="text-center text-sm font-bold mb-4 ${lastResult === 'win' ? 'text-green-400' : lastResult === 'lose' ? 'text-red-400' : 'text-zinc-400'}">${lastResult === 'win' ? 'YOU WIN THIS ROUND' : lastResult === 'lose' ? 'CPU WINS' : 'DRAW'}</p>` : '<p class="text-center text-[11px] text-zinc-400 mb-4">Pick your throw. The CPU watches your habits.</p>'}
+        ${lastResult ? `<p class="text-center text-sm font-bold mb-4 ${lastResult === 'win' ? 'text-green-400' : lastResult === 'lose' ? 'text-red-400' : 'text-zinc-400'}">${lastResult === 'win' ? 'YOU WIN THIS ROUND' : lastResult === 'lose' ? 'CPU WINS' : 'DRAW'}</p>` : '<p class="text-center note-text text-zinc-400 mb-4">Pick your throw. The CPU watches your habits.</p>'}
         <div class="grid grid-cols-3 gap-2">
           ${CHOICES.map(choice => `<button data-choice="${choice}" class="py-6 border-2 border-amber-500 text-amber-400 hover:bg-amber-400/10 flex flex-col items-center gap-2 ${locked ? 'opacity-40' : ''}" ${locked ? 'disabled' : ''}><span class="text-3xl">${RPS_ICONS[choice]}</span><span class="text-xs font-black uppercase">${choice}</span></button>`).join('')}
         </div>
-        <p class="mt-4 text-[11px] leading-relaxed text-zinc-400 text-center">The CPU tracks your most frequent move and counters it. Vary your patterns to win.</p>
+        <p class="mt-4 note-text leading-relaxed text-zinc-400 text-center">The CPU tracks your most frequent move and counters it. Vary your patterns to win.</p>
       </div>`;
     container.querySelector('#close-game-btn').onclick = onClose;
     if (!locked) {

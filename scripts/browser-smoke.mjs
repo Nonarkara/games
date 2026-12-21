@@ -372,7 +372,7 @@ try {
   );
   const briefing = await main.evaluate(`(() => {
     const exits = [...document.querySelectorAll('button')].filter(b => {
-      if (b.textContent.replace(/\\s+/g, ' ').trim() !== 'EXIT') return false;
+      if (b.textContent.replace(/\\s+/g, ' ').trim() !== 'Exit') return false;
       const s = getComputedStyle(b);
       const r = b.getBoundingClientRect();
       return s.display !== 'none' && s.visibility !== 'hidden' && r.width >= 1 && r.height >= 1;
@@ -521,7 +521,7 @@ try {
       );
       const opened = await page.evaluate(`(() => {
         const exits = [...document.querySelectorAll('button')].filter(b => {
-          if (b.textContent.replace(/\\s+/g, ' ').trim() !== 'EXIT') return false;
+          if (b.textContent.replace(/\\s+/g, ' ').trim() !== 'Exit') return false;
           const s = getComputedStyle(b);
           const r = b.getBoundingClientRect();
           return s.display !== 'none' && s.visibility !== 'hidden' && r.width >= 1 && r.height >= 1;
@@ -613,7 +613,7 @@ try {
             width: Math.round(rect.width)
           })) : [];
         const exits = [...document.querySelectorAll('button')].filter(b => {
-          if (b.textContent.replace(/\\s+/g, ' ').trim() !== 'EXIT') return false;
+          if (b.textContent.replace(/\\s+/g, ' ').trim() !== 'Exit') return false;
           const s = getComputedStyle(b);
           const r = b.getBoundingClientRect();
           return s.display !== 'none' && s.visibility !== 'hidden' && r.width >= 1 && r.height >= 1;

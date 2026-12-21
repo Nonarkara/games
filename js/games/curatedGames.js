@@ -135,18 +135,17 @@ export function renderPatternBreaker(container, onClose) {
 
     function render() {
       container.innerHTML = `
-        <div class="relative bg-black border border-amber-500/40 p-6 text-white max-w-xl mx-auto font-mono-hud">
-          <div class="flex justify-between items-center mb-4 border-b border-amber-500/40 pb-3">
+        <div class="stage-root relative text-white max-w-xl mx-auto font-mono-hud">
+          <div class="flex justify-between items-center mb-4">
             <div class="flex items-center gap-3">
               <div>
-                <h2 class="text-2xl font-black text-amber-400 tracking-wider">PATTERN BREAKER</h2>
-                <p class="text-[10px] text-amber-500/80 uppercase">DEDUCTIVE LOGIC — ADAPTED FROM BREAKLOCK (MIT)</p>
+                <p class="stage-line">Find the hidden path of four joined cells</p>
               </div>
             </div>
             <button id="close-game-btn" class="axiom-close-btn" style="flex-shrink:0">✕ TERMINATE</button>
           </div>
 
-          <div class="flex justify-between items-center bg-zinc-950 border border-amber-500/40 p-3 mb-4 text-xs font-bold">
+          <div class="flex justify-between items-center stage-hud">
             <div>ATTEMPTS: <span class="text-amber-400">${attempts}/${maxAttempts}</span></div>
             <div>HIGH: <span class="text-amber-400">${high}</span></div>
           </div>
@@ -162,20 +161,19 @@ export function renderPatternBreaker(container, onClose) {
                   return `<button class="pb-cell aspect-square flex items-center justify-center text-lg font-bold border transition ${isAns ? 'bg-emerald-700 border-emerald-400' : isCur ? 'bg-amber-600 border-amber-300 text-black' : 'bg-zinc-900 border-amber-500/30 hover:bg-amber-950'}" data-r="${r}" data-c="${c}">${isCur ? (order + 1) : isAns ? '✓' : ''}</button>`;
                 }).join('')}
               </div>
-              <div class="text-[10px] text-zinc-400 leading-relaxed">
-                TAP ADJACENT CELLS<br/>
-                TO BUILD A ${PATH_LEN}-NODE PATH<br/>
-                <span class="text-amber-500">●</span> RIGHT POS &nbsp; <span class="text-zinc-400">◐</span> WRONG POS
+              <div class="note-text text-zinc-400 leading-relaxed">
+                Tap ${PATH_LEN} joined cells<br/>
+                <span class="text-amber-500">●</span> Right place<br/> <span class="text-zinc-400">◐</span> Wrong place
               </div>
             </div>
 
             <div class="flex-1 overflow-y-auto" style="max-height:240px">
-              <div class="text-xs text-amber-500 font-bold mb-2">GUESS LOG</div>
-              ${history.length === 0 ? `<div class="text-xs text-zinc-600">No attempts yet.</div>` : history.map((h, i) => `
+              <div class="text-xs text-amber-500 font-bold mb-2">Guess log</div>
+              ${history.length === 0 ? `<div class="text-xs text-zinc-400">No attempts yet.</div>` : history.map((h, i) => `
                 <div class="flex items-center gap-2 mb-1 text-xs">
                   <span class="text-zinc-400 w-6">#${i+1}</span>
                   <div class="flex gap-1">
-                    ${h.guess.map(n => `<span class="w-5 h-5 bg-zinc-800 border border-amber-500/30 flex items-center justify-center text-[9px]">${n.r*GRID+n.c+1}</span>`).join('')}
+                    ${h.guess.map(n => `<span class="w-5 h-5 bg-zinc-800 border border-amber-500/30 flex items-center justify-center note-text">${n.r*GRID+n.c+1}</span>`).join('')}
                   </div>
                   <span class="text-amber-400">●${h.exact}</span>
                   <span class="text-zinc-400">◐${h.partial}</span>
@@ -282,18 +280,17 @@ export function renderReflexMatrix(container, onClose) {
 
     function render() {
       container.innerHTML = `
-        <div class="relative bg-black border border-amber-500/40 p-6 text-white max-w-xl mx-auto font-mono-hud">
-          <div class="flex justify-between items-center mb-4 border-b border-amber-500/40 pb-3">
+        <div class="stage-root relative text-white max-w-xl mx-auto font-mono-hud">
+          <div class="flex justify-between items-center mb-4">
             <div class="flex items-center gap-3">
               <div>
-                <h2 class="text-2xl font-black text-amber-400 tracking-wider">REFLEX MATRIX</h2>
-                <p class="text-[10px] text-amber-500/80 uppercase">HAND-EYE COORDINATION — REACTION TRAINING</p>
+                <p class="stage-line">Tap each cell as it lights</p>
               </div>
             </div>
             <button id="close-game-btn" class="axiom-close-btn" style="flex-shrink:0">✕ TERMINATE</button>
           </div>
 
-          <div class="flex justify-between items-center bg-zinc-950 border border-amber-500/40 p-3 mb-4 text-xs font-bold">
+          <div class="flex justify-between items-center stage-hud">
             <div>SCORE: <span class="text-white text-base">${score}</span></div>
             <div>WAVE: <span class="text-amber-400 text-base">${wave}</span></div>
             <div>LIVES: <span class="text-red-500 text-base">${'●'.repeat(Math.max(0, lives))}${'○'.repeat(Math.max(0, 3 - lives))}</span></div>
@@ -305,7 +302,7 @@ export function renderReflexMatrix(container, onClose) {
               return `<button class="rm-cell aspect-square border flex items-center justify-center transition ${a ? 'bg-amber-500 border-amber-300 animate-pulse' : 'bg-zinc-900 border-amber-500/20'}" data-id="${i}"></button>`;
             }).join('')}
           </div>
-          <p class="text-[10px] text-zinc-400 text-center mt-4">${armed ? 'TAP AMBER CELLS BEFORE THEY FADE · FASTER = MORE POINTS' : 'TAP THE GRID TO START'}</p>
+          <p class="note-text text-zinc-400 text-center mt-4">${armed ? 'Tap amber cells before they fade · Faster = more points' : 'Tap the grid to start'}</p>
         </div>
       `;
 
@@ -365,25 +362,24 @@ export function renderTypeRush(container, onClose) {
 
     function render() {
       container.innerHTML = `
-        <div class="relative bg-black border border-amber-500/40 p-4 sm:p-6 text-white max-w-xl mx-auto font-mono-hud">
-          <div class="flex justify-between items-center gap-2 mb-4 border-b border-amber-500/40 pb-3">
+        <div class="stage-root relative text-white max-w-xl mx-auto font-mono-hud">
+          <div class="flex justify-between items-center gap-2 mb-4">
             <div class="flex items-center gap-2 min-w-0">
               <div class="min-w-0">
-                <h2 class="text-xl sm:text-2xl font-black text-amber-400 tracking-wider">TYPE RUSH</h2>
-                <p class="text-[9px] text-amber-500/80 uppercase break-words">TYPING FLUENCY · TYPER/WORDPLUCK (MIT)</p>
+                <p class="stage-line break-words">Type each word as it appears. 30 seconds</p>
               </div>
             </div>
             <button id="close-game-btn" class="axiom-close-btn" style="flex-shrink:0">CLOSE</button>
           </div>
 
-          <div class="flex justify-between items-center bg-zinc-950 border border-amber-500/40 p-3 mb-6 text-xs font-bold">
+          <div class="flex justify-between items-center stage-hud">
             <div>WPM: <span id="wpm-value" class="text-white text-base">0</span></div>
             <div>TIME: <span id="tr-time" class="text-amber-400 text-base">${timeLeft}s</span></div>
             <div>HIGH: <span class="text-amber-400 text-base">${high}</span></div>
           </div>
 
           <div class="bg-zinc-900 border border-amber-500/60 p-4 sm:p-8 text-center mb-6">
-            <div class="text-amber-500 text-xs mb-3">${!started ? 'START TYPING TO BEGIN — 30 SECOND RUSH' : 'TYPE THE WORD'}</div>
+            <div class="text-amber-500 text-xs mb-3">${!started ? 'Start typing to begin — 30 second rush' : 'Type the word'}</div>
             <div id="tr-word" class="text-2xl sm:text-4xl font-extrabold tracking-wider sm:tracking-widest break-all mb-2">
               ${currentWord.split('').map((ch, i) => {
                 const got = inputValue[i];
@@ -395,7 +391,7 @@ export function renderTypeRush(container, onClose) {
 
           <input id="type-input" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
             value="" class="w-full bg-black border border-amber-500/60 px-4 py-4 text-center text-2xl text-amber-200 focus:outline-none focus:border-amber-400 font-mono" />
-          <p id="tr-chars" class="text-[10px] text-zinc-400 text-center mt-3">CHARS: 0 · CORRECT: 0</p>
+          <p id="tr-chars" class="note-text text-zinc-400 text-center mt-3">CHARS: 0 · CORRECT: 0</p>
         </div>
       `;
 
@@ -583,18 +579,17 @@ export function renderSlide2048(container, onClose) {
 
     function render() {
       container.innerHTML = `
-        <div class="relative bg-black border border-amber-500/40 p-6 text-white max-w-md mx-auto font-mono-hud">
-          <div class="flex justify-between items-center mb-4 border-b border-amber-500/40 pb-3">
+        <div class="stage-root relative text-white max-w-md mx-auto font-mono-hud">
+          <div class="flex justify-between items-center mb-4">
             <div class="flex items-center gap-3">
               <div>
-                <h2 class="text-2xl font-black text-amber-400 tracking-wider">SLIDE 2048</h2>
-                <p class="text-[10px] text-amber-500/80 uppercase">SPATIAL STRATEGY — MERGE TO 2048</p>
+                <p class="stage-line">Merge equal tiles until you reach 2048</p>
               </div>
             </div>
             <button id="close-game-btn" class="axiom-close-btn" style="flex-shrink:0">✕ TERMINATE</button>
           </div>
 
-          <div class="flex justify-between items-center bg-zinc-950 border border-amber-500/40 p-3 mb-4 text-xs font-bold">
+          <div class="flex justify-between items-center stage-hud">
             <div>SCORE: <span class="text-white text-base">${score}</span></div>
             <div>HIGH: <span class="text-amber-400 text-base">${high}</span></div>
           </div>
@@ -605,7 +600,7 @@ export function renderSlide2048(container, onClose) {
             `).join('')}
           </div>
 
-          <p class="text-[10px] text-zinc-400 text-center"><span class="hint-keys">ARROW KEYS TO MERGE TILES</span><span class="hint-touch">SWIPE TO MERGE TILES</span></p>
+          <p class="note-text text-zinc-400 text-center"><span class="hint-keys">Arrow keys to merge tiles</span><span class="hint-touch">Swipe to merge tiles</span></p>
         </div>
       `;
 

@@ -5,7 +5,7 @@
 import { soundFx } from '../audio.js';
 import { showResult } from '../ui.js';
 
-const FRAME = 'relative bg-black border border-amber-500/40 p-4 sm:p-6 text-white max-w-xl mx-auto font-mono-hud';
+const FRAME = 'stage-root relative text-white max-w-xl mx-auto font-mono-hud';
 const closeButton = () => '<button id="close-game-btn" class="axiom-close-btn" style="flex-shrink:0">CLOSE</button>';
 
 function shuffled(values) {
@@ -61,10 +61,10 @@ export function renderNonogram(container, onClose) {
     const clues = nonogramClues(puzzle.cells);
     container.innerHTML = `
       <div class="${FRAME}">
-        <div class="flex justify-between items-center mb-4 border-b border-amber-500/40 pb-3">
-          <div><h2 class="text-xl font-black text-amber-400 tracking-wider">NONOGRAM</h2><p class="text-[10px] text-amber-500/80 uppercase">NUMBERS SAY HOW MANY FILLED CELLS RUN TOGETHER</p></div>${closeButton()}
+        <div class="flex justify-between items-center mb-4">
+          <div><p class="stage-line">Numbers say how many filled cells run together</p></div>${closeButton()}
         </div>
-        <div class="flex justify-between bg-zinc-950 border border-amber-500/40 p-3 mb-4 text-xs font-bold"><span>PICTURE <b class="text-amber-400">${round + 1}/3</b></span><span>MOVES <b class="text-white">${moves}</b></span><span>HINTS <b class="text-white">${hints}</b></span></div>
+        <div class="flex justify-between stage-hud"><span>PICTURE <b class="text-amber-400">${round + 1}/3</b></span><span>MOVES <b class="text-white">${moves}</b></span><span>HINTS <b class="text-white">${hints}</b></span></div>
         <div class="ng-nonogram mx-auto" style="display:grid;grid-template-columns:72px repeat(5,minmax(42px,56px));grid-template-rows:72px repeat(5,minmax(42px,56px));width:max-content;max-width:100%">
           <div></div>
           ${clues.columns.map(clue => `<div class="flex items-end justify-center pb-2 text-xs font-black text-amber-400">${clue.join('<br>')}</div>`).join('')}
@@ -73,8 +73,8 @@ export function renderNonogram(container, onClose) {
             return `<button data-cell="${y * 5 + x}" class="border border-zinc-600 text-xl font-black ${value === 1 ? 'bg-amber-400 text-black' : 'bg-zinc-950 text-zinc-400'}" aria-label="Row ${y + 1}, column ${x + 1}, ${value === 1 ? 'filled' : value === 2 ? 'marked empty' : 'unknown'}">${value === 1 ? '' : value === 2 ? '×' : ''}</button>`;
           }).join('')}`).join('')}
         </div>
-        <p class="mt-4 text-[11px] leading-relaxed text-zinc-400">Tap once to fill, twice to mark empty, three times to clear. Separate numbers mean separate runs with at least one gap.</p>
-        <div class="grid grid-cols-2 gap-2 mt-3"><button id="ng-hint" class="py-3 border-2 border-amber-500 text-amber-400 text-xs">REVEAL ONE CELL</button><button id="ng-reset" class="py-3 border-2 border-zinc-600 text-zinc-300 text-xs">RESET GRID</button></div>
+        <p class="mt-4 note-text leading-relaxed text-zinc-400">Tap once to fill, twice to mark empty, three times to clear. Separate numbers mean separate runs with at least one gap.</p>
+        <div class="grid grid-cols-2 gap-2 mt-3"><button id="ng-hint" class="py-3 border-2 border-amber-500 text-amber-400 text-xs">Reveal one cell</button><button id="ng-reset" class="py-3 border-2 border-zinc-600 text-zinc-300 text-xs">Reset grid</button></div>
       </div>`;
     container.querySelector('#close-game-btn').onclick = onClose;
     container.querySelectorAll('[data-cell]').forEach(button => button.onclick = () => tap(Number(button.dataset.cell)));
@@ -147,13 +147,13 @@ export function renderNim(container, onClose) {
   function draw() {
     container.innerHTML = `
       <div class="${FRAME}">
-        <div class="flex justify-between items-center mb-4 border-b border-amber-500/40 pb-3"><div><h2 class="text-xl font-black text-amber-400 tracking-wider">NIM</h2><p class="text-[10px] text-amber-500/80 uppercase">TAKE FROM ONE HEAP · TAKE THE LAST TOKEN TO WIN</p></div>${closeButton()}</div>
-        <div class="grid grid-cols-3 gap-1 bg-zinc-950 border border-amber-500/40 p-3 mb-4 text-xs font-bold text-center"><span>MATCH<br><b class="text-amber-400">${match}/3</b></span><span>YOU<br><b class="text-green-400">${playerWins}</b></span><span>CPU<br><b class="text-red-400">${cpuWins}</b></span></div>
+        <div class="flex justify-between items-center mb-4"><div><p class="stage-line">Take from one heap. Take the last token to win</p></div>${closeButton()}</div>
+        <div class="grid grid-cols-3 gap-1 stage-hud text-center"><span>MATCH<br><b class="text-amber-400">${match}/3</b></span><span>YOU<br><b class="text-green-400">${playerWins}</b></span><span>CPU<br><b class="text-red-400">${cpuWins}</b></span></div>
         <div class="grid grid-cols-3 gap-2">
-          ${heaps.map((count, index) => `<button data-heap="${index}" class="min-h-40 p-3 border-2 ${selected === index ? 'border-amber-400 bg-amber-400/10' : 'border-zinc-700 bg-zinc-950'}"><span class="block text-[10px] text-zinc-400 mb-3">HEAP ${index + 1}</span><span class="block text-2xl leading-relaxed text-amber-400">${'●'.repeat(count) || '—'}</span><b class="block mt-2 text-white">${count}</b></button>`).join('')}
+          ${heaps.map((count, index) => `<button data-heap="${index}" class="min-h-40 p-3 border-2 ${selected === index ? 'border-amber-400 bg-amber-400/10' : 'border-zinc-700 bg-zinc-950'}"><span class="block note-text text-zinc-400 mb-3">HEAP ${index + 1}</span><span class="block text-2xl leading-relaxed text-amber-400">${'●'.repeat(count) || '—'}</span><b class="block mt-2 text-white">${count}</b></button>`).join('')}
         </div>
         <div class="grid grid-cols-4 gap-2 mt-3">${Array.from({ length: Math.max(1, heaps[selected]) }, (_, i) => `<button data-take="${i + 1}" class="min-h-12 border border-amber-500 text-amber-400 text-xs">TAKE ${i + 1}</button>`).join('')}</div>
-        <p class="mt-4 min-h-10 text-[11px] leading-relaxed text-zinc-400">${note}</p>
+        <p class="mt-4 min-h-10 note-text leading-relaxed text-zinc-400">${note}</p>
       </div>`;
     container.querySelector('#close-game-btn').onclick = onClose;
     container.querySelectorAll('[data-heap]').forEach(button => button.onclick = () => { if (!locked && heaps[button.dataset.heap] > 0) { selected = Number(button.dataset.heap); draw(); } });
@@ -216,12 +216,12 @@ export function renderMake24(container, onClose) {
   function draw() {
     container.innerHTML = `
       <div class="${FRAME}">
-        <div class="flex justify-between items-center mb-4 border-b border-amber-500/40 pb-3"><div><h2 class="text-xl font-black text-amber-400 tracking-wider">MAKE 24</h2><p class="text-[10px] text-amber-500/80 uppercase">USE ALL FOUR NUMBERS · MAKE EXACTLY 24</p></div>${closeButton()}</div>
-        <div class="flex justify-between bg-zinc-950 border border-amber-500/40 p-3 mb-4 text-xs font-bold"><span>PUZZLE <b class="text-amber-400">${round + 1}/3</b></span><span>STEPS <b class="text-white">${history.length}</b></span><span>TRIES <b class="text-white">${attempts}</b></span></div>
+        <div class="flex justify-between items-center mb-4"><div><p class="stage-line">Use all four numbers. Make exactly 24</p></div>${closeButton()}</div>
+        <div class="flex justify-between stage-hud"><span>PUZZLE <b class="text-amber-400">${round + 1}/3</b></span><span>STEPS <b class="text-white">${history.length}</b></span><span>TRIES <b class="text-white">${attempts}</b></span></div>
         <div class="grid grid-cols-4 gap-2">${values.map((value, index) => `<button data-value="${index}" class="min-h-20 border-2 text-xl font-black ${selected === index ? 'border-green-400 text-green-400 bg-green-400/10' : 'border-amber-500 text-amber-400 bg-zinc-950'}">${label(value)}</button>`).join('')}</div>
         <div class="grid grid-cols-4 gap-2 mt-3">${['+', '−', '×', '÷'].map(op => `<button data-op="${op}" class="min-h-14 border-2 text-xl font-black ${operator === op ? 'border-green-400 text-green-400' : 'border-zinc-600 text-white'}">${op}</button>`).join('')}</div>
-        <p class="mt-4 min-h-10 text-[11px] leading-relaxed text-zinc-400">${note}</p>
-        <div class="grid grid-cols-2 gap-2"><button id="m24-undo" class="py-3 border-2 border-amber-500 text-amber-400 text-xs" ${history.length ? '' : 'disabled'}>UNDO STEP</button><button id="m24-reset" class="py-3 border-2 border-zinc-600 text-zinc-300 text-xs">NEW TRY</button></div>
+        <p class="mt-4 min-h-10 note-text leading-relaxed text-zinc-400">${note}</p>
+        <div class="grid grid-cols-2 gap-2"><button id="m24-undo" class="py-3 border-2 border-amber-500 text-amber-400 text-xs" ${history.length ? '' : 'disabled'}>Undo step</button><button id="m24-reset" class="py-3 border-2 border-zinc-600 text-zinc-300 text-xs">New try</button></div>
       </div>`;
     container.querySelector('#close-game-btn').onclick = onClose;
     container.querySelectorAll('[data-value]').forEach(button => button.onclick = () => pick(Number(button.dataset.value)));
