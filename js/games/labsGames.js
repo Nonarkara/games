@@ -208,7 +208,7 @@ function renderHub(container, onClose) {
     <div class="labs-modal">
       <div class="labs-head">
         <button id="labs-close" class="axiom-close-btn">✕ CLOSE</button>
-        <div class="labs-eyebrow">🧪 LABS · PERSONAL PORTAL</div>
+        <div class="labs-eyebrow">LABS · PERSONAL PORTAL</div>
         <h2 class="labs-title">Pick a trivia</h2>
         <p class="labs-sub">Each one is hand-curated from Dr Non's own books, bike rides, and 100 days of writing. Play with friends. Add your own — see <code>labsGames.js</code>.</p>
       </div>
@@ -223,7 +223,7 @@ function renderHub(container, onClose) {
         `).join('')}
       </div>
       <div class="labs-foot">
-        <span class="labs-lock">🔒 PERSONAL · NOT ON THE PUBLIC GRID</span>
+        <span class="labs-lock">PERSONAL · NOT ON THE PUBLIC GRID</span>
         <span class="labs-foot-meta">v1 · 5 trivias · 40 questions</span>
       </div>
     </div>
@@ -241,7 +241,8 @@ function renderHub(container, onClose) {
 function runTrivia(container, onClose, trivia) {
   // Shuffle questions so each play differs
   const qs = shuffle(trivia.questions).slice(0, 10);
-  let i = 0, score = 0, answered = false;
+  let i = 0, score = 0, answered = false, reveal = null;
+  container._beforeClose = () => clearTimeout(reveal);
 
   function renderQ() {
     answered = false;
@@ -250,7 +251,7 @@ function runTrivia(container, onClose, trivia) {
       <div class="labs-modal labs-modal--quiz">
         <div class="labs-head">
           <button id="labs-close" class="axiom-close-btn">✕ CLOSE</button>
-          <div class="labs-eyebrow">🧪 ${trivia.title.toUpperCase()}</div>
+          <div class="labs-eyebrow">${trivia.title.toUpperCase()}</div>
           <div class="labs-progress">
             <span class="labs-progress-text">Q ${i + 1} / ${qs.length}</span>
             <div class="labs-progress-bar"><div class="labs-progress-fill" style="width:${(i / qs.length) * 100}%"></div></div>
@@ -273,7 +274,7 @@ function runTrivia(container, onClose, trivia) {
       </div>
     `;
     $('#labs-close', container).onclick = onClose;
-    $('#labs-back-hub', container).onclick = () => { soundFx.playClick(); renderHub(container, onClose); };
+    $('#labs-back-hub', container).onclick = () => { clearTimeout(reveal); soundFx.playClick(); renderHub(container, onClose); };
     container.querySelectorAll('.labs-option').forEach(btn => {
       btn.onclick = () => answer(parseInt(btn.dataset.idx, 10));
     });
@@ -291,7 +292,7 @@ function runTrivia(container, onClose, trivia) {
       if (n === q.correct) btn.classList.add('is-correct');
       else if (n === idx) btn.classList.add('is-wrong');
     });
-    setTimeout(() => { i++; if (i >= qs.length) return end(); renderQ(); }, 900);
+    reveal = setTimeout(() => { i++; if (i >= qs.length) return end(); renderQ(); }, 900);
   }
 
   function end() {
@@ -306,7 +307,7 @@ function runTrivia(container, onClose, trivia) {
       title,
       message: msg,
       score,
-      gameId: `labs-${trivia.id}`,
+      gameId: 'non-trivial',
       tone,
       onRestart: () => runTrivia(container, onClose, trivia),
       onClose

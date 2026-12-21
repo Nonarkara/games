@@ -12,6 +12,7 @@
  *   Memory Palace   → method of loci (Yates 1966 / classical mnemonic)
  *   Flanker         → Eriksen selective attention / interference
  */
+import { nBackSequence } from './ngsDailySuite.js';
 import { soundFx } from '../audio.js';
 import { ScopedKeyboard, showResult, attachReady } from '../ui.js';
 
@@ -27,16 +28,9 @@ export function renderDualNBack(container, onClose) {
     const N = 2, TRIALS = 22, MS = 2400;
     const LETTERS = ['B', 'K', 'M', 'R', 'S', 'T', 'H', 'D'];
     // Build the sequence with forced matches so a session always has signal.
-    const seq = [];
-    for (let t = 0; t < TRIALS; t++) {
-      let pos = Math.floor(Math.random() * 9);
-      let let_ = LETTERS[Math.floor(Math.random() * LETTERS.length)];
-      if (t >= N) {
-        if (Math.random() < 0.3) pos = seq[t - N].pos;
-        if (Math.random() < 0.3) let_ = seq[t - N].let;
-      }
-      seq.push({ pos, let: let_ });
-    }
+    // Always 7 of each, so two perfect rounds score the same.
+    const places = nBackSequence(TRIALS, N, 7, 9), letters = nBackSequence(TRIALS, N, 7, LETTERS.length);
+    const seq = places.map((pos, t) => ({ pos, let: LETTERS[letters[t]] }));
 
     let t = -1, score = 0, hits = 0, falseAlarms = 0, misses = 0;
     let claimedPos = false, claimedLet = false;
@@ -46,7 +40,6 @@ export function renderDualNBack(container, onClose) {
       <div class="${FRAME}">
         <div class="flex justify-between items-center mb-4 border-b border-amber-500/40 pb-3">
           <div class="flex items-center gap-3">
-            <span class="text-3xl text-amber-400">🧠</span>
             <div>
               <h2 class="text-2xl font-black text-amber-400 tracking-wider">DUAL N-BACK</h2>
               <p class="text-[10px] text-amber-500/80 uppercase">The square and the letter · tap if either matches two turns ago</p>
@@ -88,7 +81,7 @@ export function renderDualNBack(container, onClose) {
       const isMatch = kind === 'pos' ? seq[t].pos === seq[t - N].pos : seq[t].let === seq[t - N].let;
       if (kind === 'pos') claimedPos = true; else claimedLet = true;
       if (isMatch) { hits++; score += 15; soundFx.playCoin(); }
-      else { falseAlarms++; score = Math.max(0, score - 5); soundFx.playHit(); }
+      else { falseAlarms++; score -= 15; soundFx.playHit(); }
       scoreEl.innerText = score;
     }
 
@@ -117,7 +110,7 @@ export function renderDualNBack(container, onClose) {
         container,
         title: acc >= 70 ? 'SHARP MEMORY' : 'SESSION COMPLETE',
         message: `${hits} hits · ${falseAlarms} false alarms · ${misses} missed matches · ${acc}% accuracy. The task gets easier with days, not minutes — that is the training effect.`,
-        score,
+        score: Math.max(0, score),
         gameId: 'dual-n-back',
         tone: acc >= 70 ? 'win' : 'over',
         onRestart: () => start(),
@@ -138,6 +131,13 @@ export function renderDualNBack(container, onClose) {
 /* ===========================================================================
  * 2. SCHULTE TABLE — find 1→25 as fast as your peripheral vision allows
  * ======================================================================== */
+// One point per second under a minute; past 50 seconds it tapers instead of
+// dropping to zero, so a slow first table still scores.
+export const schulteScore = (secs, errors) => {
+  const t = secs + errors * 2;
+  return Math.max(1, Math.round(t <= 50 ? 60 - t : 500 / t));
+};
+
 export function renderSchulteTable(container, onClose) {
   start();
 
@@ -153,7 +153,6 @@ export function renderSchulteTable(container, onClose) {
       <div class="${FRAME}">
         <div class="flex justify-between items-center mb-4 border-b border-amber-500/40 pb-3">
           <div class="flex items-center gap-3">
-            <span class="text-3xl text-amber-400">🔢</span>
             <div>
               <h2 class="text-2xl font-black text-amber-400 tracking-wider">SCHULTE TABLE</h2>
               <p class="text-[10px] text-amber-500/80 uppercase">Tap 1 to 25 in order · keep your eyes near the middle</p>
@@ -207,7 +206,7 @@ export function renderSchulteTable(container, onClose) {
       const secs = (performance.now() - startedAt) / 1000;
       // Sub-25s is a strong adult time on a 5x5; errors cost 2s each.
       // Units match GAME_MAX (60): one point per second saved, errors cost two.
-      const score = Math.max(0, Math.round(60 - secs - errors * 2));
+      const score = schulteScore(secs, errors);
       showResult({
         container,
         title: secs < 25 ? 'FAST EYES' : 'TABLE CLEARED',
@@ -239,7 +238,6 @@ export function renderAimTrainer(container, onClose) {
       <div class="${FRAME}">
         <div class="flex justify-between items-center mb-4 border-b border-amber-500/40 pb-3">
           <div class="flex items-center gap-3">
-            <span class="text-3xl text-amber-400">🎯</span>
             <div>
               <h2 class="text-2xl font-black text-amber-400 tracking-wider">AIM TRAINER</h2>
               <p class="text-[10px] text-amber-500/80 uppercase">Hand-eye speed drill · 30 seconds</p>
@@ -332,6 +330,9 @@ export function renderAimTrainer(container, onClose) {
 /* ===========================================================================
  * 4. GO / NO-GO — press on GO, withhold on NO-GO
  * ======================================================================== */
+// 27 GO, 9 NO-GO: tapping everything must come to nothing.
+export const goNoGoScore = (hits, falseAlarms, misses) => Math.max(0, hits * 12 - falseAlarms * 36 - misses * 8);
+
 export function renderGoNoGo(container, onClose) {
   start();
 
@@ -420,7 +421,7 @@ export function renderGoNoGo(container, onClose) {
       clearTimeout(gapTimer);
       kb.destroy();
       const avg = reactions.length ? Math.round(reactions.reduce((a, b) => a + b, 0) / reactions.length) : 0;
-      const score = Math.max(0, hits * 12 - falseAlarms * 18 - misses * 8);
+      const score = goNoGoScore(hits, falseAlarms, misses);
       const clean = falseAlarms === 0 && misses <= 2;
       showResult({
         container,
@@ -918,6 +919,9 @@ export function renderCorsiBlocks(container, onClose) {
 /* ===========================================================================
  * 9. FLANKER — report the center arrow; ignore the flanks
  * ======================================================================== */
+// A wrong side costs what a perfect answer pays, so guessing averages below zero.
+export const flankerPoints = (ok, rt) => ok ? Math.max(5, 40 - Math.floor(rt / 40)) : -40;
+
 export function renderFlanker(container, onClose) {
   start();
 
@@ -966,7 +970,7 @@ export function renderFlanker(container, onClose) {
           container,
           title: correct >= 20 ? 'CLEAN FILTER' : 'SESSION DONE',
           message: `${correct}/${TRIALS} correct · avg ${avg || '—'}ms. The cost of incongruent flanks is the classic interference signature.`,
-          score,
+          score: Math.max(0, score),
           gameId: 'flanker',
           tone: correct >= 20 ? 'win' : 'over',
           onRestart: () => start(),
@@ -990,13 +994,13 @@ export function renderFlanker(container, onClose) {
       const ok = (dir === 'left' && target === '<') || (dir === 'right' && target === '>');
       const rt = Math.round(performance.now() - shownAt);
       if (ok) {
-        correct++; score += Math.max(5, 40 - Math.floor(rt / 40));
+        correct++; score += flankerPoints(true, rt);
         reactions.push(rt);
         okEl.textContent = correct;
         avgEl.textContent = `${Math.round(reactions.reduce((a, b) => a + b, 0) / reactions.length)}ms`;
         soundFx.playCoin();
       } else {
-        wrong++; score = Math.max(0, score - 6);
+        wrong++; score += flankerPoints(false);
         soundFx.playHit();
       }
       stim.textContent = '·';

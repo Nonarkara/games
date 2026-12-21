@@ -13,8 +13,29 @@ import { ScopedKeyboard, showResult, attachReady } from '../ui.js';
 
 const FRAME = 'relative bg-black border border-amber-500/40 p-4 sm:p-6 text-white max-w-xl mx-auto font-mono-hud';
 
-export function scoreReactionGate({ hits, falseStarts, trials = 20 }) {
-  return Math.max(0, hits * 20 - falseStarts * 15 + Math.max(0, trials - hits - falseStarts) * 0);
+// 20 for a 200 ms tap, a point less per 50 ms after that, never under 5. A flat
+// 20 a hit gave every careful player the same 400.
+export function scoreReactionGate({ reactions, falseStarts }) {
+  const points = reactions.reduce((sum, ms) => sum + Math.max(5, Math.min(20, Math.round(24 - ms / 50))), 0);
+  return Math.max(0, points - falseStarts * 15);
+}
+
+/** `trials` values in 0..options-1 where exactly `matches` repeat the one `back` turns ago. */
+export function nBackSequence(trials, back, matches, options) {
+  const spots = Array.from({ length: trials - back }, (_, i) => i + back);
+  for (let i = spots.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [spots[i], spots[j]] = [spots[j], spots[i]];
+  }
+  const repeat = new Set(spots.slice(0, matches));
+  const seq = [];
+  for (let t = 0; t < trials; t++) {
+    let value = Math.floor(Math.random() * options);
+    if (repeat.has(t)) value = seq[t - back];
+    else if (t >= back && value === seq[t - back]) value = (value + 1) % options;
+    seq.push(value);
+  }
+  return seq;
 }
 
 export function isOneBackMatch(previous, current) {
@@ -66,7 +87,7 @@ export function renderReactionGate(container, onClose) {
           <span>HITS <b id="rg-hits" class="text-amber-400">0</b></span>
           <span>EARLY <b id="rg-fa" class="text-white">0</b></span>
         </div>
-        <button id="rg-stage" type="button" class="w-full h-[220px] bg-zinc-950 border border-amber-500/40 flex items-center justify-center text-2xl font-black tracking-widest text-zinc-500" aria-label="Tap when orange">WAIT</button>
+        <button id="rg-stage" type="button" class="w-full h-[220px] bg-zinc-950 border border-amber-500/40 flex items-center justify-center text-2xl font-black tracking-widest text-zinc-400" aria-label="Tap when orange">WAIT</button>
         <p class="mt-3 text-[11px] leading-relaxed text-zinc-400">Do nothing until the box turns orange. Then tap it as soon as you see the colour change.</p>
       </div>`;
 
@@ -134,7 +155,7 @@ export function renderReactionGate(container, onClose) {
       over = true;
       clearTimeout(waitTimer);
       const avg = reactions.length ? Math.round(reactions.reduce((a, b) => a + b, 0) / reactions.length) : 0;
-      const score = scoreReactionGate({ hits, falseStarts, trials: TRIALS });
+      const score = scoreReactionGate({ reactions, falseStarts });
       showResult({
         container,
         title: falseStarts === 0 && hits >= 16 ? 'CLEAN GATE' : 'SESSION COMPLETE',
@@ -163,12 +184,7 @@ export function renderOneBack(container, onClose) {
 
   function start() {
     const TRIALS = 20;
-    const seq = [];
-    for (let i = 0; i < TRIALS; i++) {
-      let pos = Math.floor(Math.random() * 9);
-      if (i > 0 && Math.random() < 0.35) pos = seq[i - 1];
-      seq.push(pos);
-    }
+    const seq = nBackSequence(TRIALS, 1, 8, 9); // always 8 matches
 
     let t = -1, hits = 0, falseAlarms = 0, misses = 0, claimed = false, timer = null, score = 0;
 
@@ -202,7 +218,7 @@ export function renderOneBack(container, onClose) {
       if (isOneBackMatch(seq[t - 1], seq[t])) {
         hits++; score += 15; soundFx.playCoin();
       } else {
-        falseAlarms++; score = Math.max(0, score - 5); soundFx.playHit();
+        falseAlarms++; score -= 15; soundFx.playHit();
       }
       scoreEl.textContent = score;
     }
@@ -229,7 +245,7 @@ export function renderOneBack(container, onClose) {
         container,
         title: acc >= 70 ? 'HOLDING THE LAST SQUARE' : 'SESSION COMPLETE',
         message: `${hits} hits · ${falseAlarms} false alarms · ${misses} missed matches. This is Dual N-Back with one square and one turn — the same muscle, less load.`,
-        score,
+        score: Math.max(0, score),
         gameId: 'one-back',
         tone: acc >= 70 ? 'win' : 'over',
         onRestart: start,

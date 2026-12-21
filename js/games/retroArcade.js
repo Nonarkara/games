@@ -22,7 +22,6 @@ export function renderRetroSnake(container, onClose) {
       <div class="phone-arcade phone-arcade--pad relative bg-black border border-amber-500/40 p-4 sm:p-6 text-white max-w-xl mx-auto font-mono-hud">
         <div class="phone-arcade-head flex justify-between items-center gap-2 mb-4 border-b border-amber-500/40 pb-3">
           <div class="flex items-center gap-2 min-w-0">
-            <span class="text-3xl text-amber-400">🐍</span>
             <div class="min-w-0">
               <h2 class="text-base sm:text-2xl font-black text-amber-400 tracking-wider">RETRO CYBER SNAKE</h2>
               <p class="text-[9px] text-amber-500/80 uppercase">GRID SNAKE · NEON TRAIL</p>
@@ -224,7 +223,6 @@ export function renderSpaceDefender(container, onClose) {
       <div class="relative bg-black border border-amber-500/40 p-4 sm:p-6 text-white max-w-xl mx-auto font-mono-hud">
         <div class="flex justify-between items-center gap-2 mb-4 border-b border-amber-500/40 pb-3">
           <div class="flex items-center gap-2 min-w-0">
-            <span class="text-3xl text-amber-400">👾</span>
             <div class="min-w-0">
               <h2 class="text-base sm:text-2xl font-black text-amber-400 tracking-wider">SPACE DEFENDER</h2>
               <p class="text-[9px] text-amber-500/80 uppercase">RETRO VAULT · INVADER WAVE</p>

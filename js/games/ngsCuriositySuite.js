@@ -15,21 +15,9 @@
  * Renderer contract: (container, onClose), showResult({ gameId }) at the end.
  */
 import { soundFx } from '../audio.js';
-import { showResult } from '../ui.js';
+import { showResult, gameHead as head } from '../ui.js';
 
 const FRAME = 'relative bg-black border border-amber-500/40 p-6 text-white max-w-xl mx-auto font-mono-hud';
-
-const head = (icon, title, sub) => `
-  <div class="flex justify-between items-center mb-4 border-b border-amber-500/40 pb-3">
-    <div class="flex items-center gap-3">
-      <span class="text-3xl text-amber-400">${icon}</span>
-      <div>
-        <h2 class="text-xl font-black text-amber-400 tracking-wider">${title}</h2>
-        <p class="text-[10px] text-amber-500/80 uppercase">${sub}</p>
-      </div>
-    </div>
-    <button id="close-game-btn" class="axiom-close-btn" style="flex-shrink:0">✕ CLOSE</button>
-  </div>`;
 
 function shuffle(arr) {
   const a = arr.slice();
@@ -69,7 +57,7 @@ export function renderChimpTest(container, onClose) {
       const byCell = new Map(cells.map(c => [c.cell, c]));
       container.innerHTML = `
         <div class="${FRAME}">
-          ${head('🐵', 'CHIMP TEST', 'Tap the numbers in order after they hide')}
+          ${head('CHIMP TEST', 'Tap the numbers in order after they hide')}
           <div class="text-amber-500/80 text-[10px] uppercase text-center mb-3">
             Numbers appear, then hide. Tap 1, then 2, then 3… from memory.
           </div>
@@ -172,7 +160,7 @@ export function renderCalibration(container, onClose) {
       const item = qs[i];
       container.innerHTML = `
         <div class="${FRAME}">
-          ${head('📏', 'CALIBRATION', 'Type a low number and a high number · trap the answer between them')}
+          ${head('CALIBRATION', 'Type a low number and a high number · trap the answer between them')}
           <div class="text-amber-500/80 text-[10px] uppercase text-center mb-3">
             Type a LOW guess and a HIGH guess. You want the true number to sit between them.
             If you are not sure, make the range wider.
@@ -289,15 +277,15 @@ export function renderMontyHall(container, onClose) {
       const swRate = tally.switch.n ? Math.round((tally.switch.w / tally.switch.n) * 100) : null;
       container.innerHTML = `
         <div class="${FRAME}">
-          ${head('🚪', 'MONTY HALL', 'Stay or switch · Selvin 1975 · vos Savant 1990')}
+          ${head('MONTY HALL', 'Stay or switch · Selvin 1975 · vos Savant 1990')}
           <div class="text-amber-500/80 text-[10px] uppercase text-center mb-3">
             One door hides the prize. Pick one; the host — who knows where the prize is — opens a losing door.
             Then the only question that ever mattered: stay, or switch?
           </div>
           <div class="flex justify-between items-center bg-zinc-950 border border-amber-500/40 p-3 mb-4 text-xs font-bold">
             <div>ROUND <span class="text-white">${round}</span> / ${ROUNDS}</div>
-            <div>STAY <span class="text-white">${tally.stay.w}/${tally.stay.n}</span>${stayRate !== null ? ` <span class="text-zinc-500">(${stayRate}%)</span>` : ''}</div>
-            <div>SWITCH <span class="text-amber-400">${tally.switch.w}/${tally.switch.n}</span>${swRate !== null ? ` <span class="text-zinc-500">(${swRate}%)</span>` : ''}</div>
+            <div>STAY <span class="text-white">${tally.stay.w}/${tally.stay.n}</span>${stayRate !== null ? ` <span class="text-zinc-400">(${stayRate}%)</span>` : ''}</div>
+            <div>SWITCH <span class="text-amber-400">${tally.switch.w}/${tally.switch.n}</span>${swRate !== null ? ` <span class="text-zinc-400">(${swRate}%)</span>` : ''}</div>
           </div>
           <div class="grid grid-cols-3 gap-3 mb-4">${[0, 1, 2].map(i => DOOR(i, state)).join('')}</div>
           <div id="mh-controls" class="text-center"></div>

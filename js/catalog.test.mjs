@@ -7,6 +7,14 @@ const catalog = source.split('const gamesCatalog = [')[1].split('\n];')[0];
 const entries = [...catalog.matchAll(/\{ id: '([^']+)'[^\n]*?wing: '([^']+)'[^\n]*?desc: '((?:\\'|[^'])*)'/g)]
   .map(match => ({ id: match[1], wing: match[2], desc: match[3].replace(/\\'/g, "'") }));
 
+// The README is the public list. Fifteen games once shipped without reaching it.
+const readme = readFileSync(new URL('../README.md', import.meta.url), 'utf8');
+for (const line of catalog.split('\n')) {
+  const title = line.match(/title: (['"])((?:\\.|(?!\1).)*)\1/)?.[2].replace(/\\/g, '');
+  const desc = line.match(/desc: '((?:\\'|[^'])*)'/)?.[1].replace(/\\'/g, "'");
+  if (title && !line.includes("wing: 'meta'")) assert.ok(readme.includes(`| ${title} | ${desc} |`), `README.md and the catalog disagree on "${title}"`);
+}
+
 assert.ok(entries.length >= 80, `expected the full floor, parsed ${entries.length}`);
 const codes = [...catalog.matchAll(/\bcode:\s*'([^']+)'/g)].map(match => match[1]);
 assert.equal(new Set(codes).size, codes.length, `duplicate cartridge codes: ${codes.filter((code, i) => codes.indexOf(code) !== i).join(', ')}`);

@@ -41,7 +41,6 @@ export function renderAIGameStudio(container, onClose) {
       <div class="relative bg-black border border-amber-500/40 p-4 sm:p-6 text-white max-w-2xl mx-auto font-mono-hud">
         <div class="flex justify-between items-center gap-2 mb-6 border-b border-amber-500/40 pb-3">
           <div class="flex items-center gap-2 min-w-0">
-            <span class="text-3xl text-amber-400">🤖</span>
             <div class="min-w-0">
               <h2 class="text-base sm:text-2xl font-black text-amber-400 tracking-wider">AI GAME BUILDER</h2>
               <p class="text-[9px] text-amber-500/80 uppercase">PROMPT SANDBOX · RULES TO PLAY</p>

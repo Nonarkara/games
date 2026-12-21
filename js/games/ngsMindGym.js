@@ -13,22 +13,9 @@
  * test can reach, and that is how a game quietly stops being the game.
  */
 import { soundFx } from '../audio.js';
-import { ScopedKeyboard, showResult, attachReady } from '../ui.js';
+import { ScopedKeyboard, showResult, attachReady, gameHead as head } from '../ui.js';
 
 const FRAME = 'relative bg-black border border-amber-500/40 p-4 sm:p-6 text-white max-w-xl mx-auto font-mono-hud';
-const closeButton = () => '<button id="close-game-btn" class="axiom-close-btn" style="flex-shrink:0">CLOSE</button>';
-
-const head = (icon, title, sub) => `
-  <div class="flex justify-between items-center mb-4 border-b border-amber-500/40 pb-3">
-    <div class="flex items-center gap-3">
-      <span class="text-3xl text-amber-400">${icon}</span>
-      <div>
-        <h2 class="text-xl font-black text-amber-400 tracking-wider">${title}</h2>
-        <p class="text-[10px] text-amber-500/80 uppercase">${sub}</p>
-      </div>
-    </div>
-    ${closeButton()}
-  </div>`;
 
 function shuffled(values, rng = Math.random) {
   const copy = [...values];
@@ -167,7 +154,7 @@ export function renderVerbalFluency(container, onClose) {
 
     container.innerHTML = `
       <div class="${FRAME}">
-        ${head('🗣', 'CATEGORY FLUENCY', 'Neuropsych staple · retrieval under a clock')}
+        ${head('CATEGORY FLUENCY', 'Neuropsych staple · retrieval under a clock')}
         <div class="text-amber-500/80 text-[10px] uppercase text-center mb-3">
           Name as many as you can in ${SECONDS} seconds. Type one, press ENTER, keep going.
           Only words on this cartridge's list count — a real clinic has a human to judge
@@ -268,6 +255,9 @@ export function digitFor(key, shape) {
   return key.get(shape) ?? null;
 }
 
+// A miss cancels a hit, so holding down one digit scores nothing.
+export const symbolScore = (correct, wrong) => Math.max(0, correct - wrong);
+
 export function renderSymbolCoding(container, onClose) {
   start();
   function start() {
@@ -279,7 +269,7 @@ export function renderSymbolCoding(container, onClose) {
 
     container.innerHTML = `
       <div class="${FRAME}">
-        ${head('🔢', 'SYMBOL CODING', 'Processing speed · the key never leaves the screen')}
+        ${head('SYMBOL CODING', 'Processing speed · the key never leaves the screen')}
         <div class="text-amber-500/80 text-[10px] uppercase text-center mb-3">
           Read the key, type the digit for the shape shown. Nothing to memorise —
           this only measures how fast you can look it up and move.
@@ -336,7 +326,7 @@ export function renderSymbolCoding(container, onClose) {
         container,
         title: correct >= 55 ? 'FAST LOOKUP' : 'ROUND COMPLETE',
         message: `${correct} correct, ${wrong} missed in ${SECONDS}s. Speed here is lookup speed — it is the one score that moves with sleep and caffeine more than with practice.`,
-        score: correct,
+        score: symbolScore(correct, wrong),
         gameId: 'digit-symbol',
         tone: correct >= 55 ? 'win' : 'over',
         onRestart: () => start(),
@@ -439,16 +429,24 @@ export function pickReversiMove(board, player) {
   return best;
 }
 
+// Standard scoring: empty squares go to the winner, so a wipe-out is worth 64.
+export const reversiScore = ({ black, white }) => black > white ? 64 - white : black;
+
+/** Who moves next: `player` if they can, else the other side, else null (game over). */
+export function reversiNext(board, player) {
+  return [player, player === 1 ? 2 : 1].find(side => reversiLegalMoves(board, side).length) ?? null;
+}
+
 export function renderReversi(container, onClose) {
   start();
   function start() {
     let board = newReversiBoard();
     const YOU = 1, CPU = 2;
-    let turn = YOU, busy = false, passes = 0;
+    let turn = YOU, busy = false;
 
     container.innerHTML = `
       <div class="${FRAME}">
-        ${head('⚫', 'REVERSI', 'Othello 1883 · corners are forever')}
+        ${head('REVERSI', 'Othello 1883 · corners are forever')}
         <div class="text-amber-500/80 text-[10px] uppercase text-center mb-3">
           Trap a line of the machine's discs between two of yours and the whole line turns.
           Most discs at the end wins. Take corners — nothing can ever flip them back.
@@ -492,7 +490,7 @@ export function renderReversi(container, onClose) {
         container,
         title: won ? 'BOARD IS YOURS' : black === white ? 'DEAD EVEN' : 'MACHINE TOOK IT',
         message: `${black}–${white}. Reversi punishes grabbing discs early: the pieces you own in the middle are the ones your opponent flips last.`,
-        score: black,
+        score: reversiScore({ black, white }),
         gameId: 'reversi',
         tone: won ? 'win' : 'over',
         onRestart: () => start(),
@@ -500,12 +498,20 @@ export function renderReversi(container, onClose) {
       });
     }
 
-    function advance() {
-      const mine = reversiLegalMoves(board, turn);
-      if (mine.length) { passes = 0; return; }
-      passes += 1;
-      turn = turn === YOU ? CPU : YOU;
-      if (passes >= 2) finish();
+    // Hand the turn on. Either side may have to pass, more than once in a row.
+    function advance(to) {
+      const passed = reversiNext(board, to) !== to;
+      turn = reversiNext(board, to);
+      busy = turn === CPU;
+      draw();
+      if (turn === null) return finish();
+      turnEl.innerText = turn === YOU ? (passed ? 'MACHINE PASSES · YOUR MOVE' : 'YOUR MOVE')
+        : passed ? 'YOU PASS · NO LEGAL MOVE' : 'MACHINE THINKING';
+      if (turn === CPU) reply = setTimeout(() => {
+        board = applyReversi(board, pickReversiMove(board, CPU), CPU);
+        soundFx.playHit?.();
+        advance(YOU);
+      }, passed ? 1200 : 420);
     }
 
     function play(i) {
@@ -514,24 +520,11 @@ export function renderReversi(container, onClose) {
       if (!next) return;
       board = next;
       soundFx.playClick?.();
-      turn = CPU;
-      draw();
-      advance();
-      if (passes >= 2) return;
-      if (turn !== CPU) { turnEl.innerText = 'YOUR MOVE'; draw(); return; }
-      busy = true;
-      turnEl.innerText = 'MACHINE THINKING';
-      setTimeout(() => {
-        const m = pickReversiMove(board, CPU);
-        if (m != null) { board = applyReversi(board, m, CPU); soundFx.playHit?.(); }
-        turn = YOU;
-        busy = false;
-        advance();
-        turnEl.innerText = 'YOUR MOVE';
-        draw();
-        if (passes >= 2) finish();
-      }, 420);
+      advance(CPU);
     }
+
+    let reply = null;
+    container._beforeClose = () => clearTimeout(reply);
 
     container.querySelector('#close-game-btn').onclick = onClose;
     draw();
@@ -612,7 +605,7 @@ export function renderDotsBoxes(container, onClose) {
 
     container.innerHTML = `
       <div class="${FRAME}">
-        ${head('⬚', 'DOTS AND BOXES', 'Close the fourth side, keep the turn')}
+        ${head('DOTS AND BOXES', 'Close the fourth side, keep the turn')}
         <div class="text-amber-500/80 text-[10px] uppercase text-center mb-3">
           Draw one line per turn. Close a box and it is yours — and you go again.
           Late on, the trick is to hand over a small chain so you are given a big one.
@@ -785,7 +778,7 @@ export function renderFloodIt(container, onClose) {
 
     container.innerHTML = `
       <div class="${FRAME}">
-        ${head('🌊', 'FLOOD IT', 'Fill the board from the corner in 22 moves')}
+        ${head('FLOOD IT', 'Fill the board from the corner in 22 moves')}
         <div class="text-amber-500/80 text-[10px] uppercase text-center mb-3">
           The top-left blob takes the ink you pick, and everything touching it joins in.
           Turn the whole board one ink before the moves run out. Marks, not colours —
@@ -906,7 +899,7 @@ export function renderPegSolitaire(container, onClose) {
 
     container.innerHTML = `
       <div class="${FRAME}">
-        ${head('⊙', 'PEG SOLITAIRE', 'Jump to remove · 32 down to 1')}
+        ${head('PEG SOLITAIRE', 'Jump to remove · 32 down to 1')}
         <div class="text-amber-500/80 text-[10px] uppercase text-center mb-3">
           Tap a peg, then tap an empty hole two squares away in a straight line —
           the peg you jump over comes off. One peg left is a solved board. Two is close.

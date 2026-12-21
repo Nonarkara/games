@@ -173,6 +173,11 @@ export function arePeers(a, b) {
 /* ──────────────────────────────────────────────────────────────────────────
  * Renderer
  * ──────────────────────────────────────────────────────────────────────── */
+// Four seconds a point, so a 20-minute solve still beats a 25-minute one. At
+// four points a second every grid slower than about three minutes tied at 50.
+export const sudokuScore = (difficulty, secs, mistakes) =>
+  Math.max(50, Math.round({ easy: 600, medium: 800, hard: 1000, expert: 1200 }[difficulty] - secs / 4 - mistakes * 20));
+
 export function renderSudoku(container, onClose) {
   start();
 
@@ -197,8 +202,7 @@ export function renderSudoku(container, onClose) {
       over = true;
       const secs = (performance.now() - startedAt) / 1000;
       const diff = DIFFICULTY[difficulty];
-      const base = difficulty === 'easy' ? 600 : difficulty === 'medium' ? 800 : difficulty === 'hard' ? 1000 : 1200;
-      const score = Math.max(50, Math.round(base - secs * 4 - mistakes * 60));
+      const score = sudokuScore(difficulty, secs, mistakes);
       const title = mistakes === 0 ? 'CLEAN GRID' : 'SOLVED';
       const msg = `${diff.label} solved in ${secs.toFixed(1)}s · ${mistakes} mistake${mistakes === 1 ? '' : 's'}. ${mistakes === 0 ? 'Zero wrong digits — that is the kind of grid that prints on a t-shirt.' : 'Most published Sudokus are solvable without guessing; the same applies here.'}`;
       showResult({

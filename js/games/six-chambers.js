@@ -262,7 +262,6 @@ export function renderSixChambers(container, onClose) {
     container.innerHTML = `<div class="${FRAME}">
       <div class="flex justify-between items-center mb-4 border-b border-amber-500/40 pb-3">
         <div class="flex items-center gap-3">
-          <span class="text-3xl text-amber-400">◎</span>
           <div>
             <h2 class="text-xl font-black text-amber-400 tracking-wider">SIX CHAMBERS</h2>
             <p class="text-[10px] text-amber-500/80 uppercase">Bayesian updating · rubber toy</p>
@@ -297,7 +296,7 @@ export function renderSixChambers(container, onClose) {
         <button id="stop-btn" class="px-4 py-4 border border-zinc-600 text-zinc-300 font-bold text-xs tracking-widest min-h-[44px]">STOP</button>
       </div>
       <p id="six-feedback" class="text-xs mt-3 min-h-[1.2em] text-zinc-400">${p ? `True chance right now: ${formatProbability(p)}` : ''}</p>
-      <p class="text-[10px] text-zinc-500 mt-2">A rubber toy. The chambers hold a squib that only clicks — nothing fires, and no gun is drawn.</p>
+      <p class="text-[10px] text-zinc-400 mt-2">A rubber toy. The chambers hold a squib that only clicks — nothing fires, and no gun is drawn.</p>
     </div>`;
 
     container.querySelector('#close-game-btn').onclick = onClose;

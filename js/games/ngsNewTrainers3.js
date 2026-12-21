@@ -111,7 +111,6 @@ export function renderWCST(container, onClose) {
         <div class="${FRAME}">
           <div class="flex justify-between items-center mb-4 border-b border-amber-500/40 pb-3">
             <div class="flex items-center gap-3">
-              <span class="text-3xl text-amber-400">🃏</span>
               <div><h2 class="text-xl font-black text-amber-400 tracking-wider">CARD SORTING</h2>
               <p class="text-[10px] text-amber-500/80 uppercase">SORT BY THE HIDDEN RULE · IT WILL CHANGE</p></div>
             </div>
@@ -127,7 +126,7 @@ export function renderWCST(container, onClose) {
           </div>
           <div class="text-amber-400 text-xs text-center mb-3">SORT INTO A BUCKET BELOW</div>
           <div class="grid grid-cols-3 gap-3" id="wcst-buckets"></div>
-          <div class="text-center text-zinc-500 text-[10px] mt-3">${lastWasWrong ? '⚠ WRONG — RULE MAY HAVE CHANGED' : ''}</div>
+          <div class="text-center text-zinc-400 text-[10px] mt-3">${lastWasWrong ? 'WRONG — RULE MAY HAVE CHANGED' : ''}</div>
         </div>`;
       drawWCSTCard(container.querySelector('#wcst-card'), card, 0, 0, 60);
       container.querySelector('#close-game-btn').onclick = onClose;
@@ -266,7 +265,6 @@ export function renderTowerOfLondon(container, onClose) {
         <div class="${FRAME}">
           <div class="flex justify-between items-center mb-4 border-b border-amber-500/40 pb-3">
             <div class="flex items-center gap-3">
-              <span class="text-3xl text-amber-400">🗼</span>
               <div><h2 class="text-xl font-black text-amber-400 tracking-wider">TOWER OF LONDON</h2>
               <p class="text-[10px] text-amber-500/80 uppercase">MATCH THE TARGET IN THE FEWEST MOVES</p></div>
             </div>
@@ -416,7 +414,6 @@ export function renderMindEyes(container, onClose) {
         <div class="${FRAME}">
           <div class="flex justify-between items-center mb-4 border-b border-amber-500/40 pb-3">
             <div class="flex items-center gap-3">
-              <span class="text-3xl text-amber-400">⊙</span>
               <div><h2 class="text-xl font-black text-amber-400 tracking-wider">MIND IN THE EYES · LITE</h2>
               <p class="text-[10px] text-amber-500/80 uppercase">SCHEMATIC SOCIAL-INFERENCE DRILL · NOT THE CLINICAL RMIE</p></div>
             </div>
@@ -427,7 +424,7 @@ export function renderMindEyes(container, onClose) {
             <div>CORRECT: <span class="text-green-400 text-base">${correct}</span></div>
           </div>
           <div class="bg-zinc-900 border border-amber-500/60 p-8 mb-4 text-center" style="min-height:180px">
-            <div class="text-zinc-500 text-xs mb-3">EXPRESSION</div>
+            <div class="text-zinc-400 text-xs mb-3">EXPRESSION</div>
             <div class="flex justify-center items-center mb-2">${eyesMarkup(t.word)}</div>
           </div>
           <div class="grid grid-cols-2 gap-3" id="eyes-opts"></div>

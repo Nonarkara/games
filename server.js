@@ -65,7 +65,7 @@ const server = http.createServer((req, res) => {
 
     fs.readFile(filePath, (err, content) => {
       if (err) {
-        if (err.code === 'ENOENT') {
+        if (['ENOENT', 'EISDIR', 'ENOTDIR'].includes(err.code)) {
           res.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8' });
           res.end('<h1 style="font-family:sans-serif;padding:2rem;">404 Not Found</h1>', 'utf-8');
         } else {
@@ -84,5 +84,5 @@ const server = http.createServer((req, res) => {
 });
 
 server.listen(PORT, HOST, () => {
-  console.log(`🎮 Dr Non — Non-Gaming System running at http://localhost:${server.address().port}`);
+  console.log(`Dr Non — Non-Gaming System running at http://localhost:${server.address().port}`);
 });

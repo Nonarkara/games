@@ -36,37 +36,37 @@ export const GAME_MAX = Object.freeze({
   'memory-matrix': 1200,
 
   // TRAIN
-  'dual-n-back': 400,
+  'dual-n-back': 210, // 7 squares + 7 letters
   'digit-span': 20,
   // These two and anagram-scramble run until you miss, so the ceiling only has to clear real play.
   'stroop-match': 9999,
   'stroop-match-pro': 9999,
   'color-march-pro': 200,
   'go-nogo': 350,
-  'simon-seq': 30,
+  'simon-seq': 100,
   'schulte-table': 60,
   'visual-search': 700,
   'corsi-blocks': 12,
   'memory-palace': 12,
-  'flanker': 800,
-  'aim-trainer': 500,
-  'mental-math': 250,
-  'mental-math-pro': 250,
-  'mental-math-thai': 250,
+  'flanker': 960, // 24 × 40
+  'aim-trainer': 1500,
+  'mental-math': 900,
+  'mental-math-pro': 900,
+  'mental-math-thai': 900,
   'type-rush': 200,
-  'reflex-matrix': 500,
+  'reflex-matrix': 9999,
   'trail-making': 600,
   'mental-rotation': 200,
-  'iowa-gambling': 2000,
-  'posner-cueing': 1200,
+  'iowa-gambling': 3100, // best possible net is +2,075, shifted by 1,000
+  'posner-cueing': 1200, // 24 targets, 50 each, less the mean time
   'change-blindness': 1200,
   'operation-span': 600,
-  'chimp-test': 1200,
+  'chimp-test': 1650, // 15 clean trials, 4 numbers up to 18
   'calibration': 100,
   'stop-signal': 150,
   'reaction-gate': 400,
-  'one-back': 400,
-  'oddball': 480,
+  'one-back': 120, // 8 matches
+  'oddball': 120, // 6 targets
   'backward-span': 20,
   'monty-hall': 150,
 
@@ -84,17 +84,17 @@ export const GAME_MAX = Object.freeze({
   'arcade-breakout': 99999,
   'arcade-pong': 21,
   'rom-loader': 1,
-  'ai-sandbox': 1200,
+  'ai-sandbox': 99999,
   'warehouse-push': 600,
 
   // LEARN
   'number-chain': 100,
   'tower-hanoi': 1000,
   'anagram-scramble': 9999,
-  'word-builder': 800,
+  'word-builder': 3000,
   'periodic-quest': 100,
   'capital-quiz': 100,
-  'math-safari': 500,
+  'math-safari': 9999,
   'memory-match': 600,
   'word-search': 300,
   'sudoku-sprint': 1200,
@@ -102,7 +102,7 @@ export const GAME_MAX = Object.freeze({
   'lights-out': 600,
 
   // LABS
-  'non-trivial': 50,
+  'non-trivial': 80,
   'blow-cartridge': 50,
   'kings-cup': 52,
   'never-have-i': 50,
@@ -110,7 +110,7 @@ export const GAME_MAX = Object.freeze({
   'cog-reflection': 30,
   'raven-matrices': 80,
   'sternberg': 240,
-  'number-sense': 600,
+  'number-sense': 1500,
   'wcst': 240,
   'tower-london': 200,
   'mind-eyes': 80,

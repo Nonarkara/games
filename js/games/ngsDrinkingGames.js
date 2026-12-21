@@ -78,7 +78,6 @@ export function renderKingsCup(container, onClose) {
         <div class="${FRAME}">
           <div class="flex justify-between items-center mb-4 border-b border-amber-500/40 pb-3">
             <div class="flex items-center gap-3">
-              <span class="text-3xl text-amber-400">♠</span>
               <div><h2 class="text-xl font-black text-amber-400 tracking-wider">KING'S CUP</h2>
               <p class="text-[10px] text-amber-500/80 uppercase">DRAW A CARD · APPLY THE RULE · DRINK OR DEAL</p></div>
             </div>
@@ -191,7 +190,6 @@ export function renderNeverHaveIEver(container, onClose) {
         <div class="${FRAME}">
           <div class="flex justify-between items-center mb-4 border-b border-amber-500/40 pb-3">
             <div class="flex items-center gap-3">
-              <span class="text-3xl text-amber-400">✋</span>
               <div><h2 class="text-xl font-black text-amber-400 tracking-wider">NEVER HAVE I EVER</h2>
               <p class="text-[10px] text-amber-500/80 uppercase">FINGERS DOWN IF YOU'VE DONE IT · LAST FINGER UP WINS</p></div>
             </div>
@@ -202,7 +200,7 @@ export function renderNeverHaveIEver(container, onClose) {
             <div>STATEMENTS LEFT: <span class="text-white text-base">${statements.length - idx}</span></div>
           </div>
           <div class="bg-zinc-900 border border-amber-500/60 p-10 mb-6 text-center" style="min-height:160px">
-            <div class="text-zinc-500 text-xs mb-3">NEVER HAVE I EVER…</div>
+            <div class="text-zinc-400 text-xs mb-3">NEVER HAVE I EVER…</div>
             <div class="text-amber-400 text-2xl font-black leading-tight">${stmt}</div>
           </div>
           <button id="next-btn" class="w-full py-4 bg-amber-500 text-black font-black tracking-widest text-sm hover:opacity-90">
@@ -288,7 +286,6 @@ export function renderMostLikelyTo(container, onClose) {
         <div class="${FRAME}">
           <div class="flex justify-between items-center mb-4 border-b border-amber-500/40 pb-3">
             <div class="flex items-center gap-3">
-              <span class="text-3xl text-amber-400">☝</span>
               <div><h2 class="text-xl font-black text-amber-400 tracking-wider">MOST LIKELY TO</h2>
               <p class="text-[10px] text-amber-500/80 uppercase">EVERYONE POINTS · MOST FINGERS DRINKS</p></div>
             </div>
@@ -299,7 +296,7 @@ export function renderMostLikelyTo(container, onClose) {
             <div>PROMPTS LEFT: <span class="text-white text-base">${prompts.length - idx}</span></div>
           </div>
           <div class="bg-zinc-900 border border-amber-500/60 p-10 mb-6 text-center" style="min-height:160px">
-            <div class="text-zinc-500 text-xs mb-3">MOST LIKELY TO…</div>
+            <div class="text-zinc-400 text-xs mb-3">MOST LIKELY TO…</div>
             <div class="text-amber-400 text-3xl font-black leading-tight">${prompt}</div>
           </div>
           <button id="next-btn" class="w-full py-4 bg-amber-500 text-black font-black tracking-widest text-sm hover:opacity-90">

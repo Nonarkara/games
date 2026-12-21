@@ -70,7 +70,7 @@ export function renderNonogram(container, onClose) {
           ${clues.columns.map(clue => `<div class="flex items-end justify-center pb-2 text-xs font-black text-amber-400">${clue.join('<br>')}</div>`).join('')}
           ${puzzle.cells.map((row, y) => `<div class="flex items-center justify-end pr-3 text-xs font-black text-amber-400">${clues.rows[y].join(' ')}</div>${[...row].map((_, x) => {
             const value = state[y * 5 + x];
-            return `<button data-cell="${y * 5 + x}" class="border border-zinc-600 text-xl font-black ${value === 1 ? 'bg-amber-400 text-black' : 'bg-zinc-950 text-zinc-500'}" aria-label="Row ${y + 1}, column ${x + 1}, ${value === 1 ? 'filled' : value === 2 ? 'marked empty' : 'unknown'}">${value === 1 ? '' : value === 2 ? '×' : ''}</button>`;
+            return `<button data-cell="${y * 5 + x}" class="border border-zinc-600 text-xl font-black ${value === 1 ? 'bg-amber-400 text-black' : 'bg-zinc-950 text-zinc-400'}" aria-label="Row ${y + 1}, column ${x + 1}, ${value === 1 ? 'filled' : value === 2 ? 'marked empty' : 'unknown'}">${value === 1 ? '' : value === 2 ? '×' : ''}</button>`;
           }).join('')}`).join('')}
         </div>
         <p class="mt-4 text-[11px] leading-relaxed text-zinc-400">Tap once to fill, twice to mark empty, three times to clear. Separate numbers mean separate runs with at least one gap.</p>

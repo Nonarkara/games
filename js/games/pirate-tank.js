@@ -290,7 +290,6 @@ export function renderPirateTank(container, onClose) {
     container.innerHTML = `<div class="${FRAME}">
       <div class="flex justify-between items-center mb-4 border-b border-amber-500/40 pb-3">
         <div class="flex items-center gap-3">
-          <span class="text-3xl text-amber-400">◍</span>
           <div>
             <h2 class="text-xl font-black text-amber-400 tracking-wider">PIRATE IN A TANK</h2>
             <p class="text-[10px] text-amber-500/80 uppercase">Mental rotation · depth in perspective</p>

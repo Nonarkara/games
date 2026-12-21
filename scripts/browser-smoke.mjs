@@ -439,12 +439,11 @@ try {
       await clickAndSettle(page, clickExpression('.briefing-play'), '.game-session-stage', 'Color March Pro stage');
     }
     const readyGate = await page.evaluate(`(() => {
-      const gate = document.querySelector('.ngs-ready-gate');
-      if (!gate) return false;
-      gate.click();
-      return true;
+      const gate = document.querySelector('[data-march-start]');
+      if (gate) gate.click();
+      return Boolean(gate || document.querySelector('.march-target'));
     })()`);
-    if (!readyGate) throw new Error('Color March Pro skipped its fair-start gate');
+    if (!readyGate) throw new Error('Color March Pro never reached its first prompt');
     await delay(60);
     const state = await page.evaluate(`(() => {
       const palette = {
@@ -452,7 +451,7 @@ try {
         BLUE: 'rgb(59, 130, 246)', ORANGE: 'rgb(245, 158, 11)',
         PURPLE: 'rgb(168, 85, 247)'
       };
-      const targetNode = document.querySelector('#march-feedback')?.previousElementSibling;
+      const targetNode = document.querySelector('.march-target');
       const target = targetNode?.textContent.trim();
       const choices = [...document.querySelectorAll('.march-choice')].map(button => ({
         word: button.dataset.name,
@@ -486,11 +485,11 @@ try {
     }
     await page.screenshot(screenshots.colorMarch);
     const feedback = await page.evaluate(`(() => {
-      const target = document.querySelector('#march-feedback')?.previousElementSibling?.textContent.trim();
+      const target = document.querySelector('.march-target')?.textContent.trim();
       document.querySelector('.march-choice[data-name="' + target + '"]')?.click();
       return document.querySelector('#march-feedback')?.textContent;
     })()`);
-    if (!feedback?.startsWith('CORRECT')) throw new Error(`Color March correct spelling failed: ${feedback}`);
+    if (!feedback?.startsWith('Correct')) throw new Error(`Color March correct spelling failed: ${feedback}`);
     return { ...state, feedback };
   });
 

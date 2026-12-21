@@ -30,7 +30,6 @@ export function renderTriviaMaster(container, onClose) {
         <div class="relative bg-black border border-amber-500/40 p-6 text-white max-w-xl mx-auto font-mono-hud">
           <div class="flex justify-between items-center mb-6 border-b border-amber-500/40 pb-3">
             <div class="flex items-center gap-3">
-              <span class="text-3xl text-amber-400">🧠</span>
               <div>
                 <h2 class="text-2xl font-black text-amber-400 tracking-wider">ULTIMATE TRIVIA MASTER</h2>
                 <p class="text-[10px] text-amber-500/80 uppercase">TAP THE ANSWER · ONE QUESTION AT A TIME</p>
@@ -120,8 +119,9 @@ export function renderBlackjack(container, onClose) {
   start();
 
   function start() {
-    let bankroll = StorageService.getHighScore('cyber-blackjack') || 1000;
-    if (bankroll <= 0) bankroll = 1000; // reset safety
+    // Every session starts level. Starting from the saved best let one losing
+    // hand post that best again.
+    let bankroll = 1000;
     let bet = 50;
     let playerHand = [];
     let dealerHand = [];
@@ -130,6 +130,8 @@ export function renderBlackjack(container, onClose) {
     let bustNotice = null;
     let handsPlayed = 0;
     let peak = bankroll;
+    let drawInterval = null, nextHand = null;
+    container._beforeClose = () => { clearInterval(drawInterval); clearTimeout(nextHand); };
 
     // Six-deck shoe, shuffled once per session. An infinite random deck made
     // card counting impossible while the table implied real decks.
@@ -180,7 +182,6 @@ export function renderBlackjack(container, onClose) {
         <div class="relative bg-black border border-amber-500/40 p-6 text-white max-w-xl mx-auto font-mono-hud">
           <div class="flex justify-between items-center mb-6 border-b border-amber-500/40 pb-3">
             <div class="flex items-center gap-3">
-              <span class="text-3xl text-amber-400">🃏</span>
               <div>
                 <h2 class="text-2xl font-black text-amber-400 tracking-wider">CYBER BLACKJACK 21</h2>
                 <p class="text-[10px] text-amber-500/80 uppercase">Get closer to 21 than the dealer without going over · face cards = 10 · ace = 11 or 1 · dealer must draw to 17</p>
@@ -227,15 +228,16 @@ export function renderBlackjack(container, onClose) {
               <button id="bet-up" class="axiom-dpad-btn px-4 py-2">＋ $25</button>
             </div>
             <button id="deal-btn" class="w-full py-4 bg-amber-600 hover:bg-amber-500 text-black font-black text-base uppercase tracking-wider">
-              🃏 DEAL CARDS ($${bet})
+              DEAL CARDS ($${bet})
             </button>
+            ${handsPlayed ? `<button id="cash-out" class="w-full py-3 mt-3 bg-zinc-900 text-amber-400 font-bold text-sm border border-amber-500/40">CASH OUT · PEAK $${peak}</button>` : ''}
           ` : `
             <div class="flex justify-center gap-4">
               <button id="hit-btn" class="w-1/2 py-4 bg-amber-600 hover:bg-amber-500 text-black font-black text-base tracking-wider ${gameState !== 'playing' ? 'opacity-40 pointer-events-none' : ''}">
-                ➕ HIT
+                HIT
               </button>
               <button id="stand-btn" class="w-1/2 py-4 bg-zinc-800 hover:bg-amber-900 text-amber-400 font-black text-base border border-amber-500/40 tracking-wider ${gameState !== 'playing' ? 'opacity-40 pointer-events-none' : ''}">
-                ✋ STAND
+                STAND
               </button>
             </div>
           `}
@@ -243,36 +245,17 @@ export function renderBlackjack(container, onClose) {
       `;
 
       container.querySelector('#close-game-btn').onclick = () => {
-        // Leaving the table cashes you out: the session's peak bankroll is
-        // the score that gets signed. Closing before any deal is a plain exit.
+        // Closing before any deal is a plain exit.
         if (!handsPlayed) { onClose(); return; }
-        showResult({
-          container,
-          title: 'CASHED OUT',
-          message: `Peak bankroll $${peak} across ${handsPlayed} hand${handsPlayed === 1 ? '' : 's'}.`,
-          score: Math.min(10000, peak),
-          gameId: 'cyber-blackjack',
-          tone: peak > 1000 ? 'win' : 'over',
-          onRestart: () => start(),
-          onClose
-        });
+        cashOut('CASHED OUT');
       };
 
       if (gameState === 'betting') {
-        container.querySelector('#bet-down').onclick = () => { bet = Math.max(25, bet - 25); render(); };
+        if (handsPlayed) container.querySelector('#cash-out').onclick = () => cashOut('CASHED OUT');
+        container.querySelector('#bet-down').onclick = () => { bet = Math.max(Math.min(25, bankroll), bet - 25); render(); };
         container.querySelector('#bet-up').onclick = () => { bet = Math.min(bankroll, bet + 25); render(); };
 
         container.querySelector('#deal-btn').onclick = () => {
-          if (bankroll < bet) {
-            showResult({
-              container,
-              title: 'OUT OF CHIPS',
-              message: 'Bankroll reset to $1000.',
-              onClose
-            });
-            bankroll = 1000;
-            return;
-          }
           soundFx.playClick();
           bankroll -= bet;
           playerHand = [drawCard(), drawCard()];
@@ -287,7 +270,7 @@ export function renderBlackjack(container, onClose) {
             StorageService.updateHighScore('cyber-blackjack', Math.min(10000, bankroll));
             message = `♠ BLACKJACK — PAYS 3 TO 2 (+$${payout})`;
             render();
-            setTimeout(() => { gameState = 'betting'; render(); }, 1800);
+            nextHand = setTimeout(() => { gameState = 'betting'; render(); }, 1800);
             return;
           }
           gameState = 'playing';
@@ -296,6 +279,7 @@ export function renderBlackjack(container, onClose) {
         };
       } else {
         container.querySelector('#hit-btn').onclick = () => {
+          if (gameState !== 'playing') return;
           soundFx.playClick();
           playerHand.push(drawCard());
           const pt = getHandTotal(playerHand);
@@ -305,16 +289,20 @@ export function renderBlackjack(container, onClose) {
             message = 'BUST. Hand exceeded 21.';
             notePeak();
             render();
-            setTimeout(() => { gameState = 'betting'; render(); }, 1600);
+            endHand(1600);
           } else {
             render();
           }
         };
 
         container.querySelector('#stand-btn').onclick = () => {
+          if (gameState !== 'playing') return;
           soundFx.playClick();
-          // Dealer draws to 17.
-          const drawInterval = setInterval(() => {
+          // Dealer draws to 17. Lock the buttons: each extra STAND used to
+          // start another dealer and pay the same hand again.
+          gameState = 'dealer';
+          render();
+          drawInterval = setInterval(() => {
             if (getHandTotal(dealerHand) < 17) {
               dealerHand.push(drawCard());
               render();
@@ -346,21 +334,33 @@ export function renderBlackjack(container, onClose) {
       gameState = 'ended';
       notePeak();
       render();
-      setTimeout(() => {
-        if (bankroll <= 0) {
-          showResult({
-            container,
-            title: 'BANKROLL DEPLETED',
-            message: 'House resets you to $1000.',
-            onClose
-          });
-          bankroll = 1000;
-        } else {
-          gameState = 'betting';
-          message = 'PLACE YOUR BET TO DEAL CARDS';
-          render();
-        }
-      }, 2000);
+      endHand(2000);
+    }
+
+    function endHand(delay) {
+      nextHand = setTimeout(() => {
+        if (bankroll <= 0) return cashOut('BANKROLL DEPLETED');
+        bet = Math.min(bet, bankroll);
+        gameState = 'betting';
+        message = 'PLACE YOUR BET TO DEAL CARDS';
+        render();
+      }, delay);
+    }
+
+    // The session's peak bankroll is the score, whether you cash out or go broke.
+    function cashOut(title) {
+      clearInterval(drawInterval);
+      clearTimeout(nextHand);
+      showResult({
+        container,
+        title,
+        message: `Peak bankroll $${peak} across ${handsPlayed} hand${handsPlayed === 1 ? '' : 's'}.`,
+        score: Math.min(10000, peak),
+        gameId: 'cyber-blackjack',
+        tone: peak > 1000 ? 'win' : 'over',
+        onRestart: () => start(),
+        onClose
+      });
     }
 
     render();

@@ -77,7 +77,6 @@ export function renderCognitiveReflection(container, onClose) {
         <div class="${FRAME}">
           <div class="flex justify-between items-center mb-4 border-b border-amber-500/40 pb-3">
             <div class="flex items-center gap-3">
-              <span class="text-3xl text-amber-400">⚖</span>
               <div><h2 class="text-xl font-black text-amber-400 tracking-wider">COGNITIVE REFLECTION</h2>
               <p class="text-[10px] text-amber-500/80 uppercase">The first guess is usually wrong · pause, then tap</p></div>
             </div>
@@ -231,7 +230,6 @@ export function renderRavenMatrices(container, onClose) {
         <div class="${FRAME}">
           <div class="flex justify-between items-center mb-4 border-b border-amber-500/40 pb-3">
             <div class="flex items-center gap-3">
-              <span class="text-3xl text-amber-400">▦</span>
               <div><h2 class="text-xl font-black text-amber-400 tracking-wider">RAVEN'S MATRICES</h2>
               <p class="text-[10px] text-amber-500/80 uppercase">COMPLETE THE PATTERN · PICK THE MISSING CELL</p></div>
             </div>
@@ -338,12 +336,10 @@ export function renderSternberg(container, onClose) {
     }
 
     function renderShow() {
-      const cellW = 320 / setSize;
       container.innerHTML = `
         <div class="${FRAME}">
           <div class="flex justify-between items-center mb-4 border-b border-amber-500/40 pb-3">
             <div class="flex items-center gap-3">
-              <span class="text-3xl text-amber-400">👁</span>
               <div><h2 class="text-xl font-black text-amber-400 tracking-wider">STERNBERG SCAN</h2>
               <p class="text-[10px] text-amber-500/80 uppercase">Remember ${setSize} letters · then one letter will ask YES or NO</p></div>
             </div>
@@ -355,9 +351,9 @@ export function renderSternberg(container, onClose) {
             <div>CORRECT: <span class="text-green-400 text-base">${correct}</span></div>
           </div>
           <div class="bg-zinc-900 border border-amber-500/60 p-6 mb-4 flex justify-center items-center" style="min-height:120px">
-            <div class="flex gap-3">${memSet.map(c => `<div class="text-5xl font-black text-amber-400" style="width:${cellW}px;text-align:center">${c}</div>`).join('')}</div>
+            <div class="flex gap-3">${memSet.map(c => `<div data-memory-letter class="text-4xl sm:text-5xl font-black text-amber-400">${c}</div>`).join('')}</div>
           </div>
-          <div class="text-center text-zinc-500 text-[10px]">MEMORIZE · LETTERS WILL HIDE IN 2s</div>
+          <div class="text-center text-zinc-400 text-[10px]">MEMORIZE · LETTERS WILL HIDE IN 2s</div>
         </div>`;
       container.querySelector('#close-game-btn').onclick = () => { clearTimeout(timer); onClose(); };
       clearTimeout(timer);
@@ -370,14 +366,13 @@ export function renderSternberg(container, onClose) {
         <div class="${FRAME}">
           <div class="flex justify-between items-center mb-4 border-b border-amber-500/40 pb-3">
             <div class="flex items-center gap-3">
-              <span class="text-3xl text-amber-400">👁</span>
               <div><h2 class="text-xl font-black text-amber-400 tracking-wider">STERNBERG SCAN</h2>
               <p class="text-[10px] text-amber-500/80 uppercase">Hold the letters · a YES / NO question is next</p></div>
             </div>
             <button id="close-game-btn" class="axiom-close-btn" style="flex-shrink:0">✕ CLOSE</button>
           </div>
           <div class="bg-zinc-900 border border-amber-500/60 p-12 mb-4 text-center" style="min-height:200px">
-            <div class="text-zinc-500 text-sm">hold…</div>
+            <div class="text-zinc-400 text-sm">hold…</div>
           </div>
         </div>`;
       container.querySelector('#close-game-btn').onclick = () => { clearTimeout(timer); onClose(); };
@@ -391,7 +386,6 @@ export function renderSternberg(container, onClose) {
         <div class="${FRAME}">
           <div class="flex justify-between items-center mb-4 border-b border-amber-500/40 pb-3">
             <div class="flex items-center gap-3">
-              <span class="text-3xl text-amber-400">👁</span>
               <div><h2 class="text-xl font-black text-amber-400 tracking-wider">STERNBERG SCAN</h2>
               <p class="text-[10px] text-amber-500/80 uppercase">WAS <b>${probe}</b> IN THE LIST?</p></div>
             </div>
@@ -403,7 +397,7 @@ export function renderSternberg(container, onClose) {
             <div>CORRECT: <span class="text-green-400 text-base">${correct}</span></div>
           </div>
           <div class="bg-zinc-900 border border-amber-500/60 p-10 mb-4 text-center" style="min-height:200px">
-            <div class="text-zinc-500 text-xs mb-3">THIS LETTER</div>
+            <div class="text-zinc-400 text-xs mb-3">THIS LETTER</div>
             <div class="text-7xl font-black text-amber-400">${probe}</div>
           </div>
           <div class="grid grid-cols-2 gap-3">
@@ -470,6 +464,9 @@ function drawDots(svg, count, cx, cy) {
   }
 }
 
+// Two choices: without the penalty, mashing one button outscored looking.
+export const numberSenseScore = (correct, wrong) => Math.max(0, (correct - wrong) * 10);
+
 export function renderNumberSense(container, onClose) {
   start();
   function start() {
@@ -487,7 +484,6 @@ export function renderNumberSense(container, onClose) {
         <div class="${FRAME}">
           <div class="flex justify-between items-center mb-4 border-b border-amber-500/40 pb-3">
             <div class="flex items-center gap-3">
-              <span class="text-3xl text-amber-400">●</span>
               <div><h2 class="text-xl font-black text-amber-400 tracking-wider">NUMBER SENSE</h2>
               <p class="text-[10px] text-amber-500/80 uppercase">TAP THE SIDE WITH MORE DOTS · DO NOT COUNT</p></div>
             </div>
@@ -547,7 +543,7 @@ export function renderNumberSense(container, onClose) {
     function endGame() {
       clearTimeout(trialTimer);
       clearInterval(timer);
-      const score = correct * 10;
+      const score = numberSenseScore(correct, total - correct);
       const acc = total ? Math.round((correct / total) * 100) : 0;
       showResult({ container, title: 'NUMBER SENSE COMPLETE', message: `${correct}/${total} correct · ${acc}% accuracy.`, score, gameId: 'number-sense', tone: acc >= 70 ? 'win' : 'over', onRestart: start, onClose });
     }

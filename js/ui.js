@@ -32,12 +32,15 @@ export class ScopedKeyboard {
   }
 }
 
-export function runGameLoop(fn, fps = 40) {
-  let id = setInterval(fn, 1000 / fps);
-  const onVis = () => { clearInterval(id); if (!document.hidden) id = setInterval(fn, 1000 / fps); };
-  document.addEventListener('visibilitychange', onVis);
-  return () => { clearInterval(id); document.removeEventListener('visibilitychange', onVis); };
-}
+/** Title row shared by the game suites: name, one line on how to play, and the way out. */
+export const gameHead = (title, sub) => `
+  <div class="flex justify-between items-center gap-3 mb-4 border-b border-amber-500/40 pb-3">
+    <div>
+      <h2 class="text-xl font-black text-amber-400 tracking-wider">${title}</h2>
+      <p class="text-[10px] text-amber-500/80 uppercase">${sub}</p>
+    </div>
+    <button id="close-game-btn" class="axiom-close-btn" style="flex-shrink:0">✕ CLOSE</button>
+  </div>`;
 
 /* ===========================================================================
  * GameSession — activate around game.renderer(); teardown kills everything.

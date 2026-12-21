@@ -8,6 +8,10 @@ import { readFileSync } from 'node:fs';
 // A profile or allowlist entry is not proof the renderer saves/posts.
 const tools = new Set(['rom-loader', 'ai-sandbox']);
 const sweep = new Map(process.argv[2] ? JSON.parse(readFileSync(process.argv[2], 'utf8')).map(row => [row.id, row]) : []);
+const playedToEnd = {
+  verification: 'completed, saved and replayed on a 390px touch screen',
+  evidence: 'scripts/short-rounds.mjs'
+};
 const evidence = {
   'color-march-pro': {
     verification: 'verified in preview',
@@ -18,12 +22,12 @@ const evidence = {
     localSave: 'Best and play count verified across reload'
   },
   'verbal-fluency': {
-    verification: 'untested end to end; timer inspected',
+    ...playedToEnd,
     firstInput: 'Type a word from the named category and press Enter',
     endCondition: '60 seconds'
   },
   'digit-symbol': {
-    verification: 'untested end to end; timer inspected',
+    ...playedToEnd,
     firstInput: 'Look up the shape and choose a digit',
     endCondition: '90 seconds'
   },
@@ -71,6 +75,7 @@ const rows = gamesCatalog.map(game => {
     scoring: null,
     localSave: null,
     verification: 'untested in this checkpoint',
+    ...(Object.hasOwn(QUICK_ROUND_SECONDS, game.id) ? playedToEnd : null),
     ...evidence[game.id]
   };
 });

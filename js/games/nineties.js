@@ -70,7 +70,7 @@ export function renderBlowIntoTheCartridge(container, onClose) {
       <div class="labs-modal labs-modal--host">
         <div class="labs-head">
           <button id="host-close" class="axiom-close-btn">✕ CLOSE</button>
-          <div class="labs-eyebrow">🧪 LABS · HOST MODE</div>
+          <div class="labs-eyebrow">LABS · HOST MODE</div>
           <h2 class="labs-title">Blow Into The Cartridge</h2>
           <p class="labs-sub">One screen. Everyone shouts. Score on paper. Pick a deck, or take the lot on shuffle — nothing repeats until it runs dry.</p>
         </div>
@@ -102,7 +102,7 @@ export function renderBlowIntoTheCartridge(container, onClose) {
         </div>
 
         <div class="labs-foot">
-          <span class="labs-lock">🔒 PERSONAL · NOT ON THE PUBLIC GRID</span>
+          <span class="labs-lock">PERSONAL · NOT ON THE PUBLIC GRID</span>
           <span class="labs-foot-meta">${TOTAL} questions · press 1-6 or 0</span>
         </div>
       </div>`;

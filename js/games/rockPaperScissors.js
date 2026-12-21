@@ -62,12 +62,12 @@ export function renderRockPaperScissors(container, onClose) {
         <div class="flex justify-center items-center gap-8 mb-4 min-h-[80px]">
           <div class="text-center">
             <div class="text-5xl mb-1">${lastPlayer ? RPS_ICONS[lastPlayer] : '—'}</div>
-            <div class="text-[10px] text-zinc-500">YOU</div>
+            <div class="text-[10px] text-zinc-400">YOU</div>
           </div>
           <div class="text-amber-500 text-xl font-black">VS</div>
           <div class="text-center">
             <div class="text-5xl mb-1">${lastCPU ? RPS_ICONS[lastCPU] : '—'}</div>
-            <div class="text-[10px] text-zinc-500">CPU</div>
+            <div class="text-[10px] text-zinc-400">CPU</div>
           </div>
         </div>
         ${lastResult ? `<p class="text-center text-sm font-bold mb-4 ${lastResult === 'win' ? 'text-green-400' : lastResult === 'lose' ? 'text-red-400' : 'text-zinc-400'}">${lastResult === 'win' ? 'YOU WIN THIS ROUND' : lastResult === 'lose' ? 'CPU WINS' : 'DRAW'}</p>` : '<p class="text-center text-[11px] text-zinc-400 mb-4">Pick your throw. The CPU watches your habits.</p>'}
