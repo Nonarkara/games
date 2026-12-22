@@ -370,34 +370,24 @@ function drnonHtml() {
       <ul class="research-list">
         <li><strong>DEPA</strong> Senior Expert, Smart City Promotion / Smart City Thailand Office; 120+ projects / 77 provinces / 5,000+ decision-makers. Co-founder <strong>Axiom Thailand</strong> (with Dr Poon) and <strong>SLIC</strong> (Smart and Livable Cities).</li>
         <li><strong>Academic path:</strong> Thailand → AFS/Oklahoma → <strong>MIT</strong> (architecture/urban design, Fulbright) → <strong>Oxford</strong> (Modern Chinese Studies) → <strong>Harvard</strong> PhD Anthropology (Shanghai dissertation, advisor Theodore C. Bestor) → Fudan/BLCU/PKU Chinese study → teaching/visiting (Jagiellonian, USF with Jan Wampler, ESSCA Shanghai, IDEO Shanghai EIR, etc.) → return to Thailand.</li>
-        <li><strong>Household:</strong> Mother (~80 in later talk); father <strong>Kongkiat Arkaraprasertkul</strong> — Buriram governor, lifelong DOPA, died early 60s, lived with him ~28 years, now trains DOPA/DLA under DEPA (“same four letters rearranged”); partner <strong>Plop</strong>; dogs <strong>Expo &amp; Mali</strong>.</li>
         <li>Self-documents via Otter monologues, Plaud notes, LinkedIn posts, and <em>100 Days of Writing</em>.</li>
       </ul>
 
-      <h4 class="research-h4">Public vs private — same person, two registers</h4>
-      <div class="research-compare">
-        <article><b>PUBLIC / STAGE</b><p>Explainer of smart city, AI, digital twin, open data. Demos live dashboards over slide decks. Fast Thai + นะครับ, English tech terms, joke-first icebreakers, anti-vendor-lock-in, show-don’t-tell. LinkedIn: hook → scene → three blunt takeaways → named people → hashtags.</p></article>
-        <article><b>PRIVATE / DIARY</b><p>Long free-association monologues. Themes: integrity vs accusation trauma (2016–2019), nostalgia, sleep, cannabis, travel, Plop, mother/dogs, parenthood ambivalence, fair-weather friends. Code-switches English↔Thai; half-jokes about Thai rhetoric.</p></article>
-      </div>
-
-      <h4 class="research-h4">LinkedIn gravity — 97 posts, 363 entities, 840 edges</h4>
-      <p>Activity window ~11h→7mo (LinkedIn would not load older). Top clusters: DEPA / Smart City Thailand; ASEAN / ASCN (nine consecutive meetings); Academia arc (Harvard–MIT–Oxford–Shanghai–KMITL, with Rutchanee Gullayalon); SLIC / Axiom / FloodDash / AirDash / Index (GISTDA/NASA/JAXA); Philippines / Cauayan (6-year arc → MoU with Reina Santos, Jc/Bernard Dy, ADB); Korea hackathons (KMITL × PNU seaside editions, MHESRI + DEPA); 2026 “Grand Slam” (SCSE Taipei → GITEX SG → LEAP East HK); Family/Isan (Kongkiat / Buriram / DOPA); USTDA / US tech-diplomacy (Pracha Asawateera, Brandon Megorden, Kevin Toohers).</p>
+      <h4 class="research-h4">On stage</h4>
+      <p>Explainer of smart city, AI, digital twin, open data. Demos live dashboards over slide decks. Fast Thai + นะครับ, English tech terms, joke-first icebreakers, anti-vendor-lock-in, show-don’t-tell.</p>
 
       <h4 class="research-h4">Shanghai · 100 Days</h4>
-      <p>Resident from <strong>21 Jun 2013</strong>. Visiting “expert” 2006–2013, then resident ignorance. Fieldwork by bike, northeast Shanghai, northeast lilongs, dissertation <em>Anthropology of Displacement</em>. The private wound that stages do not get: <strong>Nana</strong> — Shanghai summer 2011, “love of my life,” Hailun Road / Xueyuan Lu, literary frames (see 100 Days Days 15/41). Day 1 prelude caption 2015-09-14: Huangpu River (Puxi) on a bike.</p>
+      <p>Resident from <strong>21 Jun 2013</strong>. Visiting “expert” 2006–2013, then resident ignorance. Fieldwork by bike, northeast Shanghai, northeast lilongs, dissertation <em>Anthropology of Displacement</em>. Day 1 prelude caption 2015-09-14: Huangpu River (Puxi) on a bike.</p>
 
       <h4 class="research-h4">Values &amp; tensions — evidence, not praise</h4>
       <ul class="research-list">
-        <li>Integrity vs reputation damage (accusation narrative 2016–2019) — “fear truth not stories.”</li>
         <li>Ambition vs quiet life / anonymity vs DEPA leverage — both present, do not collapse.</li>
-        <li>Parenthood ambivalence — might not have a kid because he does not like himself enough <em>and</em> wants Thailand better so he can — both present.</li>
         <li>Axiom impatience vs government day job — the double bind is the engine.</li>
         <li>Showing up (4th-year seaside hackathons) vs leaving early for province missions and regretting the miss.</li>
-        <li>“I was just lucky” vs ridicule for long schooling without a “proper” married career.</li>
       </ul>
 
       <h4 class="research-h4">How he speaks</h4>
-      <p><strong>English (private):</strong> long run-ons, mid-sentence self-correction, academic + street bluntness. <strong>Thai (public):</strong> rapid, joke-first, everyday analogies for tech. <strong>Teaching claim:</strong> does not read from a script; same syllabus, different each time (2024 finlit caravan, university/gov lectures). Values voiced: truth over mob, loyalty vs cowardice, sleep non-negotiable, remote communities when teaching, Bangkok-as-home.</p>
+      <p><strong>Thai:</strong> rapid, joke-first, everyday analogies for tech. <strong>Teaching claim:</strong> does not read from a script; same syllabus, different each time (2024 finlit caravan, university/gov lectures).</p>
 
       <div class="research-portrait" style="margin-top: 28px;">
         <div class="research-portrait-sprite">${spriteImg('drnon-mit', 'research-portrait-img')}</div>
