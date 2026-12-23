@@ -6,7 +6,7 @@ import { QUICK_ROUND_SECONDS } from '../js/quickPlay.js';
 import { readFileSync } from 'node:fs';
 
 // A profile or allowlist entry is not proof the renderer saves/posts.
-const tools = new Set(['rom-loader', 'ai-sandbox']);
+const tools = new Set(['rom-loader', 'ai-sandbox', 'gentle-practice']);
 const sweep = new Map(process.argv[2] ? JSON.parse(readFileSync(process.argv[2], 'utf8')).map(row => [row.id, row]) : []);
 const playedToEnd = {
   verification: 'completed, saved and replayed on a 390px touch screen',

@@ -26,7 +26,7 @@ export function renderResearch(container, onClose) {
         <header class="research-head">
           <div>
             <h2 id="research-title">The words behind the floor</h2>
-            <p class="research-sub">Why games are not a waste of time. How this project came about. The science underneath, and the person who built it. One floor, five frameworks, 108 cartridges — every claim shows its paper.</p>
+            <p class="research-sub">Why games are not a waste of time. How this project came about. The science underneath, and the person who built it. One floor, five frameworks, 109 cartridges — every claim shows its paper.</p>
           </div>
           <button type="button" class="about-close" id="close-game-btn">Close</button>
         </header>

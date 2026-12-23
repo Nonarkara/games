@@ -6,7 +6,7 @@ const appSource = readFileSync(new URL('./app.js', import.meta.url), 'utf8');
 const catalogBlock = appSource.split('const gamesCatalog = [')[1].split('];')[0];
 const gameIds = [...catalogBlock.matchAll(/\bid:\s*'([^']+)'/g)].map(m => m[1]);
 
-const skip = new Set(['about-dr-non', 'rom-loader', 'ai-sandbox']);
+const skip = new Set(['about-dr-non', 'rom-loader', 'ai-sandbox', 'gentle-practice']);
 const missing = gameIds.filter(id => !hasScoreProfile(id));
 assert.deepEqual(missing, [], `games missing score profile: ${missing.join(', ')}`);
 

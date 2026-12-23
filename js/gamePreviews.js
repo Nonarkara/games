@@ -1,486 +1,184 @@
 /**
- * NGS · GIF-like animated previews
- * -- 8-bit loop, no video, no external GIF, pure CSS.
- * -- Each cartridge shows a 3-5s loop of WHAT PLAY FEELS LIKE.
- * -- The preview is decorative (aria-hidden); the briefing text is the truth.
- * -- Respects prefers-reduced-motion: loops freeze at frame 0.
+ * How-to pictures. Two panels per game, like an airline safety card:
+ * what you see, then what you do. A stranger who cannot read English should
+ * still know the first move.
+ *
+ * Three rules keep them honest:
+ *   - each game has its own picture; none is borrowed from a neighbour
+ *   - amber marks the thing you touch, and the hand points at it
+ *   - the picture shows this game's real screen, not a mood
+ *
+ * Panels are 120 x 88 units of plain SVG. No motion, no timers.
  */
+const INK = '#e6edf3', DIM = '#8b9bab', LINE = '#4a5a6c', CELL = '#1a2430', AMBER = '#f59e0b';
+const RED = '#ff7777', GREEN = '#4ade80', BLUE = '#6aa8ff', BLACK = '#0a0e14';
 
-const MAP = {
-  'russian-roulette': 'chance', 'pirate-barrel': 'barrel',
-  // inhibition / Stroop family
-  'stroop-match': 'stroop',
-  'stroop-match-pro': 'stroop',
-  'color-march-pro': 'march',
-  'flanker': 'flanker',
-  'go-nogo': 'gongo',
-  'stop-signal': 'gongo',
-  // memory span / n-back
-  'dual-n-back': 'nback',
-  'pirate-tank': 'tank',
-  'digit-span': 'span',
-  'backward-span': 'span',
-  'operation-span': 'span',
-  'one-back': 'nback',
-  'chimp-test': 'nback',
-  'sternberg': 'nback',
-  'corsi-blocks': 'corsi',
-  'memory-matrix': 'corsi',
-  'memory-palace': 'corsi',
-  'simon-seq': 'simon',
-  // attention
-  'schulte-table': 'attn',
-  'visual-search': 'attn',
-  'posner-cueing': 'attn',
-  'change-blindness': 'attn',
-  'number-sense': 'attn',
-  'oddball': 'gongo',
-  'reaction-gate': 'gongo',
-  'aim-trainer': 'aim',
-  'reflex-matrix': 'aim',
-  // Trail / rotation / executive
-  'trail-making': 'trail',
-  'mental-rotation': 'rotate',
-  'iowa-gambling': 'cards',
-  'cog-reflection': 'math',
-  'raven-matrices': 'logic',
-  'wcst': 'logic',
-  'tower-london': 'tower',
-  'mind-eyes': 'eyes',
-  'calibration': 'math',
-  'monty-hall': 'cards',
-  'six-chambers': 'chambers',
-  // arcade
-  'cyber-tetris': 'tetris',
-  'arcade-breakout': 'breakout',
-  'arcade-pong': 'pong',
-  'cyber-pacman': 'pacman',
-  'cyber-snake': 'snake',
-  'space-defender': 'shooter',
-  'flappy-bird': 'flap',
-  'slide-2048': 'merge',
-  'minesweeper': 'mines',
-  'warehouse-push': 'push',
-  'lights-out': 'lights',
-  'asteroids': 'asteroids',
-  'frogger': 'frogger',
-  'connect-four': 'connect4',
-  'solitaire': 'cards',
-  'chess': 'chess',
-  'checkers': 'checkers',
-  'spider-solitaire': 'cards',
-  'go': 'go',
-  'rock-paper-scissors': 'rps',
-  'paper-soccer': 'soccer',
-  // learn
-  'number-chain': 'math',
-  'word-guess': 'wordle',
-  'mate-in-one': 'chess',
-  'ear-trainer': 'audio',
-  'morse-code': 'audio',
-  'tower-hanoi': 'tower',
-  'nonogram': 'nonogrid',
-  'nim': 'nim',
-  'make-24': 'math',
-  'tic-tac-toe': 'tictac',
-  'anagram-scramble': 'words',
-  'word-builder': 'words',
-  'periodic-quest': 'periodic',
-  'capital-quiz': 'geo',
-  'math-safari': 'math',
-  'memory-match': 'match',
-  'word-search': 'search',
-  'sudoku': 'sudoku',
-  'sudoku-sprint': 'sudoku',
-  'fifteen-puzzle': 'fifteen',
-  'mental-math': 'math',
-  'mental-math-pro': 'math',
-  'mental-math-thai': 'math',
-  'type-rush': 'typing',
-  // mind gym six — each needs its own scene, a generic PLAY tile teaches nothing
-  'verbal-fluency': 'fluency',
-  'digit-symbol': 'symbols',
-  'reversi': 'reversi',
-  'dots-boxes': 'dots',
-  'flood-it': 'flood',
-  'peg-solitaire': 'peg',
-  // labs party
-  'kings-cup': 'party',
-  'never-have-i': 'party',
-  'most-likely': 'party',
-  'ride-the-bus': 'party',
-  'power-hour': 'party',
-  'buzz-21': 'party',
-  'truth-or-dare': 'party',
-  'higher-lower': 'party',
-  'two-truths': 'party',
-  'heads-up': 'party',
-  'non-trivial': 'trivia',
-  'blow-cartridge': 'trivia',
-  'cyber-blackjack': 'cards',
-  'trivia-master': 'trivia',
-  'pattern-breaker': 'mastermind',
-  'rom-loader': 'rom',
-  'ai-sandbox': 'ai',
-  'about-dr-non': 'about',
+// ── Drawing kit ──────────────────────────────────────────────────────────────
+const T = (x, y, s, fill = INK, size = 14, extra = '') => `<text x="${x}" y="${y}" fill="${fill}" font-size="${size}" text-anchor="middle" dominant-baseline="central" ${extra}>${s}</text>`;
+const R = (x, y, w, h, fill = CELL, stroke = LINE) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}" stroke="${stroke}"/>`;
+const C = (x, y, r, fill = AMBER, stroke = 'none') => `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="1.5"/>`;
+const P = (d, stroke = INK, w = 2, fill = 'none') => `<path d="${d}" fill="${fill}" stroke="${stroke}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const G = (x, y, s, inner) => `<g transform="translate(${x} ${y}) scale(${s})">${inner}</g>`;
+/** Button or tile with a word in it. `on` = this is the one to touch. */
+const B = (x, y, w, h, s = '', on = false, size = 12) => R(x, y, w, h, on ? AMBER : CELL, on ? AMBER : LINE) + (s !== '' ? T(x + w / 2, y + h / 2 + .5, s, on ? BLACK : INK, size) : '');
+/** A pointing hand at the lower right of what it taps, so the answer stays readable. */
+const H = (x, y) => `<path transform="translate(${x + 6} ${y + 5}) scale(.8)" d="M-3.5 3.5a3.5 3.5 0 0 1 7 0V14l9 1.5a3.5 3.5 0 0 1 3 3.5v3a9 9 0 0 1-9 9H3a9 9 0 0 1-7.5-4l-6-9a3 3 0 0 1 4.5-4l2.5 2.5z" fill="${INK}" stroke="${BLACK}" stroke-width="2"/>`;
+const A = (x1, y1, x2, y2, c = AMBER) => {
+  const a = Math.atan2(y2 - y1, x2 - x1), p = t => `${(x2 - 6 * Math.cos(a + t)).toFixed(1)} ${(y2 - 6 * Math.sin(a + t)).toFixed(1)}`;
+  return P(`M${x1} ${y1}L${x2} ${y2}M${p(.6)}L${x2} ${y2}L${p(-.6)}`, c, 2.5);
+};
+const YES = (x, y) => P(`M${x - 6} ${y}l4 5 8-10`, GREEN, 3.5);
+const NO = (x, y) => P(`M${x - 5} ${y - 5}l10 10m0-10l-10 10`, RED, 3.5);
+const EYE = (x, y) => P(`M${x - 9} ${y}q9-9 18 0q-9 9-18 0z`, INK, 1.8) + C(x, y, 2.8, INK);
+/** Grid of squares. `lit` maps a cell number to a colour or a label. */
+const GRID = (x, y, cols, rows, s, lit = {}, gap = 2) => Array.from({ length: cols * rows }, (_, i) => {
+  const v = lit[i], colour = typeof v === 'string' && v[0] === '#';
+  const cx = x + (i % cols) * (s + gap), cy = y + Math.floor(i / cols) * (s + gap);
+  return R(cx, cy, s, s, colour ? v : CELL, colour ? v : LINE) + (v !== undefined && !colour ? T(cx + s / 2, cy + s / 2 + .5, v, INK, Math.min(13, s * .75)) : '');
+}).join('');
+const CARD = (x, y, s, red = false, w = 24, h = 34) => R(x, y, w, h, '#f4f1ea', '#f4f1ea') + T(x + w / 2, y + h / 2 + .5, s, red ? '#c62828' : '#14181d', 13);
+const BACK = (x, y, w = 24, h = 34) => R(x, y, w, h, '#2a3a4c', DIM) + P(`M${x + 6} ${y + 8}h${w - 12}M${x + 6} ${y + h - 8}h${w - 12}`, DIM, 1.5);
+const MAN = (x, y, c = INK) => C(x, y, 5, c) + P(`M${x} ${y + 6}v12M${x - 7} ${y + 11}h14M${x} ${y + 18}l-5 9M${x} ${y + 18}l5 9`, c, 2.5);
+const GLASS = (x, y) => P(`M${x - 7} ${y - 9}l2 18h10l2-18z`, INK, 2) + P(`M${x - 5.5} ${y - 1}h11l-1 9h-9z`, AMBER, 1, AMBER);
+const SAY = (x, y, w, s, c = INK) => P(`M${x} ${y}h${w}v20h${-w + 14}l-7 7v-7h-7z`, c, 1.8, CELL) + T(x + w / 2, y + 10.5, s, c, s.length > 15 ? 10 : 11);
+const CLOCK = (x, y, r = 9) => C(x, y, r, 'none', INK) + P(`M${x} ${y - r * .6}V${y}l${r * .45} ${r * .3}`, INK, 1.8);
+const DOTS = (list, c = AMBER, r = 3) => list.map(([x, y]) => C(x, y, r, c)).join('');
+const BOARD = (x, y, n, s, a = '#a08c6c', b = '#75634a') => Array.from({ length: n * n }, (_, i) => { const cx = i % n, cy = Math.floor(i / n), f = (cx + cy) % 2 ? b : a; return R(x + cx * s, y + cy * s, s, s, f, f); }).join('');
+const PIECE = (x, y, s, white = true) => T(x, y, s[0] + '︎', white ? '#fff8e8' : BLACK, 20);
+const PEGS = (y = 66) => [26, 60, 94].map(x => P(`M${x} ${y}V${y - 42}`, DIM, 2.5)).join('') + P(`M8 ${y}h104`, DIM, 2.5);
+const SHIP = (x, y) => P(`M${x} ${y - 9}l7 16-7-4-7 4z`, INK, 2);
+const PAD = (on) => [['▲︎', 48, 26], ['◀︎', 22, 49], ['▼︎', 48, 49], ['▶︎', 74, 49]].map(([s, x, y], i) => B(x, y, 24, 20, s, i === on, 11)).join('');
+const NOTE = (x, y) => C(x, y, 4.5, INK) + P(`M${x + 4} ${y}V${y - 20}l9 4`, INK, 2.5);
+const EARSOUND = (x, y) => P(`M${x} ${y - 5}h5l7-6v22l-7-6h-5z`, INK, 2) + P(`M${x + 16} ${y - 5}q4 5 0 10M${x + 21} ${y - 9}q7 9 0 18`, AMBER, 2);
+const DOOR = (x, s, open = false) => R(x, 12, 26, 46, open ? BLACK : CELL, LINE) + (open ? T(x + 13, 36, s, DIM, 11) : T(x + 13, 36, s, INK, 14));
+const SHAPE = (kind, x, y, c = INK, r = 7) => kind === 'o' ? C(x, y, r, c) : kind === 's' ? R(x - r, y - r, 2 * r, 2 * r, c, c) : kind === 'd' ? P(`M${x} ${y - r - 1}l${r + 1} ${r + 1}-${r + 1} ${r + 1}-${r + 1}-${r + 1}z`, c, 1, c) : P(`M${x} ${y - r}l${r + 1} ${2 * r - 1}h-${2 * r + 2}z`, c, 1, c);
+const STAR = (x, y, r = 9, c = AMBER) => `<path transform="translate(${x} ${y}) scale(${r / 10})" d="M0-10l2.9 6.2 6.8.8-5 4.6 1.3 6.7L0 5l-6 3.3 1.3-6.7-5-4.6 6.8-.8z" fill="${c}"/>`;
+const ANSWERS = (list, on, y = 40) => list.map((s, i) => B(8 + (i % 2) * 54, y + Math.floor(i / 2) * 20, 50, 17, s, i === on, 10)).join('');
+const KEYS = (s, on) => [...s].map((k, i) => B(12 + (i % 5) * 20, 34 + Math.floor(i / 5) * 20, 17, 17, k, k === on)).join('');
+const IN = (s, w = 72, y = 10) => R(60 - w / 2, y, w, 20, BLACK, DIM) + T(60, y + 10.5, s, INK, 13);
+
+// ── One entry per game: [picture, words] twice ───────────────────────────────
+const GUIDES = {
+  'gentle-practice': [[R(8, 14, 48, 50, AMBER, AMBER) + R(64, 14, 48, 50), 'A side lights up. Tap it'], [STAR(30, 26, 14) + STAR(88, 22, 14) + C(58, 24, 9, 'none', DIM) + C(24, 60, 9, 'none', DIM) + STAR(74, 46, 14) + H(74, 48), 'Find the stars. No hurry']],
+  'russian-roulette': [[MAN(24, 20) + MAN(60, 20) + MAN(96, 20) + A(32, 58, 52, 58) + A(68, 58, 88, 58), 'Pass the phone around'], [B(24, 16, 72, 28, 'Press', true) + H(60, 34) + T(100, 68, '1 of 6', RED, 11), 'Press. One press loses']],
+  'pirate-barrel': [[P('M38 20q22-8 44 0l4 20-4 22q-22 7-44 0l-4-22z', AMBER, 2) + P('M35 34h50M35 49h50', AMBER, 2) + T(60, 42, '?', INK, 16), 'A pirate hides inside'], [[0, 1, 2, 3, 4, 5].map(i => B(6 + i * 18, 20, 16, 22, i + 1, i === 2)).join('') + H(50, 34) + T(98, 62, 'Pop!', RED, 12), 'Pick a slot. One pops']],
+  'dual-n-back': [[GRID(6, 22, 3, 3, 8, { 1: AMBER }, 1) + GRID(46, 22, 3, 3, 8, { 6: AMBER }, 1) + GRID(86, 22, 3, 3, 8, { 1: AMBER }, 1) + T(19, 62, 'K') + T(59, 62, 'P') + T(99, 62, 'K'), 'Watch square and letter'], [T(60, 18, '3rd = 1st', INK, 13) + B(6, 32, 52, 22, 'Square', true) + B(62, 32, 52, 22, 'Letter', true) + H(32, 46), 'Same as two ago? Tap']],
+  'pirate-tank': [[P('M30 16h60v50h-60z', DIM, 2) + `<ellipse cx="42" cy="38" rx="2" ry="8" fill="none" stroke="${INK}" stroke-width="2"/>` + C(60, 38, 8, BLACK, AMBER) + `<ellipse cx="78" cy="38" rx="4" ry="8" fill="none" stroke="${INK}" stroke-width="2"/>`, 'Only one hole is deep'], [P('M14 16h50v44h-50z', DIM, 2) + C(48, 32, 8, BLACK, AMBER) + P('M110 32H58', INK, 3) + A(20, 52, 44, 52) + H(88, 38), 'Turn it to the knife. Push']],
+  'digit-span': [[B(14, 26, 26, 32, 4, false, 18) + B(47, 26, 26, 32, 9, false, 18) + B(80, 26, 26, 32, 2, false, 18) + EYE(60, 12), 'Watch the numbers'], [IN('4 9 2') + KEYS('1234567890', '4') + H(82, 44), 'Type them back in order']],
+  'backward-span': [[B(14, 26, 26, 32, 4, false, 18) + B(47, 26, 26, 32, 9, false, 18) + B(80, 26, 26, 32, 2, false, 18) + EYE(60, 12), 'Watch the numbers'], [IN('2 9 4') + KEYS('1234567890', '2') + H(41, 44), 'Type them backwards']],
+  'stroop-match': [[T(60, 30, 'RED', BLUE, 28, 'font-weight="700"') + T(60, 60, 'blue ink', DIM, 12), 'Look at the ink colour'], [ANSWERS(['RED', 'BLUE'], 1, 24) + H(88, 34), 'Tap the ink, not the word']],
+  'stroop-match-pro': [[T(60, 30, 'GREEN', RED, 26, 'font-weight="700"') + T(60, 60, 'red ink', DIM, 12), 'Look at the ink colour'], [ANSWERS(['GREEN', 'RED', 'BLUE', 'PINK'], 1, 18) + H(88, 28), 'Tap the ink, not the word']],
+  'color-march-pro': [[T(60, 32, 'BLUE', RED, 28, 'font-weight="700"') + EYE(60, 62), 'Read the word'], [B(6, 20, 50, 24) + T(31, 32.5, 'RED', BLUE) + R(62, 20, 52, 24, CELL, AMBER) + T(88, 32.5, 'BLUE', AMBER) + H(88, 40), 'Tap the same word. Any ink']],
+  'go-nogo': [[B(24, 12, 72, 32, 'GO', true, 18) + H(60, 34), 'GO: tap'], [R(24, 12, 72, 32, BLACK, RED) + T(60, 28.5, 'NOGO', RED, 18) + NO(60, 60), 'NOGO: do not tap']],
+  'simon-seq': [[R(30, 10, 28, 28, '#4a1f24', RED) + R(62, 10, 28, 28, GREEN, GREEN) + R(30, 42, 28, 28, '#1a2c4a', BLUE) + R(62, 42, 28, 28, '#3f3012', AMBER) + T(76, 24.5, 1, BLACK) + T(44, 56.5, 2, INK), 'Watch the lights'], [R(30, 10, 28, 28, '#4a1f24', RED) + R(62, 10, 28, 28, GREEN, GREEN) + R(30, 42, 28, 28, '#1a2c4a', BLUE) + R(62, 42, 28, 28, '#3f3012', AMBER) + H(76, 26), 'Tap the same order']],
+  'schulte-table': [[GRID(24, 6, 3, 3, 22, { 0: 4, 1: 9, 2: 2, 3: 7, 4: 1, 5: 6, 6: 3, 7: 8, 8: 5 }), 'Numbers are mixed up'], [GRID(24, 6, 3, 3, 22, { 0: 4, 1: 9, 2: 2, 3: 7, 5: 6, 6: 3, 7: 8, 8: 5 }) + B(48, 30, 22, 22, 1, true) + H(60, 46), 'Tap 1, then 2, then 3']],
+  'visual-search': [[GRID(12, 14, 4, 2, 22, { 0: 'L', 1: 'L', 2: 'L', 3: 'L', 4: 'L', 5: 'L', 7: 'L' }) + `<g transform="rotate(90 71 49)">${T(71, 49, 'L')}</g>`, 'One letter is turned'], [GRID(12, 14, 4, 2, 22, { 0: 'L', 1: 'L', 2: 'L', 3: 'L', 4: 'L', 5: 'L', 7: 'L' }) + R(60, 38, 22, 22, AMBER, AMBER) + `<g transform="rotate(90 71 49)">${T(71, 49, 'L', BLACK)}</g>` + H(72, 54), 'Tap the odd one']],
+  'corsi-blocks': [[GRID(24, 6, 3, 3, 22, { 0: AMBER, 5: AMBER, 7: AMBER }) + T(35, 17.5, 1, BLACK) + T(83, 41.5, 2, BLACK) + T(59, 65.5, 3, BLACK), 'Boxes light in order'], [GRID(24, 6, 3, 3, 22, { 0: AMBER }) + H(36, 20), 'Tap them in that order']],
+  'memory-palace': [[P('M20 38l40-26 40 26v34H20z', DIM, 2) + P('M60 40v32M20 52h80', LINE, 1.5) + T(40, 46, 'key', AMBER, 11) + T(80, 64, 'hat', AMBER, 11), 'Each room holds a thing'], [T(60, 16, 'Room 1?', INK, 13) + B(10, 30, 46, 22, 'key', true) + B(64, 30, 46, 22, 'hat') + H(33, 44), 'What was in each room?']],
+  'flanker': [[A(10, 40, 26, 40, DIM) + A(30, 40, 46, 40, DIM) + A(70, 40, 50, 40) + A(74, 40, 90, 40, DIM) + A(94, 40, 110, 40, DIM) + C(60, 40, 15, 'none', AMBER), 'Look at the middle arrow'], [B(8, 24, 48, 26, '◀︎ left', true) + B(64, 24, 48, 26, 'right ▶︎') + H(32, 40), 'Tap the way it points']],
+  'aim-trainer': [[C(30, 26, 11) + C(88, 34, 11) + C(54, 62, 11), 'Targets pop up'], [C(30, 26, 11, 'none', DIM) + C(66, 28, 13) + H(66, 30) + CLOCK(104, 14), 'Tap each one quickly']],
+  'mental-math': [[T(60, 38, '7 + 5', INK, 28), 'Read the sum'], [IN('12') + KEYS('1234567890', '1') + H(20, 44), 'Type the answer']],
+  'mental-math-pro': [[T(60, 28, 'seven plus', INK, 18) + T(60, 52, 'five', INK, 18), 'The sum is in words'], [IN('12') + KEYS('1234567890', '1') + H(20, 44), 'Type the answer in digits']],
+  'mental-math-thai': [[`<g class="howto-thai">${T(60, 30, '๗ + ๕', INK, 28)}</g>` + T(60, 60, '๗ = 7', DIM, 13, 'class="howto-thai"'), 'Thai digits, same sum'], [IN('12') + KEYS('1234567890', '1') + H(20, 44), 'Type the answer']],
+  'type-rush': [[T(60, 38, 'laser', AMBER, 26), 'A word appears'], [IN('las|') + R(14, 44, 92, 28, CELL, DIM) + [0, 1, 2, 3, 4, 5].map(i => R(20 + i * 14, 49, 10, 7, DIM, DIM)).join('') + R(38, 61, 44, 6, DIM, DIM), 'Type it. Then the next']],
+  'reflex-matrix': [[GRID(24, 6, 3, 3, 22, { 2: AMBER }), 'One box lights up'], [GRID(24, 6, 3, 3, 22, { 2: AMBER }) + H(84, 20) + CLOCK(12, 14), 'Tap it before it goes dark']],
+  'trail-making': [[C(22, 24, 9, 'none', INK) + T(22, 24.5, 1) + C(92, 18, 9, 'none', INK) + T(92, 18.5, 2) + C(66, 62, 9, 'none', INK) + T(66, 62.5, 3), 'Numbers are scattered'], [P('M31 23L82 19M89 27L70 53', AMBER, 2.5) + C(22, 24, 9, CELL, AMBER) + T(22, 24.5, 1) + C(92, 18, 9, CELL, AMBER) + T(92, 18.5, 2) + C(66, 58, 9, AMBER) + T(66, 58.5, 3, BLACK) + H(74, 48), 'Tap 1, 2, 3 in order']],
+  'mental-rotation': [[P('M20 16h12v30h14v12H20z', BLUE, 1, BLUE) + `<g transform="translate(55 0) rotate(90 33 37)">${P('M20 16h12v30h14v12H20z', RED, 1, RED)}</g>`, 'Two shapes'], [B(8, 14, 48, 24, 'Same', true) + B(64, 14, 48, 24, 'Mirror') + H(32, 28) + T(92, 60, 'flipped', DIM, 11), 'Just turned, or flipped?']],
+  'iowa-gambling': [[['A', 'B', 'C', 'D'].map((s, i) => B(8 + i * 27, 12, 23, 34, s, false, 15)).join('') + T(42, 62, '+$', GREEN, 13) + T(60, 62, 'or', DIM, 11) + T(78, 62, '−$', RED, 13), 'Some decks pay, some cost'], [['A', 'B', 'C', 'D'].map((s, i) => B(8 + i * 27, 10, 23, 34, s, true, 15)).join('') + H(38, 34), 'Try them. Keep what pays']],
+  'cog-reflection': [[T(60, 20, '3 cats.', INK, 13) + T(60, 38, 'All but 2 leave.', INK, 13) + T(60, 56, 'How many stay?', AMBER, 13), 'Read it twice'], [ANSWERS(['1', '2', '3', '0'], 1, 16) + H(88, 26), 'Not the first idea. Think']],
+  'raven-matrices': [[GRID(30, 8, 3, 3, 19) + [1, 2, 3, 1, 2, 3, 1, 2].map((n, i) => DOTS(Array.from({ length: n }, (_, k) => [39.5 + (i % 3) * 21 + (k - (n - 1) / 2) * 5, 17.5 + Math.floor(i / 3) * 21]), INK, 2)).join('') + T(81.5, 60, '?', AMBER, 14), 'One piece is missing'], [B(8, 16, 32, 28) + B(44, 16, 32, 28, '', true) + B(80, 16, 32, 28) + DOTS([[24, 30]], INK, 2.5) + DOTS([[53, 30], [60, 30], [67, 30]], BLACK, 2.5) + DOTS([[92, 30], [100, 30]], INK, 2.5) + H(60, 36), 'Tap the piece that fits']],
+  'sternberg': [[T(60, 34, 'B D K', INK, 26) + EYE(60, 62), 'Remember these letters'], [T(60, 16, 'D ?', AMBER, 20) + B(8, 32, 48, 24, 'Yes', true) + B(64, 32, 48, 24, 'No') + H(32, 46), 'Was it in the list?']],
+  'number-sense': [[R(8, 12, 48, 50) + R(64, 12, 48, 50) + DOTS([[18, 22], [30, 30], [44, 20], [22, 44], [36, 50], [46, 40], [32, 18], [14, 54]]) + DOTS([[78, 26], [96, 34], [84, 50], [102, 52]]), 'Two groups of dots'], [R(8, 12, 48, 50, '#3f3012', AMBER) + R(64, 12, 48, 50) + DOTS([[18, 22], [30, 24], [44, 20], [16, 44], [46, 40], [48, 54], [14, 56]]) + DOTS([[78, 26], [96, 34], [84, 50], [102, 52]]) + H(32, 36), 'Tap the side with more']],
+  'wcst': [[R(42, 6, 36, 26, CELL, INK) + [50, 60, 70].map(x => SHAPE('t', x, 19, RED, 4)).join('') + [0, 1, 2].map(i => R(10 + i * 36, 44, 28, 28, CELL, LINE)).join('') + C(24, 58, 6, RED) + SHAPE('t', 53, 58, GREEN, 4.5) + SHAPE('t', 67, 58, GREEN, 4.5) + STAR(88, 58, 4.5, BLUE) + STAR(96, 58, 4.5, BLUE) + STAR(104, 58, 4.5, BLUE), 'Colour, shape or number?'], [[0, 1, 2].map(i => R(10 + i * 36, 10, 28, 28, CELL, i ? LINE : AMBER)).join('') + C(24, 24, 6, RED) + SHAPE('t', 53, 24, GREEN, 4.5) + SHAPE('t', 67, 24, GREEN, 4.5) + STAR(88, 24, 4.5, BLUE) + STAR(96, 24, 4.5, BLUE) + STAR(104, 24, 4.5, BLUE) + H(24, 32) + YES(66, 58) + T(82, 58, '/', DIM) + NO(98, 58), 'Try one. Learn the rule']],
+  'tower-london': [[T(30, 10, 'Yours', DIM, 10) + T(90, 10, 'Goal', AMBER, 10) + [12, 30, 48, 72, 90, 108].map(x => P(`M${x} 64V26`, DIM, 2)).join('') + C(12, 57, 7, RED) + C(12, 43, 7, GREEN) + C(30, 57, 7, BLUE) + C(72, 57, 7, RED) + C(90, 57, 7, BLUE) + C(108, 57, 7, GREEN), 'Copy the goal picture'], [[22, 60, 98].map(x => P(`M${x} 50V14`, DIM, 2)).join('') + C(22, 43, 7, RED) + C(60, 43, 7, BLUE) + C(98, 43, 7, GREEN) + P('M22 22Q60-6 96 28', AMBER, 2.5) + H(98, 46), 'Move one ball at a time']],
+  'mind-eyes': [[G(6, 14, 1.12, [8, 58].map(x => `<path d="M${x} 6h14v3h-14zM${x + 12} 10h16v3h-16z" fill="${AMBER}"/><path d="M${x} 14h28v16h-28z" fill="#f4efe4"/><path d="M${x + 10} 21h7v7h-7z" fill="${BLACK}"/>`).join('')), 'Look at the eyes'], [ANSWERS(['excited', 'sad', 'playful', 'confident'], 1, 16) + H(88, 26), 'Tap the feeling']],
+  'posner-cueing': [[R(10, 20, 36, 36, '#3f3012', AMBER) + T(60, 38, '+', INK, 18) + R(74, 20, 36, 36), 'A side flashes'], [R(10, 6, 36, 30) + R(74, 6, 36, 30) + C(92, 21, 7) + B(8, 42, 46, 20, 'left') + B(66, 42, 46, 20, 'right', true) + H(90, 52), 'Tap the side with the dot']],
+  'change-blindness': [[GRID(6, 22, 2, 2, 20, { 0: RED, 1: INK, 2: BLUE, 3: GREEN }) + A(54, 43, 66, 43, DIM) + GRID(72, 22, 2, 2, 20, { 0: RED, 1: AMBER, 2: BLUE, 3: GREEN }), 'One square changes'], [GRID(38, 8, 2, 2, 24, { 0: RED, 1: AMBER, 2: BLUE, 3: GREEN }) + H(78, 24), 'Tap the one that changed']],
+  'operation-span': [[T(60, 18, '3 + 9 = 12', INK, 17) + YES(60, 38) + T(60, 62, 'then F', AMBER, 15), 'Check a sum, keep a letter'], [IN('F K R') + B(20, 38, 24, 22, 'F', true) + B(48, 38, 24, 22, 'K') + B(76, 38, 24, 22, 'R') + H(32, 52), 'Type the letters in order']],
+  'chimp-test': [[B(14, 48, 22, 22, 1) + B(46, 14, 22, 22, 2) + B(84, 38, 22, 22, 3), 'Remember the places'], [B(14, 38, 22, 22, '', true) + B(46, 8, 22, 22) + B(84, 32, 22, 22) + H(26, 50), 'Numbers hide. Tap 1, 2, 3']],
+  'calibration': [[SAY(14, 14, 92, 'How many?') + T(60, 60, '?', AMBER, 22), 'Nobody knows exactly'], [B(8, 14, 34, 24, 'low') + B(78, 14, 34, 24, 'high') + P('M42 26h36', AMBER, 3) + C(60, 26, 5, GREEN) + T(60, 56, 'answer inside', DIM, 11), 'Give a low and a high guess']],
+  'stop-signal': [[A(24, 24, 96, 24) + B(8, 44, 48, 22, 'left') + B(64, 44, 48, 22, 'right', true) + H(88, 54), 'Tap the way it points'], [R(24, 12, 72, 34, BLACK, RED) + T(60, 29.5, 'STOP', RED, 20) + NO(60, 64), 'STOP: do not tap']],
+  'reaction-gate': [[R(20, 12, 80, 40) + T(60, 32, 'wait', DIM, 16) + NO(60, 68), 'Dark box: wait'], [R(20, 8, 80, 40, AMBER, AMBER) + H(60, 32), 'Orange box: tap now']],
+  'one-back': [[GRID(8, 20, 3, 3, 13, { 4: AMBER }) + A(56, 41, 66, 41, DIM) + GRID(70, 20, 3, 3, 13, { 4: AMBER }), 'Same place as last time?'], [B(24, 14, 72, 28, 'Match', true) + H(60, 32), 'Same: tap. Different: wait']],
+  'oddball': [[SHAPE('s', 24, 40, DIM, 10) + SHAPE('s', 60, 40, DIM, 10) + SHAPE('s', 96, 40, DIM, 10) + NO(60, 68), 'Squares: do nothing'], [SHAPE('d', 60, 24, AMBER, 15) + H(60, 30), 'Diamond: tap']],
+  'memory-matrix': [[GRID(24, 6, 3, 3, 22, { 1: AMBER, 3: AMBER, 8: AMBER }) + EYE(12, 14), 'Watch which boxes light'], [GRID(24, 6, 3, 3, 22, { 1: AMBER }) + H(60, 20), 'Tap the same boxes']],
+  'verbal-fluency': [[T(60, 38, 'ANIMALS', AMBER, 22), 'You get a topic'], [IN('cat', 60, 8) + IN('dog', 60, 32) + IN('…', 60, 56) + CLOCK(104, 14), 'Type as many as you can']],
+  'digit-symbol': [[[['t', 3], ['o', 7], ['d', 5]].map(([k, n], i) => R(12 + i * 34, 14, 28, 48) + SHAPE(k, 26 + i * 34, 28, INK, 7) + T(26 + i * 34, 51, n, AMBER, 16)).join(''), 'Each shape has a number'], [SHAPE('o', 60, 16, INK, 10) + B(14, 34, 28, 22, 3) + B(46, 34, 28, 22, 7, true) + B(78, 34, 28, 22, 5) + H(60, 48), 'See a shape, tap its number']],
+  'cyber-tetris': [[R(30, 4, 60, 76, BLACK) + GRID(42, 8, 3, 1, 11, { 0: AMBER, 1: AMBER, 2: AMBER }, 1) + R(54, 20, 11, 11, AMBER, AMBER) + A(60, 36, 60, 50) + [0, 1, 3, 4].map(i => R(30.5 + i * 12, 67, 11, 12, BLUE, BLUE)).join(''), 'Blocks fall'], [R(30, 4, 60, 44, BLACK) + [0, 1, 2, 3, 4].map(i => R(30.5 + i * 12, 34, 11, 13, i === 2 ? AMBER : BLUE, BLACK)).join('') + B(6, 54, 32, 22, '◀︎') + B(44, 54, 32, 22, 'turn', true, 11) + B(82, 54, 32, 22, '▶︎'), 'Fill a whole row to clear it']],
+  'arcade-breakout': [[GRID(8, 8, 5, 2, 19, { 0: RED, 1: RED, 2: RED, 3: RED, 4: RED, 5: BLUE, 6: BLUE, 8: BLUE, 9: BLUE }).replaceAll('height="19"', 'height="9"') + C(66, 50, 4, INK) + A(64, 46, 58, 36, DIM) + R(42, 68, 36, 6, INK, INK), 'The ball breaks bricks'], [C(76, 22, 4, INK) + A(76, 28, 76, 40, DIM) + R(58, 46, 36, 6, AMBER, AMBER) + A(52, 49, 28, 49) + H(76, 50), 'Slide the bat under the ball']],
+  'arcade-pong': [[R(8, 10, 104, 60, BLACK) + P('M60 14v52', LINE, 1.5) + R(14, 26, 5, 24, AMBER, AMBER) + R(101, 32, 5, 24, DIM, DIM) + C(48, 40, 4, INK) + A(43, 40, 28, 40, DIM), 'The ball comes to you'], [R(8, 8, 104, 50, BLACK) + R(30, 18, 5, 24, AMBER, AMBER) + C(44, 30, 4, INK) + A(50, 30, 76, 22, DIM) + A(18, 26, 18, 12) + A(18, 36, 18, 52) + H(33, 38), 'Slide up or down to hit it']],
+  'cyber-pacman': [[P('M24 40L38 32A16 16 0 1 0 38 48z', AMBER, 1, AMBER) + DOTS([[52, 40], [66, 40]], INK) + P('M84 54V38a12 12 0 0 1 24 0v16l-6-5-6 5-6-5z', RED, 1, RED) + C(92, 38, 2.5, BLACK) + C(101, 38, 2.5, BLACK), 'Eat dots. Avoid ghosts'], [PAD(3) + C(60, 14, 6) + A(70, 14, 88, 14) + H(86, 57), 'Steer with the arrows']],
+  'cyber-snake': [[[0, 1, 2, 3].map(i => R(16 + i * 13, 34, 11, 11, AMBER, AMBER)).join('') + A(74, 40, 86, 40) + R(94, 34, 11, 11, RED, RED), 'Eat the red square'], [PAD(0) + [0, 1, 2].map(i => R(16 + i * 11, 8, 9, 9, AMBER, AMBER)).join('') + A(54, 12, 72, 12) + H(60, 34), 'Steer. Miss walls and tail']],
+  'space-defender': [[[0, 1, 2, 3].map(i => R(16 + i * 24, 12, 16, 11, AMBER, AMBER) + R(20 + i * 24, 16, 3, 3, BLACK, BLACK) + R(26 + i * 24, 16, 3, 3, BLACK, BLACK)).join('') + P('M50 62h20v8H50zM57 56h6v6h-6z', GREEN, 1, GREEN) + A(60, 52, 60, 30, INK), 'Shoot them all'], [B(6, 20, 32, 24, '◀︎') + B(44, 20, 32, 24, 'fire', true) + B(82, 20, 32, 24, '▶︎') + H(60, 36), 'Move, then fire']],
+  'flappy-bird': [[C(24, 40, 8) + P('M31 38l8 3-8 3z', RED, 1, RED) + R(62, 4, 16, 24, GREEN, GREEN) + R(62, 56, 16, 24, GREEN, GREEN) + A(42, 40, 100, 40, DIM), 'Fly through the gap'], [C(40, 22, 8) + P('M47 20l8 3-8 3z', RED, 1, RED) + A(40, 50, 40, 34) + H(76, 40) + T(88, 24, 'tap = up', INK, 11), 'Each tap lifts the bird']],
+  'minesweeper': [[GRID(24, 6, 3, 3, 22, { 1: 1, 4: 2, 7: 1, 2: '?', 5: '?', 8: '?' }) + [6, 30, 54].map(y => R(24, y, 22, 22, BLACK)).join(''), '2 means 2 mines touch it'], [GRID(24, 6, 3, 3, 22, { 1: 1, 4: 2, 7: 1 }) + [6, 30, 54].map(y => R(24, y, 22, 22, BLACK)).join('') + P('M80 25V11l12 5-12 5', RED, 2, RED) + H(83, 38), 'Tap safe boxes. Hold to flag']],
+  'slide-2048': [[B(16, 26, 26, 26, 2, false, 16) + A(46, 39, 62, 39) + B(66, 26, 26, 26, 2, false, 16), 'Two of the same number'], [B(66, 14, 28, 28, 4, true, 18) + A(16, 28, 58, 28) + H(34, 32), 'Swipe to join them']],
+  'sudoku-sprint': [[GRID(27, 8, 4, 4, 15, { 0: 1, 1: 2, 2: 3, 4: 3, 5: 4, 10: 1 }) + R(78, 8, 15, 15, '#3f3012', AMBER), 'What is missing? 1 2 3 …'], [R(47, 6, 26, 26, '#3f3012', AMBER) + T(60, 19.5, 4, AMBER, 18) + [1, 2, 3, 4].map((n, i) => B(12 + i * 25, 40, 21, 20, n, n === 4)).join('') + H(98, 52), 'Tap the box, tap the number']],
+  'fifteen-puzzle': [[GRID(24, 6, 3, 3, 22, { 0: 1, 1: 2, 2: 3, 3: 4, 4: 5, 5: 6, 6: 7, 8: 8 }), 'One gap in the tiles'], [GRID(24, 6, 3, 3, 22, { 0: 1, 1: 2, 2: 3, 3: 4, 4: 5, 5: 6, 6: 7 }) + B(72, 54, 22, 22, 8, true) + A(70, 65, 52, 65), 'Slide into the gap. 1, 2, 3 …']],
+  'cyber-blackjack': [[CARD(22, 20, '8', true) + CARD(52, 20, '4') + T(101, 38, '= 12', AMBER, 15), 'Get near 21. Never over'], [B(8, 18, 48, 26, 'Hit', true) + B(64, 18, 48, 26, 'Stand') + H(32, 34) + T(88, 58, 'stop', DIM, 11), 'Hit = one more card']],
+  'trivia-master': [[SAY(12, 14, 96, 'Frozen water?') + T(60, 58, '?', AMBER, 24), 'Read the question'], [ANSWERS(['Sand', 'Ice', 'Milk', 'Steam'], 1, 16) + H(88, 26), 'Tap the answer']],
+  'pattern-breaker': [[GRID(24, 6, 3, 3, 22, { 0: '?', 1: '?', 4: '?', 7: '?' }), 'A secret path of 4 boxes'], [GRID(8, 8, 3, 3, 18, { 0: AMBER, 3: AMBER, 4: AMBER, 1: AMBER }) + P('M17 17v20h20v-20', BLACK, 2.5) + H(37, 20) + DOTS([[84, 26], [96, 26]], AMBER, 4.5) + C(84, 44, 4.5, 'none', AMBER), 'Dot: right. Ring: wrong place']],
+  'rom-loader': [[P('M42 10h26l12 12v48H42z', INK, 2) + P('M68 10v12h12', INK, 2) + T(61, 48, '.nes', AMBER, 13), 'Pick an old game file'], [B(22, 10, 76, 22, 'Choose a file', true, 11) + P('M34 44h52M34 54h40M34 64h46', DIM, 2.5) + H(92, 24), 'Read what it is']],
+  'ai-sandbox': [[SAY(8, 14, 104, 'cat · fire · fish', AMBER) + T(60, 58, 'your idea', DIM, 12), 'Hero, danger and prize'], [P('M6 58h108', DIM, 2) + B(20, 32, 18, 24, 'cat', true, 10) + P('M66 57l6-18 6 18z', RED, 1, RED) + P('M36 26Q70-8 98 40', AMBER, 2) + C(102, 48, 6, GREEN), 'Play it. Tap to jump']],
+  'warehouse-push': [[C(24, 40, 9, BLUE) + R(42, 30, 20, 20, AMBER, AMBER) + A(68, 40, 82, 40, DIM) + C(98, 40, 10, 'none', GREEN), 'Push the box to the ring'], [PAD(3) + C(38, 14, 6, BLUE) + R(48, 8, 12, 12, AMBER, AMBER) + A(66, 14, 82, 14) + H(86, 57), 'You can push, never pull']],
+  'rock-paper-scissors': [[C(24, 22, 12, DIM) + R(49, 10, 22, 26, INK, INK) + P('M88 34L104 12M104 34L88 12', INK, 3) + A(98, 50, 66, 50, DIM) + A(54, 50, 26, 50, DIM) + T(60, 68, 'paper beats rock', DIM, 11), 'Scissors, paper, rock'], [B(6, 16, 34, 30, 'rock', false, 11) + B(43, 16, 34, 30, 'paper', true, 11) + B(80, 16, 34, 30, 'scis.', false, 11) + H(60, 36), 'Pick one']],
+  'paper-soccer': [[R(8, 10, 104, 60, '#12331f', GREEN) + P('M60 10v60M8 28h10v24H8M112 28h-10v24h10', GREEN, 1.5) + DOTS([[30, 26], [30, 54], [46, 40]], RED, 4) + DOTS([[78, 28], [78, 54], [94, 40]], BLUE, 4) + C(52, 40, 3, INK), 'You are red. Score right'], [R(8, 6, 104, 54, '#12331f', GREEN) + C(30, 34, 5, RED) + C(38, 34, 3, INK) + P('M44 33L84 22', AMBER, 2.5) + A(70, 26, 100, 18) + H(74, 28), 'Drag to aim, let go to kick']],
+  'reversi': [[R(6, 28, 108, 26, '#12331f', LINE) + C(20, 41, 9) + C(46, 41, 9, INK) + C(72, 41, 9, INK) + C(98, 41, 9, 'none', AMBER), 'Trap white between yours'], [R(6, 10, 108, 26, '#12331f', LINE) + [20, 46, 72, 98].map(x => C(x, 23, 9)).join('') + H(98, 26), 'They all flip to yours']],
+  'dots-boxes': [[DOTS([[40, 20], [80, 20], [40, 60], [80, 60]], INK, 4) + P('M40 20h40M40 20v40M40 60h40', DIM, 3), 'Three sides are drawn'], [R(40, 8, 40, 40, '#3f3012', '#3f3012') + DOTS([[40, 8], [80, 8], [40, 48], [80, 48]], INK, 4) + P('M40 8h40M40 8v40M40 48h40', DIM, 3) + P('M80 8v40', AMBER, 4) + H(80, 30), 'Close the box. Go again']],
+  'monty-hall': [[DOOR(9, 1) + DOOR(47, 2) + DOOR(85, 3) + T(60, 70, 'a prize is behind one', DIM, 11), 'Pick a door'], [DOOR(9, 1) + DOOR(47, '', true) + NO(60, 35) + DOOR(85, 3) + R(85, 12, 26, 46, 'none', AMBER) + H(98, 46), 'One opens. Stay or switch?']],
+  'six-chambers': [[C(60, 40, 30, 'none', DIM) + [0, 1, 2, 3, 4, 5].map(i => { const a = i * Math.PI / 3; return C(60 + 19 * Math.sin(a), 40 - 19 * Math.cos(a), 6.5, i ? 'none' : AMBER, i ? DIM : AMBER); }).join(''), 'Some of six are loaded'], [B(8, 10, 32, 20, '1/6') + B(44, 10, 32, 20, '1/3', true) + B(80, 10, 32, 20, '1/2') + H(60, 24) + T(60, 70, 'then pull', DIM, 11), 'Say the chance, then pull']],
+  'asteroids': [[SHIP(60, 44) + P('M14 14l14-4 10 10-6 14-14 2-8-10z', AMBER, 2) + P('M88 52l12-4 8 12-8 10-12-4z', AMBER, 2) + A(56, 32, 40, 24, INK), 'Shoot rocks. Do not touch'], [['turn', 'go', 'fire'].map((s, i) => B(6 + i * 37, 18, 34, 26, s, i === 2)).join('') + H(97, 36), 'Turn, move, fire']],
+  'frogger': [[R(8, 8, 104, 14, '#12331f', '#12331f') + R(8, 60, 104, 14, '#12331f', '#12331f') + R(18, 28, 22, 10, RED, RED) + R(70, 28, 22, 10, RED, RED) + R(44, 44, 22, 10, AMBER, AMBER) + R(54, 62, 12, 10, GREEN, GREEN) + A(84, 66, 84, 14, GREEN), 'Cross the busy road'], [PAD(0) + R(54, 8, 12, 10, GREEN, GREEN) + H(60, 34), 'Step when there is a gap']],
+  'connect-four': [[[0, 1, 2, 3, 4].map(i => [0, 1, 2].map(j => C(20 + i * 20, 26 + j * 19, 7.5, j === 2 && i < 3 ? AMBER : j === 2 && i === 4 ? RED : BLACK, LINE)).join('')).join(''), 'Get four in a row'], [C(60, 12, 7.5) + A(60, 23, 60, 36) + [0, 1, 2, 3, 4].map(i => C(20 + i * 20, 48, 7.5, i === 2 ? 'none' : i < 4 ? AMBER : BLACK, i === 2 ? AMBER : LINE)).join('') + H(70, 8), 'Tap a column to drop']],
+  'solitaire': [[CARD(20, 10, '9♠︎', false, 28, 38) + CARD(74, 10, '8♥︎', true, 28, 38) + A(70, 58, 38, 58), 'Red on black, one lower'], [['♠︎', 'A♥︎', '♦︎', '♣︎'].map((s, i) => R(8 + i * 27, 8, 23, 32, CELL, i === 1 ? AMBER : LINE) + T(19.5 + i * 27, 24, s, i === 1 ? AMBER : DIM, 13)).join('') + H(48, 32), 'Build A, 2, 3 up to King']],
+  'chess': [[BOARD(28, 8, 4, 16) + PIECE(68, 16, '♚', false) + PIECE(36, 64, '♜') + P('M36 54V24', AMBER, 2.5) + A(40, 16, 58, 16), 'Trap the enemy king'], [BOARD(28, 4, 4, 16) + R(44, 36, 16, 16, 'none', AMBER) + PIECE(52, 44, '♟︎') + C(52, 28, 4) + C(52, 12, 4) + H(54, 48), 'Tap a piece, tap a dot']],
+  'checkers': [[BOARD(28, 8, 4, 16) + C(52, 48, 6, RED) + C(68, 32, 6, INK) + P('M52 48Q60 14 82 18', AMBER, 2.5) + C(84, 16, 6, 'none', AMBER), 'Jump over a piece to take it'], [BOARD(28, 4, 4, 16) + C(52, 44, 6, RED) + R(44, 36, 16, 16, 'none', AMBER) + R(60, 20, 16, 16, 'none', AMBER) + H(54, 48), 'Tap yours, tap where to go']],
+  'spider-solitaire': [[['K', 'Q', 'J', '10'].map((s, i) => CARD(8 + i * 27, 22, s, false, 23, 36)).join(''), 'Line up King down to Ace'], [CARD(18, 8, '7♠︎', false, 28, 34) + CARD(74, 8, '6♠︎', false, 28, 34) + R(74, 8, 28, 34, 'none', AMBER) + A(70, 24, 50, 24) + H(88, 32), 'Put a card on one higher']],
+  'go': [[P('M24 12h72M24 30h72M24 48h72M24 66h72M24 12v54M48 12v54M72 12v54M96 12v54', LINE, 1.5) + C(48, 30, 8, INK) + C(48, 12, 8, BLACK, INK) + C(48, 48, 8, BLACK, INK) + C(24, 30, 8, BLACK, INK), 'Black surrounds white'], [P('M24 12h72M24 30h72M24 48h72M24 66h72M24 12v54M48 12v54M72 12v54M96 12v54', LINE, 1.5) + C(48, 30, 8, INK) + C(48, 12, 8, BLACK, INK) + C(48, 48, 8, BLACK, INK) + C(24, 30, 8, BLACK, INK) + C(72, 30, 8, BLACK, AMBER) + H(72, 32), 'Close it in. Take it']],
+  'sudoku': [[GRID(27, 6, 3, 3, 22, { 0: 5, 1: 3, 2: 4, 3: 6, 4: 7, 5: 2, 6: 1, 7: 9 }, 0) + T(82, 61, '?', AMBER, 16), '1 to 9. No repeats'], [R(47, 6, 26, 26, '#3f3012', AMBER) + T(60, 19.5, 8, AMBER, 18) + [6, 7, 8, 9].map((n, i) => B(12 + i * 25, 40, 21, 20, n, n === 8)).join('') + H(73, 52), 'Tap the box, tap the number']],
+  'number-chain': [[T(60, 38, '2 4 6 ?', INK, 26), 'What comes next?'], [B(8, 18, 32, 26, 7) + B(44, 18, 32, 26, 8, true) + B(80, 18, 32, 26, 9) + H(60, 34), 'Tap the next number']],
+  'word-guess': [[['H', 'O', 'U', 'S', 'E'].map((s, i) => R(9 + i * 21, 24, 18, 24, i === 1 ? '#1f6b3a' : i === 3 ? '#8a5a08' : CELL, LINE) + T(18 + i * 21, 36.5, s)).join('') + T(30, 62, 'right', GREEN, 10) + T(86, 62, 'in word', AMBER, 10), 'Guess a 5-letter word'], [T(60, 14, 'green = right place', GREEN, 11) + T(60, 32, 'orange = other place', AMBER, 11) + KEYS('QWERT', 'W').replaceAll('y="34"', 'y="44"').replaceAll('y="43"', 'y="53"') + H(40, 54), 'Use the hints. Six tries']],
+  'mate-in-one': [[BOARD(28, 8, 4, 16) + PIECE(84, 16, '♚', false) + PIECE(68, 32, '♟︎', false) + PIECE(84, 32, '♟︎', false) + PIECE(36, 64, '♜'), 'One move wins'], [BOARD(28, 4, 4, 16) + PIECE(84, 12, '♚', false) + PIECE(68, 28, '♟︎', false) + PIECE(84, 28, '♟︎', false) + P('M36 52V20', AMBER, 2.5) + R(28, 4, 16, 16, 'none', AMBER) + PIECE(36, 12, '♜') + H(40, 18), 'Find it']],
+  'ear-trainer': [[EARSOUND(16, 40) + NOTE(64, 60) + NOTE(90, 34), 'Hear two notes'], [B(10, 10, 100, 20, 'Major 3rd') + B(10, 34, 100, 20, 'Octave', true) + H(60, 46), 'Name the gap between them']],
+  'morse-code': [[EARSOUND(12, 40) + C(56, 40, 4) + P('M68 40h16', AMBER, 7) + C(98, 40, 4), 'Hear short and long beeps'], [B(8, 18, 32, 26, 'R', true, 16) + B(44, 18, 32, 26, 'G', false, 16) + B(80, 18, 32, 26, 'T', false, 16) + H(24, 34), 'Tap the letter']],
+  'tower-hanoi': [[PEGS() + R(8, 56, 36, 9, BLUE, BLUE) + R(13, 46, 26, 9, GREEN, GREEN) + R(18, 36, 16, 9, AMBER, AMBER) + A(40, 18, 88, 18), 'Move the pile across'], [PEGS(50) + R(8, 40, 36, 9, BLUE, BLUE) + R(13, 30, 26, 9, GREEN, GREEN) + R(86, 40, 16, 9, AMBER, AMBER) + H(94, 46), 'One at a time. Small on top']],
+  'lights-out': [[GRID(24, 6, 3, 3, 22, { 1: AMBER, 3: AMBER, 4: AMBER, 5: AMBER, 7: AMBER }), 'Turn all lights off'], [GRID(24, 6, 3, 3, 22) + P('M59 26v-12M59 56v12M44 41H32M74 41h12', AMBER, 2.5) + H(59, 42), 'A tap flips it and its sides']],
+  'nonogram': [[GRID(40, 20, 3, 3, 16, { 0: AMBER, 1: AMBER, 2: AMBER, 4: AMBER }) + T(28, 28, 3, INK) + T(28, 46, 1, INK) + T(28, 64, 0, DIM) + T(48, 11, 1, INK, 11) + T(66, 11, 2, INK, 11) + T(84, 11, 1, INK, 11), '3 means three in a row'], [GRID(40, 8, 3, 3, 18, { 0: AMBER, 1: AMBER }) + T(28, 17, 3, INK) + H(89, 20), 'Fill boxes, make a picture']],
+  'nim': [[DOTS([[20, 58]]) + DOTS([[52, 58], [52, 44], [52, 30]]).replaceAll('r="3"', 'r="5"') + DOTS([[88, 58], [88, 44]]).replaceAll('r="3"', 'r="5"') + C(20, 58, 5), 'Piles of tokens'], [C(38, 40, 6) + C(60, 40, 6, 'none', AMBER) + C(82, 40, 6, 'none', AMBER) + A(60, 30, 60, 10) + A(82, 30, 82, 10) + H(74, 46), 'Take from one pile. Last wins']],
+  'make-24': [[[4, 6, 1, 1].map((n, i) => B(8 + i * 27, 26, 23, 26, n, false, 17)).join(''), 'Four numbers'], [[4, 6, 1, 1].map((n, i) => B(6 + i * 29, 8, 20, 24, n, true, 15) + (i ? T(1.5 + i * 29, 20, '×', INK, 13) : '')).join('') + H(16, 22) + T(78, 54, '= 24', AMBER, 18), 'Use all four to make 24']],
+  'tic-tac-toe': [[GRID(27, 6, 3, 3, 22, { 0: 'X', 1: 'O', 4: 'X', 5: 'O' }, 0), 'You are X'], [GRID(27, 6, 3, 3, 22, { 0: 'X', 1: 'O', 4: 'X', 5: 'O' }, 0) + P('M30 9L70 49', AMBER, 2.5) + B(71, 50, 22, 22, 'X', true) + H(92, 50), 'Make a line of three']],
+  'anagram-scramble': [[['T', 'A', 'C'].map((s, i) => B(18 + i * 30, 26, 24, 28, s, false, 18)).join(''), 'Letters are mixed up'], [['C', 'A', 'T'].map((s, i) => B(18 + i * 30, 14, 24, 28, s, true, 18)).join('') + YES(60, 62), 'Type the real word']],
+  'word-builder': [[['R', 'S', 'T', 'A', 'E'].map((s, i) => B(8 + i * 21, 28, 19, 24, s, false, 15)).join(''), 'You have some letters'], [IN('STAR', 66, 8) + IN('TEA', 66, 34) + CLOCK(106, 16), 'Make many words']],
+  'periodic-quest': [[R(38, 14, 44, 48, CELL, AMBER) + T(60, 38, 'Fe', AMBER, 24), 'See the symbol'], [ANSWERS(['Gold', 'Iron', 'Zinc', 'Neon'], 1, 16) + H(88, 26), 'Tap its name']],
+  'capital-quiz': [[C(60, 34, 24, 'none', BLUE) + P('M36 34h48M60 10q-20 24 0 48M60 10q20 24 0 48', BLUE, 1.5) + T(60, 72, 'Spain', INK, 13), 'See a country'], [ANSWERS(['Paris', 'Madrid', 'Rome', 'Lima'], 1, 16) + H(88, 26), 'Tap its capital city']],
+  'math-safari': [[T(60, 38, '6 + 1 = ?', INK, 24), 'Read the sum'], [B(8, 18, 32, 26, 9) + B(44, 18, 32, 26, 7, true) + B(80, 18, 32, 26, 5) + H(60, 34), 'Tap the answer']],
+  'memory-match': [[BACK(12, 22) + BACK(48, 22) + BACK(84, 22), 'Cards face down'], [CARD(14, 8, 'cat').replaceAll('font-size="13"', 'font-size="11"') + BACK(48, 8) + CARD(82, 8, 'cat').replaceAll('font-size="13"', 'font-size="11"') + R(14, 8, 24, 34, 'none', AMBER) + R(82, 8, 24, 34, 'none', AMBER) + H(94, 32), 'Turn two. Find the pair']],
+  'word-search': [[GRID(18, 6, 4, 3, 20, { 0: 'B', 1: 'X', 2: 'R', 3: 'U', 4: 'L', 5: 'I', 6: 'O', 7: 'N', 8: 'E', 9: 'K', 10: 'T', 11: 'A' }), 'Words hide in the letters'], [GRID(18, 6, 4, 2, 20, { 0: 'B', 1: 'X', 2: 'R', 3: 'U' }) + ['L', 'I', 'O', 'N'].map((s, i) => B(18 + i * 22, 28, 20, 20, s, true)).join('') + H(94, 42), 'Tap first and last letter']],
+  'flood-it': [[GRID(27, 6, 4, 4, 16, { 0: AMBER, 1: AMBER, 4: AMBER, 2: INK, 5: INK, 6: INK, 3: BLUE, 7: BLUE, 8: DIM, 9: INK, 10: DIM, 11: BLUE, 12: DIM, 13: DIM, 14: BLUE, 15: INK }, 0) + A(8, 14, 25, 14), 'Your colour starts here'], [R(10, 14, 28, 28, INK, AMBER) + R(46, 14, 28, 28, BLUE, BLUE) + R(82, 14, 28, 28, DIM, DIM) + H(24, 32), 'Pick a colour. It spreads']],
+  'peg-solitaire': [[P('M8 50h104', LINE, 2) + C(26, 40, 9) + C(60, 40, 9) + C(94, 40, 9, 'none', DIM) + P('M26 28Q60-2 92 26', INK, 2.5) + P('M85 23l8 4 1-9', INK, 2.5), 'Jump over one peg'], [C(26, 22, 9, 'none', DIM) + NO(60, 22) + C(94, 22, 9) + H(94, 26), 'It goes. Leave only one']],
+  'non-trivial': [[SAY(12, 14, 96, 'Books? Bikes?') + T(60, 58, '?', AMBER, 24), 'Pick a topic'], [ANSWERS(['A', 'B', 'C', 'D'], 2, 16) + H(33, 46), 'Tap the best answer']],
+  'blow-cartridge': [[P('M36 14h48v38H72v12H48V52H36z', INK, 2) + R(44, 22, 32, 18, AMBER, AMBER) + T(60, 31.5, "90s", BLACK, 12), 'Pick a 90s topic'], [MAN(24, 40) + MAN(96, 40) + SAY(8, 6, 44, 'Pogs!') + SAY(68, 6, 44, 'Tazos!', AMBER), 'Shout the answer together']],
+  'kings-cup': [[CARD(46, 18, '2♠︎', false, 28, 40) + A(24, 38, 40, 38), 'Turn a card'], [CARD(14, 14, '2♠︎') + T(50, 32, '=', INK, 18) + GLASS(76, 28) + MAN(102, 16), 'Do what the card says']],
+  'never-have-i': [[SAY(8, 10, 104, 'Never have I ever …') + MAN(24, 46) + MAN(60, 46) + MAN(96, 46), 'Read it aloud'], [P('M42 62V36M50 62V28M58 62V26M66 62V30', INK, 6) + P('M74 62V48', RED, 6) + A(92, 30, 92, 52, RED), 'Did it? Lower a finger']],
+  'most-likely': [[SAY(8, 10, 104, 'Most likely to …?') + MAN(24, 46) + MAN(60, 46) + MAN(96, 46), 'Read it aloud'], [MAN(60, 12, AMBER) + MAN(16, 40) + MAN(104, 40) + A(26, 46, 46, 30) + A(94, 46, 74, 30), 'All point at one person']],
+  'ride-the-bus': [[BACK(48, 16) + T(60, 64, 'red or black?', DIM, 12), 'Guess the next card'], [B(8, 16, 48, 26, 'red', true) + B(64, 16, 48, 26, 'black') + H(32, 32) + T(84, 66, 'wrong = sip', DIM, 11), 'Four guesses to win']],
+  'power-hour': [[CLOCK(60, 38, 26), 'Every minute …'], [GLASS(36, 34) + T(70, 34, '× 60', AMBER, 15) + T(60, 64, 'water works too', DIM, 11), '… one prompt, one sip']],
+  'buzz-21': [[T(60, 38, '14 15 16', INK, 24), 'Count up together'], [['+1', '+2', '+3'].map((s, i) => B(8 + i * 36, 12, 32, 26, s, i === 0)).join('') + H(24, 28) + T(98, 64, '21 loses', RED, 12), 'Add 1, 2 or 3']],
+  'truth-or-dare': [[SAY(8, 14, 48, 'Truth', GREEN) + SAY(64, 14, 48, 'Dare', RED) + MAN(60, 48), 'A question or a task'], [B(8, 16, 48, 26, 'Did it', true) + B(64, 16, 48, 26, 'Drink') + H(32, 32), 'Do it, or drink']],
+  'higher-lower': [[CARD(26, 20, '8♥︎', true, 28, 40) + BACK(66, 20, 28, 40), 'Is the next card bigger?'], [B(8, 16, 48, 28, '▲︎ high', true) + B(64, 16, 48, 28, '▼︎ low') + H(32, 32), 'Tap higher or lower']],
+  'heads-up': [[MAN(60, 34) + R(36, 6, 48, 20, AMBER, AMBER) + T(60, 16.5, 'Tiger', BLACK, 12), 'Hold it on your forehead'], [MAN(24, 34) + SAY(6, 4, 52, 'Stripes!') + MAN(96, 34, AMBER) + T(96, 16, 'Tiger?', AMBER, 12), 'Friends give clues. You guess']],
+  'two-truths': [[YES(22, 18) + P('M38 18h66', DIM, 5) + YES(22, 40) + P('M38 40h52', DIM, 5) + NO(22, 62) + P('M38 62h60', DIM, 5), 'Two are true, one is a lie'], [['A', 'B', 'C'].map((s, i) => B(8 + i * 36, 16, 32, 26, s, i === 2)).join('') + H(96, 32), 'Vote for the lie']],
+  'about-dr-non': [[MAN(60, 24) + T(60, 72, 'Dr Non', AMBER, 12), 'Who made this'], [P('M20 16h34v50H20zM66 16h34v50H66zM54 16h12v50H54z', INK, 2), 'Read the story']]
 };
 
-export function previewTypeFor(id) {
-  return MAP[id] || 'generic';
-}
-
-export function previewHtmlFor(game, { still = false } = {}) {
+export function previewHtmlFor(game) {
   const id = typeof game === 'string' ? game : game.id;
-  const type = previewTypeFor(id);
   const title = typeof game === 'string' ? id : game.title || id;
-  // The outer frame: 8-bit window, looping animation inside.
-  // The inner scene is pure CSS — no timers, no JS, so GameSession teardown
-  // cannot leak it. Reduced-motion freezes at 0% via media query in styles.css
-  const scenes = {
-    chance: `<div class="pv-scene pv-party" aria-hidden="true">?</div><p class="pv-cap">Pass · press · one hidden trigger</p>`,
-    barrel: `<div class="pv-scene pv-party" aria-hidden="true">▥</div><p class="pv-cap">Pick a slot · one makes the pirate pop</p>`,
-    march: `<figure class="march-example">
-      <figcaption>If the prompt spells BLUE in red ink, choose <strong>BLUE</strong>, even in orange ink.</figcaption>
-      <div aria-hidden="true"><b class="march-ink-red">BLUE</b><span>→</span><b class="march-ink-orange">BLUE</b></div>
-    </figure>`,
-    chambers: `<div class="pv-scene pv-chambers" aria-hidden="true"><span class="pv-cyl"><i class="pv-ch on"></i><i class="pv-ch"></i><i class="pv-ch"></i><i class="pv-ch"></i><i class="pv-ch"></i><i class="pv-ch"></i></span><span class="pv-odds">1/6 &rarr; 1/5 &rarr; 1/4</span></div><p class="pv-cap">Say the odds &middot; pull &middot; they climb</p>`,
-    tank: `<div class="pv-scene pv-tank" aria-hidden="true"><i class="pv-bore slit"></i><i class="pv-bore wide"></i><i class="pv-bore deep"></i><span class="pv-blade">&#9664;</span></div><p class="pv-cap">Turn the barrel &middot; one bore goes deep</p>`,
-    stroop: `
-      <div class="pv-scene pv-stroop" aria-hidden="true">
-        <span class="pv-word pv-w1">RED</span><span class="pv-word pv-w2">BLUE</span><span class="pv-word pv-w3">GREEN</span>
-        <span class="pv-cursor"></span>
-      </div>
-      <p class="pv-cap">Ink vs word — tap the colour, not the letters</p>`,
-    flanker: `
-      <div class="pv-scene pv-flanker" aria-hidden="true">
-        <span>◀︎</span><span>◀︎</span><span class="pv-mid">▶︎</span><span>◀︎</span><span>◀︎</span>
-        <i class="pv-focus"></i>
-      </div>
-      <p class="pv-cap">Middle arrow only — sides are noise</p>`,
-    gongo: `
-      <div class="pv-scene pv-gongo" aria-hidden="true">
-        <span class="pv-go">GO</span><span class="pv-nogo">NOGO</span><span class="pv-go">GO</span>
-      </div>
-      <p class="pv-cap">GO = tap · NOGO = freeze</p>`,
-    nback: `
-      <div class="pv-scene pv-nback" aria-hidden="true">
-        <i></i><i></i><i class="on"></i><i></i><i></i><i class="on"></i><i></i><i></i><i></i>
-      </div>
-      <p class="pv-cap">Same as 2 ago? — MATCH or PASS</p>`,
-    span: `
-      <div class="pv-scene pv-span" aria-hidden="true">
-        <span>4</span><span>9</span><span>2</span><span>7</span><em>→</em><span class="pv-ans">7 2 9 4</span>
-      </div>
-      <p class="pv-cap">Watch · then type back (or reverse)</p>`,
-    corsi: `
-      <div class="pv-scene pv-corsi" aria-hidden="true">
-        <i></i><i class="on"></i><i></i><i class="on"></i><i></i><i></i><i class="on"></i><i></i><i></i>
-      </div>
-      <p class="pv-cap">Path lights — tap it back in order</p>`,
-    simon: `
-      <div class="pv-scene pv-simon" aria-hidden="true">
-        <i class="p1"></i><i class="p2"></i><i class="p3"></i><i class="p4"></i>
-      </div>
-      <p class="pv-cap">Watch the order grow — play it back</p>`,
-    attn: `
-      <div class="pv-scene pv-attn" aria-hidden="true">
-        <span>–</span><span>–</span><span>–</span><span class="pv-targ">/</span><span>–</span><span>–</span><span>–</span><span>–</span>
-      </div>
-      <p class="pv-cap">One target hides in noise — find it fast</p>`,
-    aim: `
-      <div class="pv-scene pv-aim" aria-hidden="true">
-        <span class="pv-dot d1"></span><span class="pv-dot d2"></span><span class="pv-dot d3"></span>
-        <span class="pv-cross">+</span>
-      </div>
-      <p class="pv-cap">Targets appear — tap before they vanish</p>`,
-    trail: `
-      <div class="pv-scene pv-trail" aria-hidden="true">
-        <span>1</span><em>—</em><span>A</span><em>—</em><span>2</span><em>—</em><span>B</span><em>—</em><span>3</span>
-      </div>
-      <p class="pv-cap">1 → A → 2 → B — switch the rule each step</p>`,
-    rotate: `
-      <div class="pv-scene pv-rotate" aria-hidden="true">
-        <span class="pv-shape s1">◩</span><span class="pv-arrow">→</span><span class="pv-shape s2">◪</span>
-      </div>
-      <p class="pv-cap">Same shape turned — or mirrored?</p>`,
-    tetris: `
-      <div class="pv-scene pv-tetris" aria-hidden="true">
-        <span class="pv-piece"></span><span class="pv-stack"></span><span class="pv-line"></span>
-      </div>
-      <p class="pv-cap">Rotate · drop · clear the line</p>`,
-    breakout: `
-      <div class="pv-scene pv-breakout" aria-hidden="true">
-        <span class="pv-bricks"></span><span class="pv-ball"></span><span class="pv-paddle"></span>
-      </div>
-      <p class="pv-cap">Bounce the ball — break every brick</p>`,
-    pong: `
-      <div class="pv-scene pv-pong" aria-hidden="true">
-        <span class="pv-pdl l"></span><span class="pv-ball"></span><span class="pv-pdl r"></span>
-      </div>
-      <p class="pv-cap">Read the bounce — be there before it arrives</p>`,
-    pacman: `
-      <div class="pv-scene pv-pacman" aria-hidden="true">
-        <span class="pv-pac">◉</span><span class="pv-dots">• • •</span><span class="pv-ghost">GH</span>
-      </div>
-      <p class="pv-cap">Eat the dots — don’t get eaten</p>`,
-    math: `
-      <div class="pv-scene pv-math" aria-hidden="true">
-        <span>23</span><em>+</em><span>17</span><em>=</em><span class="pv-ans">40</span>
-      </div>
-      <p class="pv-cap">Short sums — as many as you can in the clock</p>`,
-    typing: `
-      <div class="pv-scene pv-typing" aria-hidden="true">
-        <span>type</span><span class="pv-caret">▌</span><span class="pv-ghost">rush</span>
-      </div>
-      <p class="pv-cap">Words appear — type them, don’t chase errors</p>`,
-    sudoku: `
-      <div class="pv-scene pv-sudoku" aria-hidden="true">
-        <span>5</span><span></span><span>3</span><span></span><span>7</span><span></span><span></span><span>2</span><span>5</span>
-      </div>
-      <p class="pv-cap">One digit per row, column, and box</p>`,
-    fifteen: `
-      <div class="pv-scene pv-fifteen" aria-hidden="true">
-        <span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span class="pv-hole"></span>
-      </div>
-      <p class="pv-cap">Slide through the gap — order 1 → 15</p>`,
-    words: `
-      <div class="pv-scene pv-words" aria-hidden="true">
-        <span>T</span><span>R</span><span>A</span><span> C</span><span class="pv-blank">_</span>
-      </div>
-      <p class="pv-cap">Unscramble — build a real word</p>`,
-    wordle: `
-      <div class="pv-scene pv-wordle" aria-hidden="true">
-        <span class="g">A</span><span class="y">R</span><span>I</span><span>S</span><span>E</span>
-      </div>
-      <p class="pv-cap">Green = right spot · Orange = in the word</p>`,
-    chess: `
-      <div class="pv-scene pv-chess" aria-hidden="true">
-        <span class="pv-board"></span><span class="pv-move">♞ →</span>
-      </div>
-      <p class="pv-cap">Full rules — one move, whole board replies</p>`,
-    party: `
-      <div class="pv-scene pv-party" aria-hidden="true">
-        <span class="pv-card">K</span><span class="pv-card">A</span><span class="pv-card">Q</span><em>→</em><span>drink</span>
-      </div>
-      <p class="pv-cap">Draw a card — the table does the rest</p>`,
-    generic: `
-      <div class="pv-scene pv-generic" aria-hidden="true">
-        <span class="pv-play">▶︎</span><span>PLAY</span><span class="pv-score">+10</span>
-      </div>
-      <p class="pv-cap">One short round — score, then beat it</p>`,
-    // ── Mind Gym six. Each scene shows the actual move that scores. ────────
-    fluency: `
-      <div class="pv-scene pv-fluency" aria-hidden="true">
-        <span class="pv-cat">ANIMALS</span>
-        <em class="pv-word-in">cat</em>
-        <span class="pv-tally"><i></i><i></i><i></i><i></i></span>
-      </div>
-      <p class="pv-cap">Name them all before the clock — repeats do not count</p>`,
-    symbols: `
-      <div class="pv-scene pv-symbols" aria-hidden="true">
-        <span class="pv-key"><i>▲</i><b>3</b></span>
-        <span class="pv-key"><i>●</i><b>7</b></span>
-        <span class="pv-key on"><i>◆</i><b>5</b></span>
-      </div>
-      <p class="pv-cap">Read the key, type the number — it stays on screen</p>`,
-    reversi: `
-      <div class="pv-scene pv-reversi" aria-hidden="true">
-        <span class="pv-dis o"></span><span class="pv-dis w"></span><span class="pv-dis w"></span><span class="pv-dis o"></span>
-        <span class="pv-dis o"></span><span class="pv-dis o"></span><span class="pv-drop"></span><span class="pv-dis o"></span>
-        <span class="pv-dis w"></span><span class="pv-dis w"></span><span class="pv-dis w"></span><span class="pv-dis o"></span>
-        <span class="pv-dis o"></span><span class="pv-dis w"></span><span class="pv-dis o"></span><span class="pv-dis w"></span>
-      </div>
-      <p class="pv-cap">Trap their line between yours — the whole line flips</p>`,
-    dots: `
-      <div class="pv-scene pv-dots" aria-hidden="true">
-        <i></i><i></i><i></i><i></i>
-        <i></i><i class="claim"></i><i class="edge"></i><i></i>
-        <i></i><i class="edge"></i><i class="claim"></i><i></i>
-        <i></i><i></i><i></i><i></i>
-      </div>
-      <p class="pv-cap">One line a turn — close the 4th side, you keep going</p>`,
-    flood: `
-      <div class="pv-scene pv-flood" aria-hidden="true">
-        <i class="f1"></i><i class="f1"></i><i class="f2"></i><i class="f3"></i>
-        <i class="f2"></i><i class="f1"></i><i class="f4"></i><i class="f3"></i>
-        <i class="f3"></i><i class="f5"></i><i class="f2"></i><i class="f5"></i>
-        <i class="f4"></i><i class="f3"></i><i class="f5"></i><i class="f2"></i>
-      </div>
-      <p class="pv-cap">Pick an ink — the corner blob eats what it touches</p>`,
-    peg: `
-      <div class="pv-scene pv-peg" aria-hidden="true">
-        <i></i><i></i><i></i><i></i><i></i>
-        <i></i><i></i><i class="jump"></i><i></i><i></i>
-        <i></i><i></i><i></i><i class="hole"></i><i></i>
-        <i></i><i></i><i></i><i></i><i></i>
-      </div>
-      <p class="pv-cap">Hop a peg over the next — 32 down to 1</p>`,
-    // aliases
-    tower: `
-      <div class="pv-scene pv-tower" aria-hidden="true">
-        <span class="pv-peg"><em></em><em></em></span><span class="pv-peg"><em></em></span><span class="pv-peg"></span>
-      </div>
-      <p class="pv-cap">Move the stack — fewest moves wins</p>`,
-    push: `
-      <div class="pv-scene pv-push" aria-hidden="true">
-        <span class="pv-man">◉</span><span class="pv-crate">▣</span><span class="pv-target">◎</span>
-      </div>
-      <p class="pv-cap">Push every crate onto a target — never pull</p>`,
-    lights: `
-      <div class="pv-scene pv-lights" aria-hidden="true">
-        <i class="on"></i><i></i><i class="on"></i><i></i><i class="on"></i><i></i><i class="on"></i><i class="on"></i><i></i>
-      </div>
-      <p class="pv-cap">Tap a cell — it flips its neighbours</p>`,
-    rps: `
-      <div class="pv-scene pv-rps" aria-hidden="true">
-        <span>✊</span><span>✋</span><span>✌</span><em>→</em><span class="pv-win">WIN</span>
-      </div>
-      <p class="pv-cap">Rock · paper · scissors — CPU learns your habit</p>`,
-    tictac: `
-      <div class="pv-scene pv-tictac" aria-hidden="true">
-        <span>X</span><span>O</span><span>X</span><span class="pv-winl">—</span>
-      </div>
-      <p class="pv-cap">Three in a row — hard mode never loses</p>`,
-    search: `
-      <div class="pv-scene pv-search" aria-hidden="true">
-        <span>A</span><span>B</span><span class="hl">F</span><span>C</span><span>D</span>
-      </div>
-      <p class="pv-cap">Hidden words — scan every direction</p>`,
-    nonogrid: `
-      <div class="pv-scene pv-nonogrid" aria-hidden="true">
-        <span>3</span><span>■ ■ ■</span><span>1</span>
-      </div>
-      <p class="pv-cap">Row and column clues — fill the picture</p>`,
-    nim: `
-      <div class="pv-scene pv-nim" aria-hidden="true">
-        <span>| | |</span><span>| |</span><span>| | | |</span><em>→</em><span>take</span>
-      </div>
-      <p class="pv-cap">Take any number from one heap — last wins</p>`,
-    trivia: `
-      <div class="pv-scene pv-trivia" aria-hidden="true">
-        <span>?</span><span class="pv-opts">A B C D</span>
-      </div>
-      <p class="pv-cap">Pick one — explain why, not just what</p>`,
-    cards: `
-      <div class="pv-scene pv-cards" aria-hidden="true">
-        <span class="pv-card">A</span><span class="pv-card">7</span><span class="pv-card">K</span>
-      </div>
-      <p class="pv-cap">One card turns — read the table, not the hand</p>`,
-    snake: `
-      <div class="pv-scene pv-snake" aria-hidden="true">
-        <span class="pv-snakebody">■ ■ ■ ●</span>
-      </div>
-      <p class="pv-cap">Grow without biting your tail</p>`,
-    shooter: `
-      <div class="pv-scene pv-shooter" aria-hidden="true">
-        <span class="pv-inv">GH GH</span><span class="pv-laser">↑</span><span class="pv-ship">▲</span>
-      </div>
-      <p class="pv-cap">Lead the target — shoot where it will be</p>`,
-    asteroids: `
-      <div class="pv-scene pv-asteroids" aria-hidden="true">
-        <span>⬢</span><span class="pv-ship">▲</span><span>⬡</span>
-      </div>
-      <p class="pv-cap">Thrust in taps — rocks split when hit</p>`,
-    frogger: `
-      <div class="pv-scene pv-frogger" aria-hidden="true">
-        <span>▬</span><span class="pv-frog">FR</span><span>▬ ▬</span>
-      </div>
-      <p class="pv-cap">Read the gaps — cross before they close</p>`,
-    soccer: `
-      <div class="pv-scene pv-soccer" aria-hidden="true">
-        <span class="pv-pitch">▭</span><span class="pv-ball">●</span><span class="pv-goal">▥</span>
-      </div>
-      <p class="pv-cap">Drag to pass — move one man, first to 3</p>`,
-    connect4: `
-      <div class="pv-scene pv-connect4" aria-hidden="true">
-        <span class="pv-disc r"></span><span class="pv-disc y"></span><span class="pv-disc r"></span><span class="pv-disc r"></span>
-      </div>
-      <p class="pv-cap">Drop discs — connect four before the engine does</p>`,
-    logic: `
-      <div class="pv-scene pv-logic" aria-hidden="true">
-        <span>◇</span><span>◆</span><span class="pv-miss">?</span>
-      </div>
-      <p class="pv-cap">One cell missing — finish the pattern</p>`,
-    eyes: `
-      <div class="pv-scene pv-eyes" aria-hidden="true">
-        <span>◉ ◉</span><em>→</em><span class="pv-feel">calm?</span>
-      </div>
-      <p class="pv-cap">Eyes only — pick the feeling word</p>`,
-    audio: `
-      <div class="pv-scene pv-audio" aria-hidden="true">
-        <span>♪</span><span class="pv-wave">∿∿∿</span><span>?</span>
-      </div>
-      <p class="pv-cap">Hear it — name the interval or code</p>`,
-    geo: `
-      <div class="pv-scene pv-geo" aria-hidden="true">
-        <span>TH</span><em>→</em><span>Bangkok</span>
-      </div>
-      <p class="pv-cap">Country → capital — ten quick rounds</p>`,
-    periodic: `
-      <div class="pv-scene pv-periodic" aria-hidden="true">
-        <span>Fe</span><em>→</em><span>Iron</span>
-      </div>
-      <p class="pv-cap">Symbol → name — ten elements, ten rounds</p>`,
-    mastermind: `
-      <div class="pv-scene pv-mastermind" aria-hidden="true">
-        <span class="pv-peg r"></span><span class="pv-peg g"></span><span class="pv-peg b"></span><span class="pv-peg y"></span>
-      </div>
-      <p class="pv-cap">Guess the code — colour + place hints each try</p>`,
-    match: `
-      <div class="pv-scene pv-match" aria-hidden="true">
-        <span class="pv-card">?</span><span class="pv-card">TG</span><span class="pv-card">?</span><span class="pv-card">TG</span>
-      </div>
-      <p class="pv-cap">Flip two — match the pairs</p>`,
-    flap: `
-      <div class="pv-scene pv-flap" aria-hidden="true">
-        <span class="pv-bird">B</span><span class="pv-pipe">▐</span><span class="pv-pipe">▐</span>
-      </div>
-      <p class="pv-cap">Tap to fly — don’t hit the pipes</p>`,
-    merge: `
-      <div class="pv-scene pv-merge" aria-hidden="true">
-        <span>2</span><span>2</span><em>→</em><span class="pv-big">4</span>
-      </div>
-      <p class="pv-cap">Merge matching tiles — reach 2048</p>`,
-    mines: `
-      <div class="pv-scene pv-mines" aria-hidden="true">
-        <span>1</span><span>2</span><span class="pv-flag">⚑</span><span>?</span>
-      </div>
-      <p class="pv-cap">Read the numbers — flag the mines</p>`,
-    checkers: `
-      <div class="pv-scene pv-checkers" aria-hidden="true">
-        <span class="pv-man">●</span><span class="pv-man r">●</span><span>→</span><span>jump</span>
-      </div>
-      <p class="pv-cap">Mandatory captures — jump the longest line</p>`,
-    go: `
-      <div class="pv-scene pv-go" aria-hidden="true">
-        <span class="pv-board"></span><span>● ○</span>
-      </div>
-      <p class="pv-cap">9×9 to 19×19 — corners first, centre last</p>`,
-    rom: `
-      <div class="pv-scene pv-rom" aria-hidden="true">
-        <span>▭</span><span class="pv-chip">▣</span><span>→</span><span>header</span>
-      </div>
-      <p class="pv-cap">Drop a file — header only, never plays</p>`,
-    ai: `
-      <div class="pv-scene pv-ai" aria-hidden="true">
-        <span>prompt</span><em>→</em><span class="pv-play">▶︎ PLAY</span>
-      </div>
-      <p class="pv-cap">Type a prompt — a tiny game appears to play</p>`,
-    about: `
-      <div class="pv-scene pv-about" aria-hidden="true">
-        <span>Dr Non</span><span class="pv-sig">— Bangkok 2026</span>
-      </div>
-      <p class="pv-cap">The person behind the floor — why this exists</p>`,
-  };
-  const inner = scenes[type] || scenes.generic;
-  if (type === 'march') return inner;
-  return `<div class="pv-wrap route-${type}" role="img" aria-label="${still ? 'Preview' : 'Animated preview'} of ${title}: ${stripTags(inner)}">${inner}</div>`;
+  const guide = GUIDES[id];
+  if (!guide) return '';
+  return `<ol class="howto" aria-label="How to play ${title}">${guide.map(([art, words]) =>
+    `<li><svg viewBox="0 0 120 88" aria-hidden="true">${art}</svg><p>${words}</p></li>`).join('')}</ol>`;
 }
 
-function stripTags(html) {
-  return html.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80);
-}
-
-// Exported so js/registryAgreement.test.mjs can read the real keys. It used to
-// scrape this file with a regex that could not see a double-quoted key.
-export { MAP as PREVIEW_MAP };
+// Exported so js/registryAgreement.test.mjs can read the real keys.
+export { GUIDES as PREVIEW_MAP };

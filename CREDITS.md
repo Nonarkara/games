@@ -31,6 +31,11 @@ under the SIL Open Font License 1.1. Original variable fonts came from the
 `ofl/jost` and `ofl/jetbrainsmono`. The shipped WOFF2 files are Latin subsets;
 both licence texts are in `public/fonts/`.
 
+Thai text uses IBM Plex Sans Thai (Medium, Thai subset) by IBM, served locally
+under the SIL Open Font License 1.1 from the
+[Fontsource package](https://fontsource.org/fonts/ibm-plex-sans-thai); its licence
+is `public/fonts/IBM-Plex-Sans-Thai-OFL.txt`.
+
 The typography roles, content-first layout review, font-failure checks and
 grayscale/contrast reasoning follow Dr Non's
 [Palette field guides](https://github.com/Nonarkara/palette). Original NGS

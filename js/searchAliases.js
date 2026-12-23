@@ -57,6 +57,7 @@ export const SEARCH_ALIASES = {
   'iowa-gambling': ['gambling', 'risk', 'decks', 'betting', 'bechara'],
   'cog-reflection': ['crt', 'riddles', 'trick questions', 'bat and ball', 'intuition'],
   'raven-matrices': ['iq test', 'matrices', 'pattern completion', 'raven', 'progressive'],
+  'gentle-practice': ['stroke', 'rehab', 'recovery', 'therapy', 'aphasia', 'easy', 'elderly', 'thai', 'กายภาพ', 'โรคหลอดเลือดสมอง', 'ฝึก', '中风', '练习'],
   'sternberg': ['memory scan', 'search memory', 'sternberg'],
   'number-sense': ['estimate', 'approximate', 'dots', 'quantity', 'ans'],
   'wcst': ['card sorting', 'wisconsin', 'change the rule', 'flexibility', 'set shifting'],

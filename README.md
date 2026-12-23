@@ -21,7 +21,11 @@ This repository is the source for a 16-bit browser floor of short games, researc
 | **LEARN** | Math, language, science, and kids drills — fluency under a clock. |
 | **LABS** | Hand-curated rooms: friends, parties, private packs. Drinking prompts are 18+. |
 
-Every cartridge opens with a **briefing**: how to play, what it practises, and the limit of the claim. No ads. No login required.
+Every cartridge opens with a **briefing**: two pictures of how to play, what it practises, and the limit of the claim.
+
+**[Gentle Practice](https://games.nonarkara.org/?game=gentle-practice)** is for people recovering from a stroke: six short activities with big buttons, in English, Thai and Chinese. No clock to beat and no losing. It is practice, not a medical test.
+
+ No ads. No login required.
 
 Version 1.2 uses Palette's reading and layout rules: local Jost and JetBrains
 Mono fonts, compact launch controls, and an expandable explanation. The original
@@ -148,6 +152,7 @@ Titles and play lines below are taken from the catalog in `js/app.js`. Nothing h
 | Iowa Gambling Task | Draw from four decks. Some pay now and punish later — learn which to trust. |
 | Cognitive Reflection | Solve three short questions. The first answer that pops up is usually wrong. |
 | Raven's Matrices | One cell is missing from a 3-by-3 grid. Pick the piece that finishes the pattern. |
+| Gentle Practice | Tap, find, read and remember with big buttons. For people recovering from a stroke. |
 | Sternberg Memory Scan | Remember a few letters, then tap YES or NO if a letter was in that list. |
 | Number Sense (ANS) | Tap the side with more dots. Glance — do not count. |
 | Card Sorting (WCST) | Match by colour, shape, or number. Use feedback to find the hidden rule. |

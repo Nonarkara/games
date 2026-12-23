@@ -668,6 +668,14 @@ export const BRAIN_GUIDES = {
     tip: 'Look at the relationship BETWEEN cells in a row, not just within a cell. The rule is usually a consistent transformation left-to-right.',
     stack: ['plasticity', 'kahneman', 'clear']
   },
+  'gentle-practice': {
+    label: 'After a stroke', minutes: '1–8 min',
+    practice: 'React to a light, look to both sides, read a word, name a picture and remember a few.',
+    why: 'Short, calm practice with everyday skills. Doctors do not yet know how much it helps recovery.',
+    tip: 'Ask your doctor or therapist what suits you. To compare results, use the same hand each time.',
+    stack: ['neuroplasticity', 'clear']
+
+  },
   'sternberg': {
     label: 'Was this letter in the list?', minutes: '3–5 min',
     practice: 'Remember a few letters. Then tap YES or NO if a new letter was in that list.',
