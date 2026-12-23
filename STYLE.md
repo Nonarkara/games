@@ -49,3 +49,28 @@ replace independent screenshot review or the shared geometry/contrast audit.
 
 `scripts/cabinet-browser.mjs` opens all 108 games at phone and laptop size and
 fails on any of the measurable rules above.
+
+## How-to pictures
+
+Every game has two panels in `js/gamePreviews.js`: what you see, then what you
+do. They stand open above Start and again inside "How to play".
+
+- Each game has its own drawing of its own screen. Never borrow one.
+- Amber is the thing to touch, and the hand points at it without covering it.
+- A caption is a few plain words. If the caption carries the meaning, redraw.
+
+## Gentle Practice
+
+`js/games/gentlePractice.js`, for people recovering from a stroke. It breaks
+two arcade habits on purpose: type is 18/24/48px, and targets are large.
+
+- No countdown, no losing, no points, nothing that blinks or moves.
+- A wrong tap is forgiven; the only answer is "try another one".
+  The result says how many were right the first time, and never judges it.
+- A second tap within 0.7 s of a new screen is ignored: shaky hands tap twice.
+- Visits are not logged, so the privacy line stays true.
+- English, Thai and Chinese carry the same lines, including the emergency number.
+- It says what it is: practice, not a medical test. It promises no recovery.
+- It is chosen, never dealt: `onRequest` keeps it out of random picks.
+
+`scripts/gentle-browser.mjs` plays all six activities in three languages.

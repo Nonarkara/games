@@ -26,7 +26,7 @@ const inspect = ({ title, code, id }) => {
   // An unpressed start gate dims the game on purpose; colour games print their own ink.
   const gated = !!box.querySelector('.ngs-ready-gate');
   for (const e of box.querySelectorAll('*')) {
-    if (e.closest('[class*="pv-"]') || !e.checkVisibility({ visibilityProperty: true })) continue;
+    if (e.closest('.howto svg') || !e.checkVisibility({ visibilityProperty: true })) continue;
     const css = getComputedStyle(e), r = e.getBoundingClientRect();
     if (r.width < 2 || r.height < 2) continue;
     const text = [...e.childNodes].filter(n => n.nodeType === 3).map(n => n.data).join('').trim();
@@ -83,7 +83,13 @@ await Promise.all(Array.from({ length: 8 }, async () => {
     page.setDefaultTimeout(8000);
     try {
     await page.goto(`${base}/?game=${game.id}`);
-    await page.locator('.briefing-play').click();
+    // Every game but the practice room opens on its how-to picture, whole, above Start.
+    if (game.id !== 'gentle-practice') {
+      const pic = await page.locator('.brain-briefing .howto').boundingBox();
+      const start = await page.locator('.briefing-play').boundingBox();
+      if (!pic || pic.width < 280 || pic.y + pic.height > start.y || start.y + start.height > height) faults.push(`${width} ${game.id}: the how-to picture and Start do not share the first screen`);
+      await page.locator('.briefing-play').click();
+    }
     await page.locator('.game-session-stage > *').first().waitFor();
     await page.waitForTimeout(150);
     for (const f of await within(page.evaluate(inspect, game), 'page froze')) faults.push(`${width} ${game.id}: ${f}`);

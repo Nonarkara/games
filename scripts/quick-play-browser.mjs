@@ -16,7 +16,7 @@ async function shoot(page, name) {
 
 async function briefingBudget(page) {
   const [example, button] = await Promise.all([
-    page.locator('.march-example').boundingBox(),
+    page.locator('.howto').boundingBox(),
     page.locator('.briefing-play').boundingBox()
   ]);
   assert.ok(example && button);
@@ -44,8 +44,8 @@ try {
     const start = page.getByRole('button', { name: 'Start 20 prompts' });
     await start.waitFor();
     assert.equal(new URL(page.url()).searchParams.get('game'), 'color-march-pro');
-    assert.equal(await page.locator('.march-example figcaption').innerText(),
-      'If the prompt spells BLUE in red ink, choose BLUE, even in orange ink.');
+    assert.deepEqual(await page.locator('.howto p').allInnerTexts(),
+      ['Read the word', 'Tap the same word. Any ink']);
     assert.equal(await page.locator('.march-choice').count(), 0, 'no timed prompt before Start');
     const startBottom = await briefingBudget(page);
     await shoot(page, 'briefing-' + width);
@@ -53,7 +53,7 @@ try {
       await start.evaluate(el => { el.style.position = 'fixed'; el.style.bottom = '0'; });
       await assert.rejects(() => briefingBudget(page), /attached to the example/);
       await start.evaluate(el => el.removeAttribute('style'));
-      await page.addStyleTag({ content: '.march-slip { font-size: 2rem; } .march-example > div { font-size: 2rem; }' });
+      await page.addStyleTag({ content: '.march-slip, .howto p { font-size: 2rem !important; }' });
       assert.ok(await page.locator('.march-slip').evaluate(el => el.scrollWidth <= el.clientWidth));
       await shoot(page, 'briefing-enlarged-' + width);
     }

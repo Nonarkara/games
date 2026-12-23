@@ -116,6 +116,7 @@ const CUTS = {
   'rock-paper-scissors': [20, 50, 80],
   'paper-soccer': [1, 2, 3],
   'memory-matrix': [60, 250, 600],
+  'gentle-practice': [0, 0, 1],
   'rom-loader': [0, 0, 1],
   'ai-sandbox': [0, 0, 1]
 };
@@ -459,7 +460,7 @@ function defaultCuts(max) {
  */
 export function explainScore(gameId, score) {
   if (gameId == null || score == null || !Number.isFinite(Number(score))) return null;
-  if (gameId === 'about-dr-non' || gameId === 'rom-loader' || gameId === 'ai-sandbox') return null;
+  if (gameId === 'about-dr-non' || gameId === 'gentle-practice' || gameId === 'rom-loader' || gameId === 'ai-sandbox') return null;
 
   const cuts = CUTS[gameId] || defaultCuts(100);
   const band = bandKey(Number(score), cuts);
@@ -494,7 +495,7 @@ export function explainScore(gameId, score) {
 
 /** For tests — every scoring catalog id should resolve a readout. */
 export function hasScoreProfile(gameId) {
-  if (gameId === 'about-dr-non' || gameId === 'rom-loader' || gameId === 'ai-sandbox') return true;
+  if (gameId === 'about-dr-non' || gameId === 'gentle-practice' || gameId === 'rom-loader' || gameId === 'ai-sandbox') return true;
   return Boolean(CUTS[gameId] || BRAIN_GUIDES[gameId]);
 }
 

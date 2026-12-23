@@ -58,6 +58,7 @@ import { renderSudoku } from './games/sudoku.js?v=1.2.0';
 import { renderReactionGate, renderOneBack, renderOddball, renderBackwardSpan } from './games/ngsDailySuite.js';
 import { renderSixChambers } from './games/six-chambers.js';
 import { renderPirateTank } from './games/pirate-tank.js';
+import { renderGentlePractice } from './games/gentlePractice.js';
 import { bindModalUX, GameSession } from './ui.js';
 import { getBrainGuide, PAPER_LINKS, TRANSFER_CAVEAT } from './brainGuides.js';
 import { gameIdFromSearch, gameQuery } from './deepLink.js';
@@ -77,7 +78,7 @@ const GAME_DIFFICULTY = {
   'visual-search': 'beginner', 'corsi-blocks': 'beginner', 'memory-palace': 'beginner', 'flanker': 'beginner',
   'aim-trainer': 'beginner', 'mental-math': 'beginner', 'mental-math-pro': 'pro', 'mental-math-thai': 'pro',
   'type-rush': 'beginner', 'reflex-matrix': 'beginner', 'trail-making': 'pro', 'mental-rotation': 'pro',
-  'iowa-gambling': 'pro', 'cog-reflection': 'beginner', 'raven-matrices': 'pro', 'sternberg': 'pro',
+  'iowa-gambling': 'pro', 'cog-reflection': 'beginner', 'raven-matrices': 'pro', 'sternberg': 'pro', 'gentle-practice': 'beginner',
   'number-sense': 'beginner', 'wcst': 'pro', 'tower-london': 'pro', 'mind-eyes': 'beginner',
   'posner-cueing': 'beginner', 'change-blindness': 'beginner', 'operation-span': 'pro', 'chimp-test': 'beginner',
   'calibration': 'pro', 'stop-signal': 'pro', 'reaction-gate': 'beginner', 'one-back': 'beginner',
@@ -148,6 +149,7 @@ const gamesCatalog = [
   { id: 'iowa-gambling', code: 'IGT', title: 'Iowa Gambling Task', wing: 'train', category: 'memory-focus', domain: 'Risk learning', age: '18+', desc: 'Draw from four decks. Some pay now and punish later — learn which to trust.', paper: 'Bechara 1994', tags: ['Risk', 'Somatic markers', 'Decision'], renderer: renderIowaGambling },
   { id: 'cog-reflection', code: 'CRT', title: 'Cognitive Reflection', wing: 'train', category: 'memory-focus', domain: 'System 1 override', age: 'Teen+', desc: 'Solve three short questions. The first answer that pops up is usually wrong.', paper: 'Frederick 2005', tags: ['Reflection', 'System 1/2', 'Bias'], renderer: renderCognitiveReflection },
   { id: 'raven-matrices', code: 'RPM', title: "Raven's Matrices", wing: 'train', category: 'memory-focus', domain: 'Fluid intelligence', age: 'Teen+', desc: 'One cell is missing from a 3-by-3 grid. Pick the piece that finishes the pattern.', paper: 'Raven 1936', tags: ['Fluid gF', 'Pattern', 'Reasoning'], renderer: renderRavenMatrices },
+  { id: 'gentle-practice', code: 'GEN', title: 'Gentle Practice', wing: 'train', category: 'memory-focus', domain: 'After a stroke', age: 'All', desc: 'Tap, find, read and remember with big buttons. For people recovering from a stroke.', tags: ['Memory', 'Reading', 'Attention'], onRequest: true, renderer: renderGentlePractice },
   { id: 'sternberg', code: 'STM', title: 'Sternberg Memory Scan', wing: 'train', category: 'memory-focus', domain: 'Memory scanning', age: 'Teen+', desc: 'Remember a few letters, then tap YES or NO if a letter was in that list.', paper: 'Sternberg 1966', tags: ['Working memory', 'Scanning', 'Probe'], renderer: renderSternberg },
   { id: 'number-sense', code: 'ANS', title: 'Number Sense (ANS)', wing: 'train', category: 'memory-focus', domain: 'Approximate number', age: 'All', desc: 'Tap the side with more dots. Glance — do not count.', paper: 'Halberda 2008', tags: ['Number sense', 'Estimation', 'Ratio'], renderer: renderNumberSense },
   { id: 'wcst', code: 'WST', title: "Card Sorting (WCST)", wing: 'train', category: 'memory-focus', domain: 'Set shifting', age: 'Teen+', desc: 'Match by colour, shape, or number. Use feedback to find the hidden rule.', paper: 'Berg 1948', tags: ['Set shifting', 'Flexibility'], renderer: renderWCST },
@@ -372,8 +374,10 @@ class NgsApp {
   }
 
   discoveryPick(mode) {
-    const visible = this.filteredGames().filter(game => game.wing !== 'meta');
-    const fallback = gamesCatalog.filter(game => game.wing !== 'meta');
+    // onRequest: the practice room is chosen, never dealt by chance.
+    const offered = game => game.wing !== 'meta' && !game.onRequest;
+    const visible = this.filteredGames().filter(offered);
+    const fallback = gamesCatalog.filter(offered);
     const pool = visible.length ? visible : fallback;
     const played = new Set(AnalyticsService.getLog().map(entry => entry.gameId));
     if (mode === 'quick') {
@@ -506,6 +510,7 @@ class NgsApp {
 
     const feat = el.querySelector('.attract-feature');
     if (feat) feat.onclick = () => this.launchGame(feat.dataset.game);
+    document.querySelector('.attract-gentle').onclick = () => this.launchGame('gentle-practice');
     const contBtn = el.querySelector('.attract-continue');
     if (contBtn) contBtn.onclick = () => this.launchGame(contBtn.dataset.game);
     el.querySelectorAll('[data-discovery]').forEach(button => {
@@ -723,7 +728,8 @@ class NgsApp {
       if (closed || this._openGameId !== game.id) return;
       closed = true;
       const durationMs = startedAt ? Date.now() - startedAt : 0;
-      if (didStart) {
+      // The practice room promises that nobody sees a visit, so none is logged.
+      if (didStart && !game.onRequest) {
         try { AnalyticsService.log(game.id, game.category, sessionScore, durationMs); } catch (e) { /* ignore */ }
       }
       if (this._stageObserver) { this._stageObserver.disconnect(); this._stageObserver = null; }
@@ -781,7 +787,7 @@ class NgsApp {
     }
 
     const renderBriefing = () => {
-      const preview = previewHtmlFor(game, { still: true });
+      const preview = previewHtmlFor(game);
       const isTool = game.id === 'rom-loader' || game.id === 'ai-sandbox';
       container.innerHTML = `
         <div class="game-session-shell route-${game.wing} briefing-shell">
@@ -794,12 +800,11 @@ class NgsApp {
               </div>
             </header>
             <p class="cart-first-move">${game.desc}</p>
-            ${isMarch ? preview : ''}
+            ${preview}
             <div class="march-actions">
               <button class="briefing-play" type="button">${isMarch ? 'Start 20 prompts' : isTool ? 'Open tool' : 'Start game'}</button>
               <button class="briefing-return" type="button">Back to arcade</button>
             </div>
-            ${isMarch ? '' : `<details class="cart-preview"><summary>See game preview</summary>${preview}</details>`}
             <details class="cart-note"><summary>${isTool ? 'About this tool' : 'What this practises'}</summary>
               <p class="cart-practice">${guide.practice}</p>
               <p>${guide.why}</p>
@@ -825,6 +830,7 @@ class NgsApp {
             <details>
               <summary>How to play</summary>
               <div>
+                ${previewHtmlFor(game)}
                 <b>${guide.label}${isMarch ? ' · Paused' : ''}</b>
                 <p>${game.desc}</p>
                 <p>${guide.practice}</p>
@@ -883,8 +889,9 @@ class NgsApp {
     };
 
     // First open shows the briefing. After starting once, later opens
-    // go straight in. "How to play" still holds the full note.
-    if (this.knowsGame(game.id)) enterPlay();
+    // go straight in. "How to play" still holds the picture and the full note.
+    // The practice room opens on its own menu, in the reader's language.
+    if (this.knowsGame(game.id) || game.id === 'gentle-practice') enterPlay();
     else renderBriefing();
   }
 

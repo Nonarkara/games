@@ -1,84 +1,52 @@
 /**
- * Preview coverage guard.
+ * How-to picture guard.
  *
- * Why this test exists: previewHtmlFor() falls back to a generic
- * "▶ PLAY / +10" tile for any cartridge missing from its MAP. That fallback
- * is silent — the cart renders, the briefing looks complete, and the player
- * is shown a picture that teaches them nothing about the actual game. Six
- * cartridges shipped exactly that way before this file existed (the Mind Gym
- * six: verbal-fluency, digit-symbol, reversi, dots-boxes, flood-it,
- * peg-solitaire).
+ * Before v1.5.0 fourteen party games shared one drawing of a playing card,
+ * several pictures were blank frames, and all of them sat behind a "See game
+ * preview" link. The old guard passed the whole time: it asked whether a
+ * picture existed, not whether it belonged to the game.
  *
- * The rule being protected: every cartridge in gamesCatalog must have an
- * explicit preview, OR be on the small allowlist of surfaces that legitimately
- * do not need one.
- *
- * The self-test at the bottom removes an entry from the map and requires this
- * file to fail. A check that cannot fail is decoration.
+ * Now: every game has two panels, both drawn, both captioned in a few words,
+ * and no two games share a picture. The mutations at the bottom prove it bites.
  */
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { previewTypeFor, previewHtmlFor } from './gamePreviews.js';
+import { PREVIEW_MAP, previewHtmlFor } from './gamePreviews.js';
 
 const appSource = readFileSync(new URL('./app.js', import.meta.url), 'utf8');
-const previewSource = readFileSync(new URL('./gamePreviews.js', import.meta.url), 'utf8');
+const ids = appSource.split('const gamesCatalog = [')[1].split('\n];')[0]
+  .split('\n').filter(line => /^\s*\{\s*id:/.test(line)).map(line => line.match(/id: '([^']+)'/)[1]);
+assert.ok(ids.length > 100, `expected the full catalog, parsed ${ids.length}`);
 
-const catalog = appSource
-  .split('const gamesCatalog = [')[1]
-  .split('\n];')[0]
-  .split('\n')
-  .filter(line => /^\s*\{\s*id:/.test(line))
-  .map(line => {
-    const pick = key => (line.match(new RegExp(`${key}: ['"]([^'"]+)['"]`)) || [])[1] || '';
-    return { id: pick('id'), title: pick('title') };
-  });
-
-assert.ok(catalog.length > 100, `expected the full catalog, parsed ${catalog.length}`);
-
-/* 1. Every cartridge resolves to a real scene, never the generic fallback. */
-const generic = catalog.filter(g => previewTypeFor(g.id) === 'generic');
-assert.deepEqual(
-  generic.map(g => g.id), [],
-  `these cartridges show the generic PLAY tile instead of their own scene: ${generic.map(g => g.id).join(', ')}`
-);
-
-/* 2. The map must not carry entries for carts that no longer exist. */
-const mappedIds = new Set(
-  [...previewSource.split('const MAP = {')[1].split('\n};')[0].matchAll(/'([a-z0-9-]+)':/g)].map(m => m[1])
-);
-const catalogIds = new Set(catalog.map(g => g.id));
-const orphans = [...mappedIds].filter(id => !catalogIds.has(id));
-assert.deepEqual(orphans, [], `preview map has entries for carts not in the catalog: ${orphans.join(', ')}`);
-
-/* 3. Every declared scene type actually exists in the scenes object. A typo'd
- *    type name would render an empty frame with no error. */
-const declared = new Set(
-  [...previewSource.split('const MAP = {')[1].split('\n};')[0].matchAll(/:\s*'([a-z0-9]+)'/g)].map(m => m[1])
-);
-const defined = new Set(
-  [...previewSource.split('const scenes = {')[1].split('\n  };')[0].matchAll(/^\s{4}([a-z0-9]+):/gm)].map(m => m[1])
-);
-const undefinedTypes = [...declared].filter(t => !defined.has(t));
-assert.deepEqual(undefinedTypes, [], `preview map names scenes that do not exist: ${undefinedTypes.join(', ')}`);
-
-/* 4. Rendered output must be non-empty and carry the caption that teaches. */
-for (const game of catalog) {
-  const html = previewHtmlFor(game);
-  assert.ok(html && html.length > 80, `${game.id} renders an empty preview`);
-  assert.ok(/class="pv-cap"|<figcaption>/.test(html), `${game.id} preview has no caption line`);
-}
-assert.match(previewHtmlFor('color-march-pro'), /spells BLUE in red ink, choose <strong>BLUE<\/strong>/);
-
-/* 5. Self-test — mutation check. Drop a real cartridge from the map and this
- *    file must go red. If it stays green the guard above is not a guard. */
-{
-  const mutated = previewSource.replace(/^\s*'chess':\s*'chess',?\s*$/m, '');
-  assert.notEqual(mutated, previewSource, 'self-test failed to remove the chess entry — pattern drifted');
-  const mutatedIds = new Set(
-    [...mutated.split('const MAP = {')[1].split('\n};')[0].matchAll(/'([a-z0-9-]+)':/g)].map(m => m[1])
-  );
-  const wouldFail = catalog.map(g => g.id).filter(id => !mutatedIds.has(id));
-  assert.ok(wouldFail.length > 0, 'a missing map entry must be detectable');
+function faults(map) {
+  const out = [], pictures = new Map();
+  for (const id of ids) {
+    const guide = map[id];
+    if (!guide) { out.push(`${id}: no picture`); continue; }
+    if (guide.length !== 2) out.push(`${id}: needs two panels, see then do`);
+    for (const [art, words] of guide) {
+      if ((art.match(/<(rect|circle|path|text|ellipse)/g) || []).length < 1) out.push(`${id}: a blank panel`);
+      if (/undefined|NaN|\[object/.test(art)) out.push(`${id}: a broken drawing`);
+      if (!words || words.length > 32 || words.split(' ').length > 8) out.push(`${id}: caption must be a few words: "${words}"`);
+      for (const [, size] of art.matchAll(/font-size="([\d.]+)"/g)) if (+size < 9.5) out.push(`${id}: lettering too small to read (${size})`);
+    }
+    const picture = guide.map(([art]) => art).join('|');
+    if (pictures.has(picture)) out.push(`${id}: same picture as ${pictures.get(picture)}`);
+    pictures.set(picture, id);
+  }
+  for (const id of Object.keys(map)) if (!ids.includes(id)) out.push(`${id}: a picture for no game`);
+  return out;
 }
 
-console.log(`previews: ${catalog.length} cartridges, every one with its own scene and caption`);
+assert.deepEqual(faults(PREVIEW_MAP), []);
+assert.match(previewHtmlFor({ id: 'chess', title: 'Chess' }), /^<ol class="howto" aria-label="How to play Chess">(<li><svg .*?<\/svg><p>[^<]+<\/p><\/li>){2}<\/ol>$/s);
+assert.match(appSource, /\$\{preview\}\n\s*<div class="march-actions">/, 'the picture stands open above Start');
+assert.equal(appSource.match(/previewHtmlFor\(game\)/g).length, 2, 'the picture is on the start screen and in How to play');
+
+const broken = change => { const map = structuredClone(PREVIEW_MAP); change(map); return faults(map).length; };
+assert.ok(broken(m => { delete m.chess; }), 'a missing picture must fail');
+assert.ok(broken(m => { m.chess = m.checkers; }), 'a borrowed picture must fail');
+assert.ok(broken(m => { m.chess[1][0] = ''; }), 'a blank panel must fail');
+assert.ok(broken(m => { m.chess[1][1] = ''; }), 'a panel without words must fail');
+
+console.log(`how-to pictures: ${ids.length} games, each with its own two panels`);

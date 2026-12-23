@@ -84,6 +84,7 @@ export const GAME_MAX = Object.freeze({
   'arcade-breakout': 99999,
   'arcade-pong': 21,
   'rom-loader': 1,
+  'gentle-practice': 1, // keeps no score; the id only has to be known
   'ai-sandbox': 99999,
   'warehouse-push': 600,
 

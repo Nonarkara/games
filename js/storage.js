@@ -83,6 +83,7 @@ const defaultData = {
     'monty-hall': 0,
     'cog-reflection': 0,
     'raven-matrices': 0,
+    'gentle-practice': 0,
     'sternberg': 0,
     'number-sense': 0,
     'wcst': 0,

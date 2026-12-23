@@ -48,7 +48,7 @@ export const DAILY_COUNT = 5;
  * of default that is nobody's friend.
  */
 export function dailyFive(catalog, day = dayNumber(), count = DAILY_COUNT) {
-  const pool = catalog.filter(g => g.wing !== 'meta' && g.age !== '18+');
+  const pool = catalog.filter(g => g.wing !== 'meta' && g.age !== '18+' && !g.onRequest);
   if (!pool.length) return [];
 
   // Rank every cart by a per-day hash of its id, so the order is stable for

@@ -47,7 +47,7 @@ export function moodById(id) {
 /** Every playable cartridge that fits the mood. */
 export function gamesForMood(mood, catalog) {
   if (!mood) return [];
-  return catalog.filter(g => g.wing !== 'meta' && mood.match(g));
+  return catalog.filter(g => g.wing !== 'meta' && !g.onRequest && mood.match(g));
 }
 
 /** Every mood a single cartridge fits (search haystack + card badges). */

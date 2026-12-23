@@ -149,6 +149,9 @@ const total = rows.length;
 // ── Claims that are true but are not about the floor's inventory ─────────────
 // Each needs a reason. Adding an entry is a decision to review, not a silencer.
 const ALLOWLIST = [
+  // Dated reports state the floor as it stood that day.
+  { file: 'docs/AUDIT-2026-12-22.md', phrase: '108 games' },
+  { file: 'docs/MSH-NEW-GAMES-2026-11-06.md', phrase: '108 carts' },
 ];
 
 // ── Scan ─────────────────────────────────────────────────────────────────────

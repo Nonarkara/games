@@ -121,15 +121,17 @@ done < <(grep -rnE "linear-gradient" css/ js/ 2>/dev/null | grep -v "node_module
 
 # 6. Rounded font tokens
 # The floor uses Jost + JetBrains Mono. Flag any new font-family
-# added that isn't on the approved list.
-APPROVED_FONTS=("Jost" "JetBrains Mono" "Fira Code" "Helvetica Neue" "Helvetica" "Arial" "sans-serif" "Georgia" "monospace" "Courier New" "Times New Roman")
+# added that isn't on the approved list. IBM Plex Sans Thai is the house Thai
+# face (never looped); PingFang SC heads the Chinese stack in gentle.css.
+# "inherit" brings in no new face.
+APPROVED_FONTS=("Jost" "JetBrains Mono" "IBM Plex Sans Thai" "PingFang SC" "inherit" "Fira Code" "Helvetica Neue" "Helvetica" "Arial" "sans-serif" "Georgia" "monospace" "Courier New" "Times New Roman")
 while IFS= read -r match; do
   [ -z "$match" ] && continue
   file=$(echo "$match" | cut -d: -f1)
   line=$(echo "$match" | cut -d: -f2)
   snippet=$(echo "$match" | cut -d: -f3-)
   # Extract the font name
-  font=$(echo "$snippet" | grep -oE "font-family:[[:space:]]*['\"]?[^,'\";]+" | sed 's/font-family:[[:space:]]*//' | sed "s/['\"]//g" | head -1)
+  font=$(echo "$snippet" | grep -oE "font-family:[[:space:]]*['\"]?[^,'\";]+" | sed 's/font-family:[[:space:]]*//' | sed "s/['\"]//g; s/ *!important//" | head -1)
   ok=false
   for approved in "${APPROVED_FONTS[@]}"; do
     if [ "$font" = "$approved" ]; then ok=true; break; fi

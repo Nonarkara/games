@@ -537,6 +537,22 @@ export const SPRITES = {
     '..--------..'
   ],
 
+  // An open hand. Nothing to beat, nothing to lose.
+  'gentle-practice': [
+    '....##......',
+    '..#.##.#....',
+    '.##.##.##...',
+    '.##.##.##...',
+    '.##.##.##.#.',
+    '.##.##.####.',
+    '.#########..',
+    '.#########..',
+    '.#########..',
+    '..#######...',
+    '..++++++....',
+    '..++++++....'
+  ],
+
   // A magnifier scanning the row for something you saw once.
   'sternberg': [
     '.##.##.##.##',
