@@ -133,6 +133,7 @@
   .cabinet-wings { padding: 0 4px; }
   .cabinet-wing { padding-inline: 8px; gap: 4px; }
   .select-block-header--quiet { display: none; }
+  .is-searching .bento { display: none; }
 }
 /* Short laptops */
 @media (min-width: 761px) and (max-height: 800px) {

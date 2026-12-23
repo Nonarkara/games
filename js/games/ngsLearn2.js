@@ -29,8 +29,8 @@ function shuffle(a) {
  * Duplicate handling is the two-pass algorithm: exact matches are claimed
  * first, so a second 'E' only goes amber if an unclaimed 'E' remains.
  * ======================================================================== */
-const WORD_ANSWERS = [
-  'ARCADE','BRAIN','CHESS','CRANE','DRIFT','FLUTE','GHOST','GLIDE','HONEY','IVORY',
+export const WORD_ANSWERS = [
+  'BRAIN','CHESS','CRANE','DRIFT','FLUTE','GHOST','GLIDE','HONEY','IVORY',
   'JOLLY','KNIFE','LEMON','LUCID','MANGO','MEDAL','NOBLE','OCEAN','PIXEL','PRISM',
   'QUIET','RIVER','ROBOT','SHARP','SOLAR','SPINE','STORM','TIGER','TOKEN','TRACE',
   'ULTRA','VIVID','WHALE','WOVEN','YACHT','ZEBRA','AMBER','BLAZE','CIVIC','DELTA'
@@ -172,29 +172,29 @@ export function renderWordGuess(container, onClose) {
 
 /* ===========================================================================
  * 2. MATE IN ONE — find the move that ends it
- * Real positions, verified by hand. Click the piece, then its square.
+ * Legal positions with exactly one mating move each, checked in
+ * audit-nz.test.mjs. Click the piece, then its square.
  * This is a puzzle book, not an engine: it knows the answer, not the rules.
  * ======================================================================== */
-const MATE_PUZZLES = [
+export const MATE_PUZZLES = [
   {
     name: 'Back rank',
     // Rook swings to the eighth; the king's own pawns seal the escape.
-    pieces: { a1: '♖', g8: '♚', f7: '♟', g7: '♟', h7: '♟', h1: '♔' },
+    pieces: { a1: '♖', g8: '♚', f7: '♟︎', g7: '♟︎', h7: '♟︎', h1: '♔' },
     from: 'a1', to: 'a8',
     why: 'The pawns the king hid behind are now the walls of its cell — that is why it is called a back-rank mate.'
   },
   {
     name: 'Queen to the corner',
-    pieces: { a1: '♕', b7: '♖', h8: '♚', h1: '♔' },
-    from: 'a1', to: 'a8',
+    pieces: { a2: '♕', b7: '♖', h8: '♚', h1: '♔' },
+    from: 'a2', to: 'a8',
     why: 'The queen takes the eighth rank while the rook on b7 already owns the seventh. No flight square left.'
   },
   {
     name: 'Smothered',
-    pieces: { f7: '♘', h8: '♚', g8: '♜', g7: '♟', h7: '♟', h1: '♔' },
-    from: 'f7', to: 'f7',
-    why: 'Philidor\'s smothered mate: the king is buried by its own rook and pawns, and only a knight can reach past them.',
-    already: true
+    pieces: { g5: '♘', h8: '♚', g8: '♜', g7: '♟︎', h7: '♟︎', h1: '♔' },
+    from: 'g5', to: 'f7',
+    why: 'Philidor\'s smothered mate: the king is buried by its own rook and pawns, and only a knight can reach past them.'
   },
   {
     name: 'Ladder',
@@ -204,15 +204,15 @@ const MATE_PUZZLES = [
   },
   {
     name: 'Queen and bishop',
-    pieces: { h5: '♕', b1: '♗', h8: '♚', h1: '♔' },
-    from: 'h5', to: 'h7',
-    why: 'The queen lands next to the king because the bishop on b1 defends her all the way down the long diagonal.'
+    pieces: { d3: '♕', b1: '♗', g8: '♚', f8: '♜', f7: '♟︎', g7: '♟︎', h1: '♔' },
+    from: 'd3', to: 'h7',
+    why: 'The queen lands next to the king because the bishop on b1 defends her all the way down the diagonal.'
   },
   {
     name: 'Anastasia',
-    pieces: { e7: '♖', h8: '♚', g7: '♟', h7: '♟', h1: '♔', g5: '♘' },
-    from: 'e7', to: 'h7',
-    why: 'The rook takes h7 with check; the knight on g5 guards h7 against the recapture, g7 blocks its own king — Anastasia\'s mate, named for a 1803 novel.'
+    pieces: { d3: '♖', e7: '♘', h7: '♚', g7: '♟︎', f8: '♜', g1: '♔' },
+    from: 'd3', to: 'h3',
+    why: 'The rook checks down the open file. The knight on e7 covers g8 and g6, and the king\'s own pawn blocks g7. This is Anastasia\'s mate, named for an 1803 novel.'
   }
 ];
 
@@ -221,7 +221,7 @@ export function renderMateInOne(container, onClose) {
 
   function start() {
     const puzzles = shuffle(MATE_PUZZLES);
-    let i = 0, solved = 0, tries = 0, sel = null, feedback = '';
+    let i = 0, solved = 0, tries = 0, sel = null, feedback = '', locked = false;
 
     const FILES = 'abcdefgh', RANKS = '87654321';
 
@@ -229,9 +229,9 @@ export function renderMateInOne(container, onClose) {
       const p = puzzles[i];
       container.innerHTML = `
         <div class="${FRAME}">
-          ${head('MATE IN ONE', 'White to move and mate · click the piece, then its square')}
+          ${head('MATE IN ONE', 'White to move and mate · tap the piece, then its square')}
           <div class="stage-line text-center mb-3">
-            White plays and mates immediately. ${p.already ? 'This one is already on the board — find the piece that delivers it and click it twice.' : 'Find the single move that ends the game.'}
+            White plays and mates immediately. Find the single move that ends the game.
           </div>
           <div class="flex justify-between items-center stage-hud">
             <div>PUZZLE <span class="text-white text-base">${i + 1}</span> / ${puzzles.length}</div>
@@ -243,26 +243,31 @@ export function renderMateInOne(container, onClose) {
               const sq = fl + rk;
               const light = (ri + fi) % 2 === 0;
               const isSel = sel === sq;
-              return `<button class="mio-sq aspect-square flex items-center justify-center" data-sq="${sq}"
-                style="border:0;background:${isSel ? '#3fb950' : light ? '#2a3444' : '#161d2b'};font-size:22px;line-height:1;color:#e6edf3">${p.pieces[sq] || ''}</button>`;
+              const glyph = p.pieces[sq] || '';
+              const white = '♔♕♖♗♘♙'.indexOf(glyph[0] || '-');
+              // Same solid pieces and board colours as Chess, so the two sides differ.
+              return `<button class="mio-sq chess-sq ${light ? 'is-light' : 'is-dark'}${isSel ? ' is-sel' : ''}" data-sq="${sq}" aria-label="${sq} ${glyph}">
+                ${glyph ? `<span class="chess-piece ${white >= 0 ? 'is-white' : 'is-black'}">${white >= 0 ? '♚♛♜♝♞♟︎'[white] + '\uFE0E' : glyph}</span>` : ''}</button>`;
             }).join('')).join('')}
           </div>
-          <p class="text-center stage-line mt-3">${sel ? `Selected ${sel.toUpperCase()} — now click the destination` : 'Click the piece that mates'}</p>
+          <p class="text-center stage-line mt-3">${sel ? `Selected ${sel.toUpperCase()} — now tap the destination` : 'Tap the piece that mates'}</p>
         </div>`;
       container.querySelector('#close-game-btn').onclick = onClose;
       container.querySelectorAll('.mio-sq').forEach(b => { b.onclick = () => tap(b.dataset.sq); });
     }
 
     function tap(sq) {
+      if (locked) return; // solved: wait for the next puzzle
       const p = puzzles[i];
       if (!sel) {
-        if (!p.pieces[sq]) return;
+        if (!'♔♕♖♗♘♙'.includes(p.pieces[sq]?.[0] || '-')) return; // White moves
         sel = sq; feedback = ''; return render();
       }
       const correct = sel === p.from && sq === p.to;
       tries++;
       if (correct) {
         solved++;
+        locked = true;
         soundFx.playCoin();
         feedback = 'MATE';
         sel = null;
@@ -291,7 +296,7 @@ export function renderMateInOne(container, onClose) {
       wrap.querySelector('#mio-next').onclick = () => {
         i++;
         if (i >= puzzles.length) return end();
-        sel = null; feedback = ''; render();
+        sel = null; feedback = ''; locked = false; render();
       };
     }
 
@@ -382,7 +387,7 @@ export function renderEarTrainer(container, onClose) {
             <div>CORRECT <span class="text-amber-400 text-base">${correct}</span></div>
           </div>
           <div class="text-center mb-4">
-            <button id="et-play" class="px-8 py-4 font-black text-sm tracking-widest" style="background:#f59e0b;color:#1a1206;border:0">▶ PLAY AGAIN</button>
+            <button id="et-play" class="px-8 py-4 font-black text-sm tracking-widest" style="background:#f59e0b;color:#1a1206;border:0">▶︎ PLAY AGAIN</button>
           </div>
           ${state ? `<div class="p-3 mb-3 text-center text-xs font-black tracking-widest"
              style="border:1px solid ${state === 'right' ? '#3fb950' : '#f85149'};background:${state === 'right' ? 'rgba(63,185,80,0.12)' : 'rgba(248,81,73,0.12)'};color:${state === 'right' ? '#3fb950' : '#f85149'}">
@@ -495,7 +500,7 @@ export function renderMorseCode(container, onClose) {
             <div>CORRECT <span class="text-amber-400 text-base">${correct}</span></div>
           </div>
           <div class="text-center mb-3">
-            <button id="mc-play" class="px-8 py-4 font-black text-sm tracking-widest" style="background:#f59e0b;color:#1a1206;border:0">▶ REPLAY</button>
+            <button id="mc-play" class="px-8 py-4 font-black text-sm tracking-widest" style="background:#f59e0b;color:#1a1206;border:0">▶︎ REPLAY</button>
           </div>
           <div class="text-center text-3xl tracking-[0.4em] mb-3" style="color:${state ? '#e6edf3' : 'transparent'};min-height:40px">
             ${state ? MORSE[letter].replace(/\./g, '·').replace(/-/g, '—') : '·'}

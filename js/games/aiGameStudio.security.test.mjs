@@ -20,3 +20,7 @@ container.querySelector('#ai-stop-btn').onclick();
 assert.ok(!container.innerHTML.includes('<img'), 'redesign must never insert user HTML');
 assert.ok(container.innerHTML.includes('&lt;img'), 'custom text must survive as escaped text');
 console.log('Game builder: hostile custom values remain text on redesign');
+
+const { parseIdea } = await import('./aiGameStudio.js');
+assert.deepEqual(parseIdea('A brave knight dodging falling meteors for gold.'), { player: 'KNIGHT', obs: 'METEORS', item: 'GOLD' });
+assert.equal(parseIdea('hello'), null);

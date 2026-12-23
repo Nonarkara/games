@@ -328,6 +328,8 @@ export function renderSixChambers(container, onClose) {
     const lines = [];
     if (eachRate !== null) lines.push(`Spin each pull: ${modes.each.right}/${modes.each.n} right (${eachRate}%) — the chance never moved, so a safe pull told you nothing about the next one.`);
     if (neverRate !== null) lines.push(`No spin: ${modes.never.right}/${modes.never.n} right (${neverRate}%) — the chance climbed on every safe pull, and the climb is the whole point.`);
+    // The last pull is only ever seen here: the board is gone by now.
+    if (!run.stopped) lines.unshift(feedback);
     const message = lines.join(' ')
       || 'A rubber toy cylinder. Nothing fires — the training is the arithmetic.';
     showResult({

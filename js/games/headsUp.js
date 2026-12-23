@@ -216,6 +216,15 @@ export function renderHeadsUp(container, onClose) {
     let secondsLeft = ROUND_SECONDS;
     let timerId = null;
     const state = { remaining: [], reshuffles: 0 };
+    let lastTap = -Infinity;
+
+    /** The second half of a double tap must not score a word nobody has seen. */
+    function doubleTap() {
+      const now = performance.now();
+      if (now - lastTap < 400) return true;
+      lastTap = now;
+      return false;
+    }
 
     function startRound(cat) {
       category = cat;
@@ -254,6 +263,7 @@ export function renderHeadsUp(container, onClose) {
     }
 
     function gotIt() {
+      if (doubleTap()) return;
       correct++;
       word = pickWord(state, category);
       soundFx.playCoin();
@@ -261,6 +271,7 @@ export function renderHeadsUp(container, onClose) {
     }
 
     function passWord() {
+      if (doubleTap()) return;
       passed++;
       word = pickWord(state, category);
       soundFx.playClick();

@@ -11,6 +11,7 @@
  */
 import { soundFx } from '../audio.js';
 import { showResult } from '../ui.js';
+import { shuffle } from './nineties.js';
 
 const FRAME = 'stage-root relative text-white max-w-xl mx-auto font-mono-hud';
 
@@ -44,22 +45,22 @@ export function wcstBucketFor(card, rule) {
 
 function drawWCSTCard(svg, card, ox, oy, size = 60) {
   const colorMap = { red: '#ef4444', green: '#22c55e', blue: '#3b82f6' };
-  const cx = ox + size / 2;
-  const cy = oy + size / 2;
   const r = 7;
+  const left = ox + (size - card.count * 17 + 3) / 2;
   for (let i = 0; i < card.count; i++) {
-    const x = ox + 6 + (i % 3) * (size / 3 - 2) + 5;
-    const y = oy + 6 + Math.floor(i / 3) * 18;
+    const x = left + i * 17;
+    const y = oy + size / 2 - r;
     if (card.shape === 'circle') {
       svg.insertAdjacentHTML('beforeend', `<circle cx="${x + r}" cy="${y + r}" r="${r}" fill="${colorMap[card.color]}" stroke="#fbbf24" stroke-width="1"/>`);
     } else if (card.shape === 'triangle') {
-      svg.insertAdjacentHTML('beforeend', `<polygon points="${x},${y + 16} ${x + r * 2},${y + 16} ${x + r},${y + 2}" fill="${colorMap[card.color]}" stroke="#fbbf24" stroke-width="1"/>`);
+      svg.insertAdjacentHTML('beforeend', `<polygon points="${x},${y + 13} ${x + r * 2},${y + 13} ${x + r},${y}" fill="${colorMap[card.color]}" stroke="#fbbf24" stroke-width="1"/>`);
     } else {
       const points = [];
-      for (let p = 0; p < 5; p++) {
-        const a = (Math.PI / 2) + (p * 2 * Math.PI) / 5;
-        const px = x + r + r * Math.cos(a);
-        const py = y + r + r * Math.sin(a);
+      for (let p = 0; p < 10; p++) {
+        const a = (p * Math.PI) / 5 - Math.PI / 2;
+        const reach = p % 2 ? r * 0.42 : r;
+        const px = x + r + reach * Math.cos(a);
+        const py = y + r + reach * Math.sin(a);
         points.push(`${px},${py}`);
       }
       svg.insertAdjacentHTML('beforeend', `<polygon points="${points.join(' ')}" fill="${colorMap[card.color]}" stroke="#fbbf24" stroke-width="1"/>`);
@@ -338,8 +339,8 @@ export function renderTowerOfLondon(container, onClose) {
  * ======================================================================== */
 
 const EYES_TRIALS = [
-  { eyes: '↗', word: 'PLAYFUL', options: ['PLAYFUL', 'SERIOUS', 'ANGRY', 'CONFUSED'] },
-  { eyes: '↘', word: 'UPSET', options: ['UPSET', 'EXCITED', 'CALM', 'CURIOUS'] },
+  { eyes: '↗︎', word: 'PLAYFUL', options: ['PLAYFUL', 'SERIOUS', 'ANGRY', 'CONFUSED'] },
+  { eyes: '↘︎', word: 'UPSET', options: ['UPSET', 'EXCITED', 'CALM', 'CURIOUS'] },
   { eyes: '←', word: 'INSISTENT', options: ['INSISTENT', 'BORED', 'SAD', 'DISTRACTED'] },
   { eyes: '→', word: 'PREOCCUPIED', options: ['PREOCCUPIED', 'HAPPY', 'AMUSED', 'CURIOUS'] },
   { eyes: '◠', word: 'REFLECTIVE', options: ['REFLECTIVE', 'EXCITED', 'ANGRY', 'DISTRACTED'] },
@@ -377,6 +378,13 @@ const EYE_POSES = {
   SUBMISSIVE:  { gL: [0, 1],  gR: [0, 1],  bL: -4, bR: -4, tL: 1,  tR: 1 }
 };
 
+/** What the drawing shows, without naming the expression: that is the question. */
+function describeEyes({ gL, gR, bL, bR }) {
+  const look = ([x, y]) => [['up', '', 'down'][y + 1], ['left', '', 'right'][x + 1]].filter(Boolean).join(' and ') || 'straight ahead';
+  const brow = b => b < 0 ? 'raised' : b > 0 ? 'lowered' : 'level';
+  return `Drawn eyes. First eye looks ${look(gL)}, brow ${brow(bL)}. Second eye looks ${look(gR)}, brow ${brow(bR)}.`;
+}
+
 export function eyesMarkup(word) {
   const pose = EYE_POSES[word] || EYE_POSES.REFLECTIVE;
   const eye = (x, gaze, browDy, tilt) => {
@@ -389,7 +397,7 @@ export function eyesMarkup(word) {
       <rect x="${x}" y="14" width="28" height="16" fill="#f4efe4"/>
       <rect x="${px}" y="${py}" width="7" height="7" fill="#1a1208"/>`;
   };
-  return `<svg class="eyes-svg" viewBox="0 0 96 40" width="240" height="100" role="img" aria-label="Eyes looking ${String(word || '').toLowerCase()}" shape-rendering="crispEdges">
+  return `<svg class="eyes-svg" viewBox="0 0 96 40" width="240" height="100" role="img" aria-label="${describeEyes(pose)}" shape-rendering="crispEdges">
     ${eye(8, pose.gL, pose.bL, pose.tL)}
     ${eye(58, pose.gR, pose.bR, pose.tR)}
     <rect x="44" y="22" width="6" height="3" fill="#f59e0b"/>
@@ -399,7 +407,7 @@ export function eyesMarkup(word) {
 export function renderMindEyes(container, onClose) {
   start();
   function start() {
-    const trials = EYES_TRIALS.slice(0, 8).map(trial => prepareEyesTrial(trial));
+    const trials = shuffle(EYES_TRIALS).slice(0, 8).map(trial => prepareEyesTrial(trial));
     let trial = 0, correct = 0;
     let timer = null;
     function next() {

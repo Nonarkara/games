@@ -82,8 +82,8 @@ export const FLUENCY_SETS = [
   },
   {
     name: 'COUNTRIES',
-    words: ['thailand', 'laos', 'cambodia', 'vietnam', 'myanmar', 'burma', 'malaysia',
-      'singapore', 'indonesia', 'philippines', 'brunei', 'china', 'japan', 'korea', 'mongolia',
+    words: ['thailand', 'laos', 'cambodia', 'vietnam', 'myanmar', 'malaysia',
+      'singapore', 'indonesia', 'philippines', 'brunei', 'china', 'japan', 'mongolia',
       'india', 'pakistan', 'bangladesh', 'nepal', 'bhutan', 'srilanka', 'maldives',
       'afghanistan', 'iran', 'iraq', 'syria', 'lebanon', 'jordan', 'israel', 'palestine',
       'turkey', 'saudiarabia', 'yemen', 'oman', 'qatar', 'bahrain', 'kuwait', 'egypt', 'libya',
@@ -101,7 +101,15 @@ export const FLUENCY_SETS = [
       'jamaica', 'haiti', 'guatemala', 'belize', 'honduras', 'nicaragua', 'costarica',
       'panama', 'colombia', 'venezuela', 'guyana', 'suriname', 'ecuador', 'peru', 'bolivia',
       'brazil', 'paraguay', 'uruguay', 'argentina', 'chile', 'australia', 'newzealand',
-      'fiji', 'samoa', 'tonga', 'vanuatu', 'papuanewguinea', 'solomonislands', 'usa', 'america']
+      'fiji', 'samoa', 'tonga', 'vanuatu', 'papuanewguinea', 'solomonislands', 'usa',
+      'northkorea', 'southkorea', 'taiwan', 'timorleste', 'unitedarabemirates', 'cyprus',
+      'malta', 'luxembourg', 'monaco', 'andorra', 'liechtenstein', 'sanmarino', 'vaticancity',
+      'moldova', 'bosnia', 'montenegro', 'northmacedonia', 'kosovo', 'elsalvador',
+      'dominicanrepublic', 'dominica', 'bahamas', 'barbados', 'trinidad', 'grenada',
+      'saintlucia', 'madagascar', 'mauritius', 'mauritania', 'seychelles', 'comoros',
+      'capeverde', 'djibouti', 'southsudan', 'eswatini', 'burkinafaso', 'guineabissau',
+      'equatorialguinea', 'centralafricanrepublic', 'kiribati', 'nauru', 'palau', 'tuvalu',
+      'micronesia', 'marshallislands']
   },
   {
     name: 'THINGS IN A KITCHEN',
@@ -123,23 +131,26 @@ export function normalizeWord(raw) {
   return String(raw || '').toLowerCase().replace(/[^a-z]/g, '');
 }
 
+// Other names for an entry above, so one country cannot count twice.
+const FLUENCY_ALIASES = {
+  us: 'usa', america: 'usa', unitedstates: 'usa', unitedstatesofamerica: 'usa',
+  uk: 'britain', unitedkingdom: 'britain', greatbritain: 'britain',
+  korea: 'southkorea', burma: 'myanmar', uae: 'unitedarabemirates', macedonia: 'northmacedonia',
+  easttimor: 'timorleste', swaziland: 'eswatini', czechrepublic: 'czechia', holland: 'netherlands',
+  bosniaandherzegovina: 'bosnia', trinidadandtobago: 'trinidad', caboverde: 'capeverde', vatican: 'vaticancity'
+};
+
 /**
  * Judge one answer. 'short' under three letters, 'dup' already given,
  * 'unknown' not on this category's list, 'ok' counts.
  */
 export function checkFluency(set, raw, used = new Set()) {
   const word = normalizeWord(raw);
-  if (word.length < 3) return { verdict: 'short', word };
-  const singular = word.endsWith('s') ? word.slice(0, -1) : word;
-  const known = set.words.some(w => {
-    const n = normalizeWord(w);
-    return n === word || n === singular;
-  });
-  if (!known) return { verdict: 'unknown', word };
-  const key = set.words.find(w => {
-    const n = normalizeWord(w);
-    return n === word || n === singular;
-  });
+  // As typed, then the plurals: tigers, foxes, cherries, knives, wolves.
+  const forms = [word, FLUENCY_ALIASES[word], ...[[/s$/, ''], [/es$/, ''], [/ies$/, 'y'], [/ves$/, 'fe'], [/ves$/, 'f']]
+    .filter(([end]) => end.test(word)).map(([end, to]) => word.replace(end, to))];
+  const key = forms.map(form => set.words.find(w => normalizeWord(w) === form)).find(Boolean);
+  if (!key) return { verdict: word.length < 3 ? 'short' : 'unknown', word };
   if (used.has(key)) return { verdict: 'dup', word, key };
   return { verdict: 'ok', word, key };
 }
@@ -306,7 +317,7 @@ export function renderSymbolCoding(container, onClose) {
     };
 
     const answer = d => {
-      if (left <= 0) return;
+      if (!timer || left <= 0) return; // the key that starts the round is not an answer
       if (digitFor(key, current) === d) { correct++; okEl.innerText = correct; soundFx.playCoin?.(); }
       else { wrong++; noEl.innerText = wrong; soundFx.playHit?.(); }
       next();
@@ -467,11 +478,11 @@ export function renderReversi(container, onClose) {
     function draw() {
       const legal = new Set(turn === YOU && !busy ? reversiLegalMoves(board, YOU) : []);
       gridEl.innerHTML = board.map((v, i) => {
-        const disc = v === YOU ? '<span class="block w-full h-full" style="background:#f59e0b;border-radius:50%"></span>'
-          : v === CPU ? '<span class="block w-full h-full" style="background:#e6edf3;border-radius:50%"></span>'
+        const disc = v === YOU ? '<span class="block" style="position:absolute;inset:3px;background:#f59e0b;border-radius:50%"></span>'
+          : v === CPU ? '<span class="block" style="position:absolute;inset:3px;background:#e6edf3;border-radius:50%"></span>'
           : legal.has(i) ? '<span class="block w-2 h-2 m-auto" style="background:#f59e0b;border-radius:50%;opacity:.45"></span>'
           : '';
-        return `<button class="rv-cell aspect-square bg-zinc-950 flex items-center justify-center p-[3px]"
+        return `<button class="rv-cell aspect-square bg-zinc-950 flex items-center justify-center p-[3px]" style="position:relative"
           data-i="${i}" ${legal.has(i) ? '' : 'disabled'} aria-label="square ${i + 1}">${disc}</button>`;
       }).join('');
       gridEl.querySelectorAll('.rv-cell').forEach(c => {
@@ -594,6 +605,18 @@ export function pickDbEdge(drawn, size = DB_SIZE, rng = Math.random) {
   return pool[Math.floor(rng() * pool.length)];
 }
 
+/** The line nearest a tap, or null near the middle of a box where no line is meant. */
+export function nearestDbEdge(x, y, step, pad, size = DB_SIZE) {
+  const u = (x - pad) / step, v = (y - pad) / step;
+  const cell = n => Math.max(0, Math.min(size - 1, Math.floor(n)));
+  const c = cell(u), r = cell(v);
+  const [gap, edge] = [
+    [Math.abs(v - r), dbEdge('h', r, c)], [Math.abs(v - r - 1), dbEdge('h', r + 1, c)],
+    [Math.abs(u - c), dbEdge('v', r, c)], [Math.abs(u - c - 1), dbEdge('v', r, c + 1)]
+  ].sort((a, b) => a[0] - b[0])[0];
+  return gap > 0.42 ? null : edge;
+}
+
 export function renderDotsBoxes(container, onClose) {
   start();
   function start() {
@@ -614,7 +637,7 @@ export function renderDotsBoxes(container, onClose) {
           <div id="db-turn" class="text-white">YOUR LINE</div>
           <div>CPU <span id="db-cpu" class="text-white text-base">0</span></div>
         </div>
-        <div id="db-board" class="mx-auto" style="position:relative;width:268px;height:268px"></div>
+        <div id="db-board" class="mx-auto" style="position:relative;width:268px;height:268px;cursor:pointer"></div>
       </div>`;
 
     const boardEl = container.querySelector('#db-board');
@@ -622,6 +645,15 @@ export function renderDotsBoxes(container, onClose) {
     const cpuEl = container.querySelector('#db-cpu');
     const turnEl = container.querySelector('#db-turn');
     const STEP = 56, PAD = 22;
+
+    // The lines' boxes overlap at every corner, so a pointer goes to the
+    // nearest line instead. A key press on a focused line still names it.
+    boardEl.onclick = e => {
+      const line = e.target.closest('.db-e');
+      const box = boardEl.getBoundingClientRect();
+      const edge = line ? line.dataset.e : nearestDbEdge(e.clientX - box.left, e.clientY - box.top, STEP, PAD, size);
+      if (edge) move(edge);
+    };
 
     function draw() {
       const bits = [];
@@ -635,15 +667,15 @@ export function renderDotsBoxes(container, onClose) {
       }
       for (let r = 0; r <= size; r++) for (let c = 0; c < size; c++) {
         const e = dbEdge('h', r, c), on = drawn.has(e);
-        bits.push(`<button class="db-e" data-e="${e}" aria-label="line" ${on ? 'disabled' : ''}
-          style="position:absolute;left:${PAD + c * STEP}px;top:${PAD + r * STEP - 22}px;width:${STEP}px;height:44px;
+        bits.push(`<button class="db-e" data-e="${e}" aria-label="Horizontal line, row ${r + 1}, column ${c + 1}" ${on ? 'disabled' : ''}
+          style="pointer-events:none;position:absolute;left:${PAD + c * STEP}px;top:${PAD + r * STEP - 22}px;width:${STEP}px;height:44px;
           background:transparent;border:0;padding:0;cursor:${on ? 'default' : 'pointer'}">
           <span style="display:block;margin:21px 8px;height:2px;background:${on ? '#f59e0b' : 'rgba(245,158,11,.18)'}"></span></button>`);
       }
       for (let r = 0; r < size; r++) for (let c = 0; c <= size; c++) {
         const e = dbEdge('v', r, c), on = drawn.has(e);
-        bits.push(`<button class="db-e" data-e="${e}" aria-label="line" ${on ? 'disabled' : ''}
-          style="position:absolute;left:${PAD + c * STEP - 22}px;top:${PAD + r * STEP}px;width:44px;height:${STEP}px;
+        bits.push(`<button class="db-e" data-e="${e}" aria-label="Vertical line, row ${r + 1}, column ${c + 1}" ${on ? 'disabled' : ''}
+          style="pointer-events:none;position:absolute;left:${PAD + c * STEP - 22}px;top:${PAD + r * STEP}px;width:44px;height:${STEP}px;
           background:transparent;border:0;padding:0;cursor:${on ? 'default' : 'pointer'}">
           <span style="display:block;margin:8px 21px;width:2px;height:${STEP - 16}px;background:${on ? '#f59e0b' : 'rgba(245,158,11,.18)'}"></span></button>`);
       }
@@ -652,9 +684,6 @@ export function renderDotsBoxes(container, onClose) {
           width:6px;height:6px;background:#e6edf3;border-radius:50%"></span>`);
       }
       boardEl.innerHTML = bits.join('');
-      boardEl.querySelectorAll('.db-e').forEach(b => {
-        b.onclick = () => move(b.dataset.e);
-      });
       youEl.innerText = mine;
       cpuEl.innerText = theirs;
     }

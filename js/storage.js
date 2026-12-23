@@ -353,7 +353,7 @@ export class StorageService {
     );
     const data = this.getData();
     data.leaderboards = data.leaderboards || {};
-    const board = data.leaderboards[gameId] || [];
+    const board = sanitizeBoard(data.leaderboards[gameId]);
     board.push({ i: clean, s: score, d: new Date().toISOString().slice(0, 10) });
     board.sort((a, b) => b.s - a.s);
     data.leaderboards[gameId] = board.slice(0, 5);
@@ -402,14 +402,8 @@ export class StorageService {
         board = await this.fetchLeaderboardFromServer(gameId);
         rank = (board || []).findIndex(row => row.i === initials && row.s === score) + 1 || null;
       }
-      const rows = sanitizeBoard(board);
-      if (rows.length) {
-        const data = this.getData();
-        data.leaderboards = data.leaderboards || {};
-        data.leaderboards[gameId] = rows;
-        this.saveData(data);
-      }
-      return { ok: true, board: rows, rank };
+      // The global board is shown, never saved over this browser's own scores.
+      return { ok: true, board: sanitizeBoard(board), rank };
     } catch {
       return { ok: false, retryable: true };
     } finally {

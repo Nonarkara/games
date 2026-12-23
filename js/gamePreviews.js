@@ -153,7 +153,7 @@ export function previewHtmlFor(game, { still = false } = {}) {
       <p class="pv-cap">Ink vs word — tap the colour, not the letters</p>`,
     flanker: `
       <div class="pv-scene pv-flanker" aria-hidden="true">
-        <span>◀</span><span>◀</span><span class="pv-mid">▶</span><span>◀</span><span>◀</span>
+        <span>◀︎</span><span>◀︎</span><span class="pv-mid">▶︎</span><span>◀︎</span><span>◀︎</span>
         <i class="pv-focus"></i>
       </div>
       <p class="pv-cap">Middle arrow only — sides are noise</p>`,
@@ -265,7 +265,7 @@ export function previewHtmlFor(game, { still = false } = {}) {
       <p class="pv-cap">Draw a card — the table does the rest</p>`,
     generic: `
       <div class="pv-scene pv-generic" aria-hidden="true">
-        <span class="pv-play">▶</span><span>PLAY</span><span class="pv-score">+10</span>
+        <span class="pv-play">▶︎</span><span>PLAY</span><span class="pv-score">+10</span>
       </div>
       <p class="pv-cap">One short round — score, then beat it</p>`,
     // ── Mind Gym six. Each scene shows the actual move that scores. ────────
@@ -463,7 +463,7 @@ export function previewHtmlFor(game, { still = false } = {}) {
       <p class="pv-cap">Drop a file — header only, never plays</p>`,
     ai: `
       <div class="pv-scene pv-ai" aria-hidden="true">
-        <span>prompt</span><em>→</em><span class="pv-play">▶ PLAY</span>
+        <span>prompt</span><em>→</em><span class="pv-play">▶︎ PLAY</span>
       </div>
       <p class="pv-cap">Type a prompt — a tiny game appears to play</p>`,
     about: `

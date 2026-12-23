@@ -97,7 +97,12 @@ export function renderDualNBack(container, onClose) {
       cells.forEach(c => c.classList.remove('bg-amber-500'));
       cells[seq[t].pos].classList.add('bg-amber-500');
       letterEl.innerText = seq[t].let;
-      timer = setTimeout(step, MS);
+      // Dark for a moment, so the same square twice reads as two turns.
+      timer = setTimeout(() => {
+        cells[seq[t].pos].classList.remove('bg-amber-500');
+        letterEl.innerText = '\u00a0';
+        timer = setTimeout(step, 250);
+      }, MS - 250);
     }
 
     function end() {
@@ -942,8 +947,8 @@ export function renderFlanker(container, onClose) {
         </div>
         <div id="fk-stim" class="h-[120px] flex items-center justify-center text-5xl font-black tracking-[0.35em] text-amber-400 bg-zinc-950 border border-amber-500/40 mb-4">·</div>
         <div class="flex justify-center gap-3">
-          <button id="fk-left" class="axiom-dpad-btn px-8 py-4 text-xl">◀ LEFT</button>
-          <button id="fk-right" class="axiom-dpad-btn px-8 py-4 text-xl">RIGHT ▶</button>
+          <button id="fk-left" class="axiom-dpad-btn px-8 py-4 text-xl">◀︎ LEFT</button>
+          <button id="fk-right" class="axiom-dpad-btn px-8 py-4 text-xl">RIGHT ▶︎</button>
         </div>
       </div>
     `;
@@ -1191,6 +1196,7 @@ export function renderMemoryPalace(container, onClose) {
         if (step >= placed.length) {
           paintItems(false);
           status.textContent = 'Recall — walk the house';
+          placed.sort((a, b) => a.locus - b.locus); // house order, not the order shown
           askIndex = 0;
           timers.push(setTimeout(askNext, 500));
           return;

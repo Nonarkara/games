@@ -279,8 +279,8 @@ export function makeMove(board, move) {
   const piece = nb[fr][fc];
   nb[fr][fc] = null;
   if (move.enPassant) {
-    // The captured pawn sits on the destination square and is overwritten
-    // when we write the capturing piece below. No separate clear needed.
+    // The captured pawn stands beside the capturing one, not on the destination.
+    nb[fr][tc] = null;
   }
   if (move.castle) {
     const back = isWhite(piece) ? 7 : 0;
@@ -315,6 +315,34 @@ export function gameStatus(board, side, opts = {}) {
   const moves = generateMoves(board, side, opts);
   if (moves.length) return 'playing';
   return inCheck(board, side) ? 'checkmate' : 'stalemate';
+}
+
+/** Same position = same pieces, side to move, castling rights and usable en passant. */
+export function positionKey(board, side, opts = {}) {
+  const c = opts.castling;
+  const rights = c ? [c.w.kingside, c.w.queenside, c.b.kingside, c.b.queenside].map(Number).join('') : '';
+  const ep = opts.enPassantTarget && generateMoves(board, side, opts).some(m => m.enPassant) ? opts.enPassantTarget.join() : '';
+  return `${board.map(row => row.map(p => p || '.').join('')).join('/')} ${side} ${rights} ${ep}`;
+}
+
+/** Neither side can ever mate: bare kings, one minor piece, or bishops all on one colour. */
+export function insufficientMaterial(board) {
+  const minors = [];
+  for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
+    const t = pieceType(board[r][c]);
+    if (!t || t === 'k') continue;
+    if (t !== 'b' && t !== 'n') return false;
+    minors.push(t === 'n' ? 'n' : (r + c) % 2);
+  }
+  return minors.length <= 1 || (!minors.includes('n') && new Set(minors).size === 1);
+}
+
+/** Why the game is drawn, or null. `quietPlies` counts since the last capture or pawn move. */
+export function drawReason(board, quietPlies, repeats) {
+  if (insufficientMaterial(board)) return 'Neither side has enough pieces left to mate.';
+  if (repeats >= 3) return 'The same position came up three times.';
+  if (quietPlies >= 100) return 'Fifty moves passed without a capture or a pawn move.';
+  return null;
 }
 
 /** Material + positional evaluation. White-positive, black-negative. */
@@ -377,10 +405,10 @@ function alphabeta(board, depth, alpha, beta, maximizing) {
   }
 }
 
-/** Pick the AI's best move for `side` at given depth. Returns a move object. */
-export function bestMove(board, side, depth = 3) {
+/** Pick the AI's best move for `side` at given depth. `opts` lets it castle and take en passant. */
+export function bestMove(board, side, depth = 3, opts = {}) {
   _searchBoard = board;
-  const moves = orderMoves(generateMoves(board, side));
+  const moves = orderMoves(generateMoves(board, side, opts));
   if (!moves.length) return null;
   let best = null;
   if (side === 'w') {
@@ -401,7 +429,8 @@ export function bestMove(board, side, depth = 3) {
   return best;
 }
 
-const GLYPHS = { K:'♔', Q:'♕', R:'♖', B:'♗', N:'♘', P:'♙', k:'♚', q:'♛', r:'♜', b:'♝', n:'♞', p:'♟' };
+// The solid shapes for both sides: CSS colours them, and outlines vanish on a light square.
+const GLYPHS = { k:'♚', q:'♛', r:'♜', b:'♝', n:'♞', p:'♟︎' };
 
 /* ──────────────────────────────────────────────────────────────────────────
  * Renderer
@@ -416,12 +445,14 @@ export function renderChess(container, onClose) {
     let turn = WHITE;
     let selected = null;       // [r, c]
     let legalForSel = [];      // legal moves for selected
-    let status = 'playing';    // 'playing' | 'checkmate-w' | 'checkmate-b' | 'stalemate'
+    let status = 'playing';    // 'playing' | 'checkmate-w' | 'checkmate-b' | 'stalemate' | 'draw' | 'resigned'
+    let quietPlies = 0, drawnBy = null;
     let history = [];          // move log
     let thinking = false;
     let castling = { w: { kingside: true, queenside: true }, b: { kingside: true, queenside: true } };
     let enPassant = null;      // [r, c] of the square behind a double-step
     let capturesW = 0, capturesB = 0;
+    const seen = new Map([[positionKey(board, turn, opts()), 1]]);
 
     function opts() {
       return { castling, enPassantTarget: enPassant, inCheck: inCheck(board, turn) };
@@ -462,12 +493,18 @@ export function renderChess(container, onClose) {
       // Apply
       board = makeMove(board, m);
       history.push(m);
+      quietPlies = capture || pieceType(piece) === 'p' ? 0 : quietPlies + 1;
       // Next turn
       turn = turn === WHITE ? BLACK : WHITE;
       const st = gameStatus(board, turn, opts());
       if (st === 'checkmate') status = turn === WHITE ? 'checkmate-w' : 'checkmate-b';
       else if (st === 'stalemate') status = 'stalemate';
-      else status = 'playing';
+      else {
+        const key = positionKey(board, turn, opts());
+        seen.set(key, (seen.get(key) || 0) + 1);
+        drawnBy = drawReason(board, quietPlies, seen.get(key));
+        status = drawnBy ? 'draw' : 'playing';
+      }
       if (capture) soundFx.playHit();
       else soundFx.playClick();
       if (byAI) soundFx.playCoin();
@@ -510,7 +547,8 @@ export function renderChess(container, onClose) {
       thinking = true;
       render();
       setTimeout(() => {
-        const m = bestMove(board, BLACK, DEPTH);
+        if (status !== 'playing') return;
+        const m = bestMove(board, BLACK, DEPTH, opts());
         thinking = false;
         if (!m) { endGame(); return; }
         applyMove(m, true);
@@ -521,10 +559,10 @@ export function renderChess(container, onClose) {
 
     function endGame() {
       const playerWon = status === 'checkmate-b';
-      const drew = status === 'stalemate';
+      const drew = status === 'stalemate' || status === 'draw';
       const title = drew ? 'DRAW' : playerWon ? 'CHECKMATE — YOU WIN' : 'CHECKMATE — CPU WINS';
       const msg = drew
-        ? 'No legal moves remain. Stalemate — count it as a draw.'
+        ? drawnBy || 'No legal moves remain. Stalemate — count it as a draw.'
         : playerWon
           ? `You delivered mate in ${history.length} moves. The board held.`
           : `The CPU found mate in ${history.length} moves. Replay, swap sides, or change the opening.`;
@@ -565,7 +603,7 @@ export function renderChess(container, onClose) {
           const isLegal = legalSet.has(key);
           const isCheck = key === inCheckKey;
           const piece = board[r][c];
-          const glyph = piece ? GLYPHS[piece] : '';
+          const glyph = piece ? GLYPHS[piece.toLowerCase()] : '';
           const flags = [
             'chess-sq',
             dark ? 'is-dark' : 'is-light',
@@ -588,6 +626,7 @@ export function renderChess(container, onClose) {
         : status === 'checkmate-w' ? 'WHITE MATED'
         : status === 'checkmate-b' ? 'BLACK MATED'
         : status === 'stalemate' ? 'STALEMATE'
+        : status === 'draw' ? 'DRAW'
         : turn === WHITE ? 'YOUR MOVE' : 'BLACK TO MOVE';
 
       container.innerHTML = `
@@ -596,12 +635,22 @@ export function renderChess(container, onClose) {
             <p class="stage-line">Full rules. The computer looks ${DEPTH} moves ahead</p>
           </header>
           <div class="chess-meta">
-            <span>YOU (W)<b>${capturesB}</b></span>
+            <span>YOU (W)<b>${capturesW}</b></span>
             <span>MOVE ${moveCount}<b>${statusText}</b></span>
-            <span>CPU (B)<b>${capturesW}</b></span>
+            <span>CPU (B)<b>${capturesB}</b></span>
           </div>
           <div class="chess-board" role="grid">${cells.join('')}</div>
+          <div class="flex justify-center mt-3"><button data-act="resign" class="go-choice border border-red-500/40 text-red-400 text-xs font-bold">RESIGN</button></div>
         </div>`;
+      container.querySelector('[data-act="resign"]').onclick = () => {
+        if (status !== 'playing') return;
+        status = 'resigned';
+        showResult({
+          container, title: 'WHITE RESIGNS', message: 'You conceded the game.',
+          gameId: 'chess', score: 0, tone: 'over',
+          onRestart: () => start(), onClose
+        });
+      };
       container.querySelectorAll('button[data-sq]').forEach(btn => {
         btn.onclick = () => {
           const [r, c] = btn.dataset.sq.split(',').map(Number);

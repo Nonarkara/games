@@ -4,11 +4,11 @@
 # Usage:
 #   bash scripts/push.sh                    # push current branch
 #   bash scripts/push.sh --dry              # show what would be pushed
-#   bash scripts/push.sh --force            # force-push (dangerous, explicit)
+#   bash scripts/push.sh --allow-main       # allow pushing main itself
 #
 # What it does:
-#   1. Refuses to push if the working tree is dirty (unless --force)
-#   2. Refuses to push to main/master without --force
+#   1. Refuses to push if the working tree is dirty
+#   2. Refuses to push to main/master without --allow-main
 #   3. Shows the diff stat + commit list that will go up
 #   4. Confirms with the operator before pushing
 #   5. Pushes, fetches back, and reports the new remote HEAD
@@ -17,11 +17,11 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 DRY=false
-FORCE=false
+ALLOW_MAIN=false
 for arg in "$@"; do
   case "$arg" in
     --dry) DRY=true ;;
-    --force) FORCE=true ;;
+    --allow-main) ALLOW_MAIN=true ;;
     *) echo "unknown arg: $arg" >&2; exit 2 ;;
   esac
 done
@@ -30,9 +30,9 @@ BRANCH=$(git rev-parse --abbrev-ref HEAD)
 REMOTE=${REMOTE:-origin}
 REMOTE_BRANCH="${REMOTE}/${BRANCH}"
 
-# Refuse to push to main/master unless --force
-if [[ "$BRANCH" == "main" || "$BRANCH" == "master" ]] && ! $FORCE; then
-  echo "  ✗ refusing to push to '$BRANCH' without --force"
+# Refuse to push to main/master unless --allow-main
+if [[ "$BRANCH" == "main" || "$BRANCH" == "master" ]] && ! $ALLOW_MAIN; then
+  echo "  ✗ refusing to push to '$BRANCH' without --allow-main"
   exit 1
 fi
 
@@ -43,13 +43,9 @@ echo ""
 
 # Dirty check
 if ! git diff --quiet HEAD 2>/dev/null; then
-  if $FORCE; then
-    echo "  ⚠ working tree dirty (proceeding because --force)"
-  else
-    echo "  ✗ working tree dirty. Commit first, or use --force"
-    git status --short
-    exit 1
-  fi
+  echo "  ✗ working tree dirty. Commit first"
+  git status --short
+  exit 1
 fi
 
 # What's about to go up

@@ -21,8 +21,10 @@ export class ScopedKeyboard {
   }
   on(handlers) { for (const [k, fn] of Object.entries(handlers)) this._map.set(k, fn); return this; }
   _handle(e) {
-    if (!this._active) return;
+    if (!this._active || e.metaKey || e.ctrlKey || e.altKey) return; // those are browser shortcuts
     const fn = this._map.get(e.key);
+    // Space on a focused Exit or How to play presses that button, not the game.
+    if (e.key === ' ' && e.target?.closest?.('button, a, summary') && !e.target.closest('.game-session-stage')) return;
     if (fn) { if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key)) e.preventDefault(); fn(e); }
   }
   destroy() {
@@ -99,7 +101,8 @@ GameSession.active = null;
 
 /* ===========================================================================
  * showResult — polished result overlay (Play Again / Close).
- * Now triggers session teardown BEFORE restart so no timers leak.
+ * Closing the window clears a session's timers; a restart does not, so each
+ * game clears its own before calling this.
  * ========================================================================== */
 export function showResult({ container, title = 'GAME OVER', message = '', score = null, gameId = null, onRestart = null, onClose = null, tone = 'over', compact = false }) {
   // Auto-record the score into the active session (set up by app.js#launchGame)
@@ -243,6 +246,11 @@ export function attachReady(root, onGo) {
   // only way in was to Tab past five buttons or reach for the mouse.
   const onKey = (event) => {
     if (event.key === 'Tab' || event.key === 'Escape') return; // leave nav + close alone
+    // A held key, a browser shortcut, or a press meant for Exit is not "start".
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
+    if (event.repeat) { if (event.target === gate) event.preventDefault(); return; }
+    const control = event.target.closest?.('button, a, summary, input, select, textarea');
+    if (control && control !== gate) return;
     event.preventDefault();
     go();
   };
@@ -270,12 +278,18 @@ export function attachReady(root, onGo) {
 export function bindModalUX(overlayEl, onClose) {
   let closed = false;
   const safeClose = () => { if (!closed) { closed = true; onClose(); } };
-  const onBackdrop = (e) => { if (e.target === overlayEl) safeClose(); };
+  // A drag that starts in the game and ends on the margin clicks the backdrop.
+  // Only a press that also began there means "close".
+  let pressedBackdrop = false;
+  const onPress = (e) => { pressedBackdrop = e.target === overlayEl; };
+  const onBackdrop = (e) => { if (e.target === overlayEl && pressedBackdrop) safeClose(); };
   const onKey = (e) => { if (e.key === 'Escape') safeClose(); };
+  overlayEl.addEventListener('pointerdown', onPress);
   overlayEl.addEventListener('click', onBackdrop);
   window.addEventListener('keydown', onKey);
   document.body.classList.add('axiom-modal-open');
   return function release() {
+    overlayEl.removeEventListener('pointerdown', onPress);
     overlayEl.removeEventListener('click', onBackdrop);
     window.removeEventListener('keydown', onKey);
     document.body.classList.remove('axiom-modal-open');

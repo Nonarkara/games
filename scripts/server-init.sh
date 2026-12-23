@@ -13,13 +13,11 @@
 #
 # Usage:
 #   bash scripts/server-init.sh              # scaffold (or re-verify) the backend
-#   bash scripts/server-init.sh --reset      # drop the tables and re-apply
 
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-RESET=false
-if [[ "${1:-}" == "--reset" ]]; then RESET=true; fi
+if [[ $# -gt 0 ]]; then echo "unknown arg: $1" >&2; exit 2; fi
 
 echo "▶ NGS server init"
 echo ""

@@ -9,6 +9,10 @@ import { escapeHtml } from '../scoreGate.js';
 /* ===========================================================================
  * 1. CYBER TETRIS
  * ======================================================================== */
+// Axiom Play palette — identity blue, move red, warm neutrals. No rainbow defaults.
+// Every colour is at least 3:1 on the #050505 well.
+export const TETRIS_COLORS = ['#625da2', '#A8322B', '#6f6c63', '#0058ff', '#996633', '#8f8b80', '#c3bdac'];
+
 export function renderCyberTetris(container, onClose) {
   // start() runs again on every PLAY AGAIN; this releases the previous
   // round's visibilitychange listener so restarts cannot stack them.
@@ -62,8 +66,7 @@ export function renderCyberTetris(container, onClose) {
       [[1,1,1,1]], [[1,1],[1,1]], [[0,1,0],[1,1,1]],
       [[1,0,0],[1,1,1]], [[0,0,1],[1,1,1]], [[0,1,1],[1,1,0]], [[1,1,0],[0,1,1]]
     ];
-    // Axiom Play palette — identity blue, move red, warm neutrals. No rainbow defaults.
-    const COLORS = ['#26243F', '#A8322B', '#6f6c63', '#0039A6', '#996633', '#8f8b80', '#191712'];
+    const COLORS = TETRIS_COLORS;
 
     let board = Array.from({ length: ROWS }, () => Array(COLS).fill(0));
     let currentPiece = getRandomPiece();
@@ -299,6 +302,14 @@ export function renderCyberTetris(container, onClose) {
 /* ===========================================================================
  * 2. CYBER PAC-MAN
  * ======================================================================== */
+/** Who is on Pac-Man's tile? Frightened ghosts are eaten and sent home; any other catches him. */
+export function ghostContact(pacman, ghosts, frightened) {
+  const met = ghosts.filter(g => g.x === pacman.x && g.y === pacman.y);
+  if (!frightened) return { caught: met.length > 0, eaten: 0 };
+  met.forEach(g => { g.x = g.homeX; g.y = g.homeY; });
+  return { caught: false, eaten: met.length };
+}
+
 export function renderCyberPacman(container, onClose) {
   start();
 
@@ -337,9 +348,9 @@ export function renderCyberPacman(container, onClose) {
           <div></div>
           <button id="p-up" class="axiom-dpad-btn">▲</button>
           <div></div>
-          <button id="p-left" class="axiom-dpad-btn">◀</button>
+          <button id="p-left" class="axiom-dpad-btn">◀︎</button>
           <button id="p-down" class="axiom-dpad-btn">▼</button>
-          <button id="p-right" class="axiom-dpad-btn">▶</button>
+          <button id="p-right" class="axiom-dpad-btn">▶︎</button>
         </div>
       </div>
     `;
@@ -461,7 +472,9 @@ export function renderCyberPacman(container, onClose) {
         return;
       }
 
-      let caught = false;
+      // Pac-Man can step onto a ghost before the ghost steps off again.
+      if (meetGhosts()) return loseLife();
+
       ghosts.forEach(g => {
         const dirs = [{ x: 1, y: 0 }, { x: -1, y: 0 }, { x: 0, y: 1 }, { x: 0, y: -1 }];
         let possible = dirs.filter(d => {
@@ -490,22 +503,17 @@ export function renderCyberPacman(container, onClose) {
         }
         g.x = wrap(g.x + chosen.x, COLS);
         g.y = wrap(g.y + chosen.y, ROWS);
-
-        if (!caught && g.x === pacman.x && g.y === pacman.y) {
-          if (frightTimer > 0) {
-            soundFx.playWin();
-            score += 200;
-            g.x = g.homeX; g.y = g.homeY;
-            updateHud();
-          } else {
-            caught = true;
-          }
-        }
       });
-      if (caught) return loseLife();
+      if (meetGhosts()) return loseLife();
 
       if (frightTimer > 0) frightTimer--;
       draw();
+    }
+
+    function meetGhosts() {
+      const { caught, eaten } = ghostContact(pacman, ghosts, frightTimer > 0);
+      if (eaten) { score += eaten * 200; soundFx.playWin(); updateHud(); }
+      return caught;
     }
 
     function updateHud() {
@@ -564,12 +572,6 @@ export function renderCyberPacman(container, onClose) {
         ctx.fillRect(g.x * TILE + 12, g.y * TILE + 7, 3, 3);
       });
 
-      if (!armed) {
-        ctx.fillStyle = '#f59e0b';
-        ctx.font = '13px monospace';
-        ctx.textAlign = 'center';
-        ctx.fillText('PRESS TO START', canvas.width / 2, canvas.height / 2);
-      }
     }
 
     function loseLife() {

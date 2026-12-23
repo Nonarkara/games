@@ -1,5 +1,5 @@
 // Play a real Paper Soccer match in a real browser, as a player would: point,
-// hold for weight, release; tap where a man should be; repeat.
+// drag for weight, release; tap where a man should be; repeat.
 //
 // The hero cart's rules can be checked in Node, but "is it playable" cannot —
 // the whole match state machine lives inside requestAnimationFrame, which only
@@ -17,6 +17,7 @@ import { spawn } from 'node:child_process';
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { MAX_KICK } from '../js/games/paperSoccer.js';
 
 const chromePath = process.env.CHROME_PATH || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const baseUrl = process.env.PSF_URL || 'http://127.0.0.1:3100';
@@ -68,8 +69,6 @@ await ev(`window.__io=(()=>{const cv=document.querySelector('#game-modal-contain
   const R=()=>cv.getBoundingClientRect();
   const fire=(t,x,y,id)=>{const r=R();cv.dispatchEvent(new PointerEvent(t,{clientX:r.left+x,clientY:r.top+y,bubbles:true,pointerId:id,isPrimary:true,button:0,buttons:t==='pointerup'?0:1}));};
   return {
-    hold:async(x,y,ms)=>{const id=Math.floor(Math.random()*1e4);fire('pointerdown',x,y,id);fire('pointermove',x,y,id);
-      await new Promise(r=>setTimeout(r,ms));fire('pointerup',x,y,id);},
     drag:async(x1,y1,x2,y2)=>{const id=Math.floor(Math.random()*1e4);fire('pointerdown',x1,y1,id);
       await new Promise(r=>setTimeout(r,40));fire('pointermove',x2,y2,id);await new Promise(r=>setTimeout(r,40));fire('pointerup',x2,y2,id);}
   };})()`);
@@ -90,12 +89,12 @@ for (let step=0; step<260 && !s.winner; step++) {
 
   if (s.phase==='kick' && s.possession==='red') {
     // Play red the way the machine plays blue: aim where a good player aims,
-    // and hold exactly long enough to strike with that weight.
+    // and drag exactly far enough to strike with that weight.
     const f=(await ev(`window.__psfHint()`)).flick;
-    const aimAt={ x:s.ball.x+Math.cos(f.angle)*40, y:s.ball.y+Math.sin(f.angle)*40 };
-    const p=toScreen(s.map,aimAt);
-    const holdMs=Math.max(30, Math.round(f.power/1.12*1050));
-    await ev(`window.__io.hold(${p.x.toFixed(1)},${p.y.toFixed(1)},${holdMs})`);
+    const pull=f.power*MAX_KICK;
+    const from=toScreen(s.map,s.ball);
+    const to=toScreen(s.map,{ x:s.ball.x+Math.cos(f.angle)*pull, y:s.ball.y+Math.sin(f.angle)*pull });
+    await ev(`window.__io.drag(${from.x.toFixed(1)},${from.y.toFixed(1)},${to.x.toFixed(1)},${to.y.toFixed(1)})`);
     kicks++; humanActs++; log.push(`${step} RED flick p${f.power.toFixed(2)}`);
     await delay(750);
   } else if (s.mover==='red') {

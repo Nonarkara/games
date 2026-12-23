@@ -142,6 +142,9 @@ export function renderPosnerCueing(container, onClose) {
       later(nextTrial, 500);
     }
 
+    // The first press starts the round, from a button or an arrow key.
+    const press = side => (trial === 0 && phase === 'idle') ? nextTrial() : respond(side);
+
     const mean = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0;
 
     function end() {
@@ -165,12 +168,12 @@ export function renderPosnerCueing(container, onClose) {
 
     const kb = new ScopedKeyboard();
     kb.on({
-      ArrowLeft: () => respond('L'),
-      ArrowRight: () => respond('R'),
+      ArrowLeft: () => press('L'),
+      ArrowRight: () => press('R'),
       ' ': () => { if (phase === 'idle' && trial === 0) nextTrial(); }
     });
-    container.querySelector('#pc-l').onclick = () => (trial === 0 && phase === 'idle') ? nextTrial() : respond('L');
-    container.querySelector('#pc-r').onclick = () => (trial === 0 && phase === 'idle') ? nextTrial() : respond('R');
+    container.querySelector('#pc-l').onclick = () => press('L');
+    container.querySelector('#pc-r').onclick = () => press('R');
     container.querySelector('#close-game-btn').onclick = () => { clearAll(); kb.destroy(); onClose(); };
   }
 }
@@ -197,7 +200,7 @@ export function renderChangeBlindness(container, onClose) {
         ${head('CHANGE BLINDNESS', 'Find the square that changes')}
         <div class="stage-line text-center mb-3">
           One square keeps changing colour. The blank flash between frames hides the movement your eye would normally catch.
-          Click the square that changes. 20 seconds per round.
+          Tap the square that changes. 20 seconds per round.
         </div>
         <div class="flex justify-between items-center stage-hud">
           <div>ROUND <span id="cb-round" class="text-white">1</span> / ${ROUNDS}</div>
@@ -211,20 +214,16 @@ export function renderChangeBlindness(container, onClose) {
     const gridEl = container.querySelector('#cb-grid');
     const timeEl = container.querySelector('#cb-time');
 
-    function paint(cells) {
-      gridEl.innerHTML = cells.map((c, i) =>
-        `<button class="cb-cell aspect-square border border-zinc-800" data-i="${i}" style="background:${c}"></button>`
-      ).join('');
-      gridEl.querySelectorAll('.cb-cell').forEach(b => {
-        b.onclick = () => guess(parseInt(b.dataset.i, 10));
-      });
-    }
+    // The same buttons stay through the whole round; only their colour flickers.
+    // Rebuilding them lost any click that began on one frame and ended on the next.
+    gridEl.innerHTML = Array.from({ length: N }, (_, i) =>
+      `<button class="cb-cell aspect-square border border-zinc-800" data-i="${i}" aria-label="Square ${i + 1}"></button>`
+    ).join('');
+    const cellEls = [...gridEl.querySelectorAll('.cb-cell')];
+    cellEls.forEach((b, i) => { b.onclick = () => guess(i); });
 
-    function blank() {
-      gridEl.innerHTML = Array.from({ length: N }, () =>
-        `<div class="aspect-square border border-zinc-900" style="background:#0a0e14"></div>`
-      ).join('');
-    }
+    function paint(cells) { cellEls.forEach((b, i) => { b.style.background = cells[i]; }); }
+    function blank() { cellEls.forEach(b => { b.style.background = ''; }); }
 
     function newRound() {
       round++;

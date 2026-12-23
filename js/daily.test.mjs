@@ -7,6 +7,7 @@
  */
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import { dailyFive, dayNumber, dailyLabel, DAILY_COUNT } from './daily.js';
 
 const appSource = readFileSync(new URL('./app.js', import.meta.url), 'utf8');
@@ -24,6 +25,15 @@ const a = dailyFive(catalog, 20000);
 const b = dailyFive(catalog, 20000);
 assert.deepEqual(a.map(g => g.id), b.map(g => g.id), 'the same day must give the same five');
 assert.equal(a.length, DAILY_COUNT);
+
+/* 1b. The same calendar date is the same number everywhere, clock changes included. */
+const day = (tz, date) => execFileSync(process.execPath, ['--input-type=module', '-e',
+  `import { dayNumber } from '${new URL('./daily.js', import.meta.url).href}'; process.stdout.write(String(dayNumber(new Date(${date}))))`],
+  { env: { ...process.env, TZ: tz }, encoding: 'utf8' });
+const dates = ['2026,11,22,9', '2026,2,29,0', '2026,2,30,0', '2026,9,25,0', '2026,9,26,0'];
+for (const date of dates) {
+  assert.equal(new Set(['Asia/Bangkok', 'America/New_York', 'Europe/London'].map(tz => day(tz, date))).size, 1, `${date} must match everywhere`);
+}
 
 /* 2. Five distinct, real cartridges. */
 const ids = new Set(catalog.map(g => g.id));

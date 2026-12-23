@@ -50,3 +50,9 @@ for (const file of files) {
 assert.deepEqual(broken, [], `modules that do not parse:\n  ${broken.join('\n  ')}`);
 
 console.log(`syntax: ${files.length} modules parse`);
+
+// An iPhone draws these as coloured emoji tiles unless U+FE0E follows them.
+for (const file of files.filter(f => /\/js\//.test(f) && !/\.test\./.test(f))) {
+  const bare = readFileSync(file, 'utf8').match(/[♠♥♦♣♟↗↘◀▶](?!\uFE0E).{0,20}/u);
+  assert.equal(bare, null, `${relative(root, file)}: add \\uFE0E after "${bare?.[0]}"`);
+}

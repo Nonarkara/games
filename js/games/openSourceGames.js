@@ -23,7 +23,24 @@ export function pongIntercept(ballY, paddleY, paddleHeight) {
   return Math.max(-1, Math.min(1, (ballY - (paddleY + half)) / half));
 }
 
-function gameFrame({ title, subtitle, score, high, credit, canvasId }) {
+/**
+ * Run `step` 60 times a second whatever the display refreshes at. Returns the
+ * frame handler to call with each requestAnimationFrame timestamp.
+ */
+export function fixedSteps(step) {
+  const STEP = 1000 / 60;
+  let last = null, owed = STEP; // the first frame always steps
+  return now => {
+    const frame = last === null ? 0 : now - last;
+    last = now;
+    // Frames near 60 Hz count as exactly one step, so timer jitter never
+    // drops or doubles one. A long pause catches up five steps at most.
+    owed += Math.abs(frame - STEP) < 1.5 ? STEP : Math.min(Math.max(frame, 0), STEP * 5);
+    while (owed >= STEP - 0.01) { owed -= STEP; step(); }
+  };
+}
+
+function gameFrame({ title, subtitle, score, high, credit, canvasId, keysHint }) {
   return `
     <section class="oss-game" aria-label="${title}">
       <header class="oss-game__header">
@@ -40,7 +57,7 @@ function gameFrame({ title, subtitle, score, high, credit, canvasId }) {
         <button class="oss-game__serve" id="oss-serve" type="button">Start round</button>
       </div>
       <div class="oss-game__controls">
-        <span class="hint-keys">Arrow keys, or A and D</span>
+        <span class="hint-keys">${keysHint}</span>
         <span class="hint-touch">Drag on the screen</span>
         <a href="${credit.url}" target="_blank" rel="noopener">Adapted from ${credit.name} · MIT</a>
       </div>
@@ -61,7 +78,7 @@ export function renderArcadeBreakout(container, onClose) {
   container.innerHTML = gameFrame({
     title: 'BREAKOUT 1976',
     subtitle: 'Clear the wall. Shape the rebound.',
-    score, high, credit, canvasId: 'breakout-canvas'
+    score, high, credit, canvasId: 'breakout-canvas', keysHint: 'Left and right arrows, or A and D'
   });
 
   const canvas = container.querySelector('#breakout-canvas');
@@ -123,6 +140,7 @@ export function renderArcadeBreakout(container, onClose) {
     over = true;
     running = false;
     cancelAnimationFrame(raf);
+    renderArcadeBreakout._releaseKeys(); // the initials box needs A, D and space
     showResult({
       container,
       title: won ? 'WALL CLEARED' : 'BALL LOST',
@@ -152,7 +170,14 @@ export function renderArcadeBreakout(container, onClose) {
     }
   }
 
-  function tick() {
+  const advance = fixedSteps(step);
+  function tick(now) {
+    if (!running || over) return;
+    advance(now);
+    if (!over) raf = requestAnimationFrame(tick);
+  }
+
+  function step() {
     if (!running || over) return;
     if (keys.has('ArrowLeft') || keys.has('a')) paddle.x -= paddle.speed;
     if (keys.has('ArrowRight') || keys.has('d')) paddle.x += paddle.speed;
@@ -174,7 +199,6 @@ export function renderArcadeBreakout(container, onClose) {
     collideBricks();
     if (ball.y - ball.r > canvas.height) return finish(false);
     draw();
-    raf = requestAnimationFrame(tick);
   }
 
   function movePaddle(clientX) {
@@ -229,7 +253,7 @@ export function renderArcadePong(container, onClose) {
   container.innerHTML = gameFrame({
     title: 'PONG 1972',
     subtitle: 'First to seven. Read the angle before the line.',
-    score: '0–0', high, credit, canvasId: 'pong-canvas'
+    score: '0–0', high, credit, canvasId: 'pong-canvas', keysHint: 'Up and down arrows, or W and S'
   });
 
   const canvas = container.querySelector('#pong-canvas');
@@ -282,6 +306,7 @@ export function renderArcadePong(container, onClose) {
     over = true;
     running = false;
     cancelAnimationFrame(raf);
+    renderArcadePong._releaseKeys(); // the initials box needs W, S and space
     const won = playerScore >= 7;
     // First to seven against ceiling 21: a 7-0 sweep is the perfect game.
     const score = pongScore(playerScore, cpuScore);
@@ -311,7 +336,14 @@ export function renderArcadePong(container, onClose) {
     return true;
   }
 
-  function tick() {
+  const advance = fixedSteps(step);
+  function tick(now) {
+    if (!running || over) return;
+    advance(now);
+    if (!over) raf = requestAnimationFrame(tick);
+  }
+
+  function step() {
     if (!running || over) return;
     if (keys.has('ArrowUp') || keys.has('w')) player.y -= 7;
     if (keys.has('ArrowDown') || keys.has('s')) player.y += 7;
@@ -342,7 +374,6 @@ export function renderArcadePong(container, onClose) {
     }
 
     draw();
-    raf = requestAnimationFrame(tick);
   }
 
   function movePaddle(clientY) {
@@ -387,7 +418,7 @@ export function renderArcadePong(container, onClose) {
  * Puzzle construction studied from robatron/sudoku.js (MIT). Boards below
  * are authored for NGS; the solver library is not bundled.
  * ======================================================================== */
-const SUDOKU_BOARDS = [
+export const SUDOKU_BOARDS = [
   {
     size: 4,
     puzzle: [

@@ -20,13 +20,24 @@ const $ = (sel, root = document) => root.querySelector(sel);
 
 // ponytail: local Fisher-Yates. Six lines beats coupling this file to
 // labsGames.js, which shares nothing else with it.
-function shuffle(arr) {
+export function shuffle(arr) {
   const a = arr.slice();
   for (let i = a.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
     [a[i], a[j]] = [a[j], a[i]];
   }
   return a;
+}
+
+/**
+ * Shuffle a question's options and move `correct` with them. The deck was
+ * written with most answers at A or B. "Both" and the like stay at the end.
+ */
+export function shuffleOptions(q) {
+  const right = q.options[q.correct];
+  const isLast = o => /^(both|neither|(all|none) of them)$/i.test(o);
+  const options = [...shuffle(q.options.filter(o => !isLast(o))), ...q.options.filter(isLast)];
+  return { ...q, options, correct: options.indexOf(right) };
 }
 
 const TIMER_STEPS = [10, 20, 0]; // seconds; 0 = manual reveal only
@@ -46,14 +57,16 @@ export function renderBlowIntoTheCartridge(container, onClose) {
 
   // One keyboard for the whole game. Handlers read live state, so screens
   // don't each register their own listener.
-  const kb = new ScopedKeyboard();
-  kb.on({
+  let kb;
+  const bindKeys = () => { kb = new ScopedKeyboard(); kb.on({
     ' ': () => { if (state.deck) state.revealed ? next() : reveal(); },
     'n': () => { if (state.deck) next(); },
     'N': () => { if (state.deck) next(); },
-    '0': () => start('mixed'),
-    ...Object.fromEntries(decks.map((d, i) => [String(i + 1), () => start(d.id)]))
-  });
+    // Digits pick a deck, so they only count on the picker.
+    '0': () => { if (!state.deck) start('mixed'); },
+    ...Object.fromEntries(decks.map((d, i) => [String(i + 1), () => { if (!state.deck) start(d.id); }]))
+  }); };
+  bindKeys();
 
   const secs = () => TIMER_STEPS[state.timerIdx];
 
@@ -137,7 +150,7 @@ export function renderBlowIntoTheCartridge(container, onClose) {
   function next() {
     clearAuto();
     if (!state.queue.length) return exhausted();
-    state.current = state.queue.shift();
+    state.current = shuffleOptions(state.queue.shift());
     state.asked.add(state.current.id);
     state.played++;
     state.revealed = false;
@@ -221,6 +234,7 @@ export function renderBlowIntoTheCartridge(container, onClose) {
 
   function exhausted() {
     clearAuto();
+    kb.destroy(); // Space belongs to the result card now
     const where = state.deck ? state.deck.title : 'the deck';
     showResult({
       container,
@@ -233,6 +247,7 @@ export function renderBlowIntoTheCartridge(container, onClose) {
           ? decks.forEach(d => d.questions.forEach(q => state.asked.delete(q.id)))
           : decks.find(d => d.id === state.deck.id)?.questions.forEach(q => state.asked.delete(q.id));
         state.played = 0;
+        bindKeys();
         renderPicker();
       },
       onClose

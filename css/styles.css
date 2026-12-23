@@ -39,7 +39,9 @@
   --shadow-lg: none;
 }
 
-* { box-sizing: border-box; border-radius: 0 !important; }
+* { box-sizing: border-box; }
+/* Square corners everywhere, except a piece that is drawn as a true circle. */
+:not([style*="border-radius:50%"], [style*="border-radius: 50%"]) { border-radius: 0 !important; }
 
 html, body {
   height: 100%;
@@ -304,7 +306,7 @@ body.axiom-modal-open { overflow: hidden; }
   margin: 1rem 0 1rem;
   padding: 0.85rem 1rem;
   background: var(--paper-deep);
-  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  border-radius: 0;
 }
 
 .labs-options {
@@ -429,7 +431,7 @@ body.axiom-modal-open { overflow: hidden; }
   margin: 1.25rem 0;
   padding: 1rem 1.15rem;
   background: var(--paper-deep);
-  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  border-radius: 0;
 }
 
 /* Options — body tier. Not individually clickable: the whole card advances,
@@ -449,7 +451,7 @@ body.axiom-modal-open { overflow: hidden; }
   margin-top: 1rem;
   padding: 0.85rem 1rem;
   background: var(--paper-deep);
-  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  border-radius: 0;
   font-size: clamp(0.9rem, 2.4vw, 1.05rem);
   line-height: 1.5;
   color: var(--ink);
@@ -639,12 +641,8 @@ body.axiom-modal-open { overflow: hidden; }
   cursor: pointer;
   transition: background 0.1s ease;
 }
-.select-row:hover,
-.select-row.is-focus {
+.select-row:hover {
   background: rgba(245,158,11,0.07);
-}
-.select-row.is-focus {
-  box-shadow: inset 3px 0 0 var(--amber);
 }
 .select-row:focus-visible { outline: 2px solid var(--amber); outline-offset: -2px; }
 
@@ -654,7 +652,6 @@ body.axiom-modal-open { overflow: hidden; }
   font-weight: 700;
   color: var(--ink);
 }
-.select-row.is-focus .select-name { color: var(--amber); }
 
 .cabinet-empty {
   padding: 2rem 1.5rem;
@@ -750,16 +747,6 @@ body {
   -webkit-font-smoothing: auto;
 }
 
-body::before {
-  content: '';
-  position: fixed;
-  inset: 0 auto 0 0;
-  width: 4px;
-  z-index: 90;
-  background: var(--ax-red);
-  pointer-events: none;
-}
-
 /* CRT scanlines — named 16-bit surface, not decorative chrome */
 
 h1, h2, h3, h4 { font-family: var(--ax-pixel); hyphens: none; }
@@ -790,7 +777,7 @@ a { color: inherit; }
   justify-content: space-between;
   gap: 22px;
   padding: 0 22px;
-  background: rgba(246,245,242,.97);
+  background: #f6f5f2;
   border-bottom: 1px solid var(--ax-line-2);
 }
 
@@ -942,7 +929,11 @@ main { width: min(100%, 1360px); margin: 0 auto; }
   background: var(--ax-line);
   list-style: none;
 }
+.select-list > li { display: flex; min-width: 0; }
 .select-row {
+  width: 100%;
+  border: 0;
+  text-align: left;
   min-width: 0;
   min-height: 260px;
   display: flex;
@@ -953,14 +944,12 @@ main { width: min(100%, 1360px); margin: 0 auto; }
   cursor: pointer;
   transition: transform var(--t-state) var(--ease-out), background var(--t-state) ease;
 }
-.select-row:hover,
-.select-row.is-focus { position: relative; z-index: 2; background: #1a2430; }
+.select-row:hover { position: relative; z-index: 2; background: #1a2430; }
 .select-row:hover { transform: translateY(-3px); }
 .select-row:focus-visible { z-index: 3; outline-offset: -3px !important; }
 .select-card-bottom { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 
 .select-name { margin-top: 22px; color: var(--ax-ink); font-family: var(--ax-pixel); font-size: 12px; line-height: 1.45; font-weight: 400; letter-spacing: 0; }
-.select-row.is-focus .select-name { color: var(--ax-red); }
 .select-desc { margin-top: 8px; color: var(--ax-ink-2); font-family: var(--ax-body); font-size: 12px; line-height: 1.45; }
 .select-brain { display: flex; flex-direction: column; gap: 3px; margin-top: auto; padding-top: 22px; color: var(--ax-ink); font-size: 12px; font-weight: 600; }
 .select-brain small { color: var(--ax-ink-3); font-size: 12px; letter-spacing: .02em; }
@@ -1164,7 +1153,6 @@ main { width: min(100%, 1360px); margin: 0 auto; }
 }
 
 @media (max-width: 760px) {
-  body::before { width: 3px; }
   .arcade-header { gap: 8px; padding-inline: 13px; }
   .arcade-brand-disc { width: 34px; height: 34px; }
   .arcade-brand > span:last-child { display: none; }
@@ -1633,7 +1621,7 @@ main { width: min(100%, 1360px); margin: 0 auto; }
      each square still clears the 44px comfort box. */
   /* ID selector: Tailwind CDN injects .mx-auto after styles.css, so a bare
      class rule loses the cascade here. */
-  #game-modal-container .mio-board { margin-inline: -8px; max-width: none; }
+  #game-modal-container .mio-board { margin-inline: calc((100% - 352px) / 2); }
 }
 
 /* Search summary — a search spans every room, so the header says so and
@@ -1682,14 +1670,12 @@ main { width: min(100%, 1360px); margin: 0 auto; }
   opacity: .82;
   transition: opacity var(--t-state) var(--ease-out), transform var(--t-state) var(--ease-out);
 }
-.select-row:hover .cart-sprite,
-.select-row.is-focus .cart-sprite { opacity: 1; transform: scale(1.08); }
+.select-row:hover .cart-sprite { opacity: 1; transform: scale(1.08); }
 .select-name { margin-top: 12px; }
 @media (min-width: 900px) { .cart-sprite { width: 48px; height: 48px; } }
 @media (prefers-reduced-motion: reduce) {
   .cart-sprite { transition: opacity var(--t-state) ease; }
-  .select-row:hover .cart-sprite,
-  .select-row.is-focus .cart-sprite { transform: none; }
+  .select-row:hover .cart-sprite { transform: none; }
 }
 
 /* CONTINUE — the car remembers where you parked. One full-width row above
@@ -2343,7 +2329,7 @@ main { width: min(100%, 1360px); margin: 0 auto; }
 /* Six Chambers — the cylinder face, and the odds that climb as you pull. */
 .pv-chambers { gap: 12px; }
 .pv-chambers .pv-cyl { display: inline-grid; grid-template-columns: repeat(3, 16px); gap: 4px; }
-.pv-chambers .pv-ch { width: 16px; height: 16px; border: 1px solid var(--ax-line-2); background: #0c121a; display: block; border-radius: 50%; }
+.pv-chambers .pv-ch { width: 16px; height: 16px; border: 1px solid var(--ax-line-2); background: #0c121a; display: block; border-radius: 50% !important; }
 .pv-chambers .pv-ch.on { background: var(--ax-red); border-color: var(--ax-red); animation: pv-flash 1.8s steps(1) infinite; }
 .pv-chambers .pv-odds { color: var(--ax-red); font-size: 11px; }
 /* Pirate in a Tank — a bore square-on is wide, edge-on it is a slit. */
@@ -2403,10 +2389,10 @@ main { width: min(100%, 1360px); margin: 0 auto; }
   gap: 2px;
   flex-wrap: nowrap;
 }
-.pv-reversi .pv-dis { width: 15px; height: 15px; border: 1px solid var(--ax-line-2); background: var(--ax-panel); border-radius: 50%; display: block; }
+.pv-reversi .pv-dis { width: 15px; height: 15px; border: 1px solid var(--ax-line-2); background: var(--ax-panel); border-radius: 50% !important; display: block; }
 .pv-reversi .pv-dis.w { background: var(--ax-ink-2); border-color: var(--ax-ink-2); }
 .pv-reversi .pv-dis.o { background: #0c121a; border-color: var(--ax-ink-3); }
-.pv-reversi .pv-drop { width: 15px; height: 15px; border: 1px dashed var(--ax-red); border-radius: 50%; display: block; animation: pv-drop 2.4s steps(1) infinite; }
+.pv-reversi .pv-drop { width: 15px; height: 15px; border: 1px dashed var(--ax-red); border-radius: 50% !important; display: block; animation: pv-drop 2.4s steps(1) infinite; }
 @keyframes pv-drop {
   0%   { border-color: var(--ax-red); background: var(--ax-red); }
   50%  { background: transparent; border-color: var(--ax-red); }
@@ -2469,7 +2455,7 @@ main { width: min(100%, 1360px); margin: 0 auto; }
   border-bottom: 2px solid var(--ax-ink-2);
 }
 .pv-tower .pv-peg::before { content: ''; position: absolute; inset: 0 auto 0 calc(50% - 1px); width: 2px; background: var(--ax-ink-2); }
-.pv-tower .pv-peg em { position: relative; width: 14px; height: 14px; border-radius: 50%; background: var(--ax-red); }
+.pv-tower .pv-peg em { position: relative; width: 14px; height: 14px; border-radius: 50% !important; background: var(--ax-red); }
 .pv-tower .pv-peg em + em { background: var(--ax-ink); }
 @keyframes pv-hop {
   0%   { transform: translateY(0); }
@@ -2629,6 +2615,8 @@ html[data-input="keys"] .hint-touch { display: none; }
 }
 .chess-sq.is-dark { background: #75624a; }
 .chess-sq.is-light { background: #a08a6c; }
+.chess-sq { container-type: size; }
+.chess-piece { font-size: 74cqh; line-height: 1; }
 .chess-piece.is-white { color: #fff8ec; }
 .chess-piece.is-black { color: #140e09; }
 .chess-sq.is-sel { outline: 2px solid #f59e0b; outline-offset: -2px; }

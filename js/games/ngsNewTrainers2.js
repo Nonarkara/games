@@ -18,6 +18,7 @@
  */
 import { soundFx } from '../audio.js';
 import { showResult } from '../ui.js';
+import { shuffle, shuffleOptions } from './nineties.js';
 
 const FRAME = 'stage-root relative text-white max-w-xl mx-auto font-mono-hud';
 
@@ -62,11 +63,14 @@ const CRT_QUESTIONS = [
   }
 ];
 
+/** A fresh draw: any questions, in any order, with the answer in any place. */
+export const dealReflection = n => shuffle(CRT_QUESTIONS).slice(0, n).map(shuffleOptions);
+
 export function renderCognitiveReflection(container, onClose) {
   start();
   function start() {
     const TRIALS = 3;
-    const questions = CRT_QUESTIONS.slice(0, TRIALS);
+    const questions = dealReflection(TRIALS);
     let trial = 0, correct = 0;
     let timer = null;
 
@@ -141,7 +145,7 @@ export function renderCognitiveReflection(container, onClose) {
  * Patterns: rotation, color, count, layering.
  * ======================================================================== */
 
-function makeRavenTrial(level) {
+export function makeRavenTrial(level) {
   // Build a 3x3 grid where each row follows a transformation rule.
   // Three rule families: rotation, count+1, color.
   const family = level < 3 ? 'count' : level < 6 ? 'rotation' : 'color';
@@ -149,16 +153,17 @@ function makeRavenTrial(level) {
   for (let r = 0; r < 3; r++) {
     for (let c = 0; c < 3; c++) {
       if (family === 'count') {
-        // Each row: number of shapes increases left to right
-        grid.push({ row: r, col: c, count: c + 1 + r, color: '#22d3ee' });
+        // Counts climb across and down, from one, then from two; then they fall.
+        grid.push({ row: r, col: c, count: level === 2 ? 7 - c - r : c + r + 1 + level, color: '#22d3ee' });
       } else if (family === 'rotation') {
         // Each row: shape rotates by some angle each step
-        const angle = c * 60 + r * 30;
+        const [across, down] = [[60, 30], [30, 30], [45, 30]][level - 3];
+        const angle = c * across + r * down;
         grid.push({ row: r, col: c, angle, color: '#f472b6' });
       } else {
-        // Each row: color shifts in a hue progression
+        // Colour follows the column, then the diagonal.
         const hues = ['#22d3ee', '#facc15', '#f472b6'];
-        grid.push({ row: r, col: c, color: hues[c], count: 2 + (r % 2) });
+        grid.push({ row: r, col: c, color: hues[level === 6 ? c : (r + c) % 3], count: 2 + (r % 2) });
       }
     }
   }
@@ -168,12 +173,13 @@ function makeRavenTrial(level) {
   // Generate 5 distractor options. Offsets skip zero — a decoy identical to
   // the answer used to sit at i=2 and got scored wrong by identity.
   const distractors = [];
+  const otherColors = ['#22d3ee', '#facc15', '#f472b6', '#a78bfa', '#34d399', '#e5e7eb'].filter(c => c !== answer.color);
   const COUNT_OFFSETS = [-2, -1, 1, 2, 3];
   for (let i = 0; i < 5; i++) {
     const variant = { ...answer };
     if (family === 'count') variant.count = Math.max(1, answer.count + COUNT_OFFSETS[i]);
     if (family === 'rotation') variant.angle = (answer.angle + (i + 1) * 45) % 360;
-    if (family === 'color') variant.color = ['#22d3ee', '#facc15', '#f472b6', '#a78bfa', '#34d399'][i % 5];
+    if (family === 'color') variant.color = otherColors[i];
     distractors.push(variant);
   }
   const options = [answer, ...distractors].sort(() => Math.random() - 0.5);
@@ -202,15 +208,15 @@ function drawCell(svg, cell, ox, oy, size = 56) {
       svg.insertAdjacentHTML('beforeend', `<circle cx="${x}" cy="${y}" r="${radius}" fill="${cell.color}"/>`);
     }
   } else if (cell.angle != null) {
-    // Draw a triangle rotated by angle
+    // A narrow triangle: it points one way, so no two angles look alike.
     const r = 16;
     const a = (cell.angle * Math.PI) / 180;
     const p1x = cx + r * Math.cos(a);
     const p1y = cy + r * Math.sin(a);
-    const p2x = cx + r * Math.cos(a + (2 * Math.PI) / 3);
-    const p2y = cy + r * Math.sin(a + (2 * Math.PI) / 3);
-    const p3x = cx + r * Math.cos(a + (4 * Math.PI) / 3);
-    const p3y = cy + r * Math.sin(a + (4 * Math.PI) / 3);
+    const p2x = cx + r * Math.cos(a + 2.55);
+    const p2y = cy + r * Math.sin(a + 2.55);
+    const p3x = cx + r * Math.cos(a - 2.55);
+    const p3y = cy + r * Math.sin(a - 2.55);
     svg.insertAdjacentHTML('beforeend', `<polygon points="${p1x},${p1y} ${p2x},${p2y} ${p3x},${p3y}" fill="${cell.color}" stroke="#facc15" stroke-width="1"/>`);
   }
 }

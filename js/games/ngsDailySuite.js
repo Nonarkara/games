@@ -78,7 +78,7 @@ export function renderReactionGate(container, onClose) {
       <div class="${FRAME}">
         <div class="flex justify-between items-center mb-4">
           <div>
-            <p class="stage-line">Wait for orange. Tap. Early taps miss</p>
+            <p class="stage-line">Wait for orange, then tap or press Space. Early taps miss</p>
           </div>${closeButton()}
         </div>
         <div class="flex justify-between stage-hud">
@@ -152,6 +152,7 @@ export function renderReactionGate(container, onClose) {
 
     function finish() {
       over = true;
+      kb.destroy();
       clearTimeout(waitTimer);
       const avg = reactions.length ? Math.round(reactions.reduce((a, b) => a + b, 0) / reactions.length) : 0;
       const score = scoreReactionGate({ reactions, falseStarts });
@@ -168,8 +169,10 @@ export function renderReactionGate(container, onClose) {
     }
 
     stage.onclick = tap;
+    const kb = new ScopedKeyboard();
+    kb.on({ ' ': e => { if (!e.repeat) tap(); } });
     container.querySelector('#close-game-btn').onclick = () => {
-      over = true; clearTimeout(waitTimer); onClose();
+      over = true; kb.destroy(); clearTimeout(waitTimer); onClose();
     };
     attachReady(container.firstElementChild, nextTrial);
   }
@@ -230,7 +233,11 @@ export function renderOneBack(container, onClose) {
       trialEl.textContent = t + 1;
       cells.forEach(cell => cell.classList.remove('bg-amber-500'));
       cells[seq[t]].classList.add('bg-amber-500');
-      timer = setTimeout(step, 1800);
+      // Dark for a moment, so the same square twice reads as two turns.
+      timer = setTimeout(() => {
+        cells[seq[t]].classList.remove('bg-amber-500');
+        timer = setTimeout(step, 200);
+      }, 1600);
     }
 
     function finish() {
@@ -278,7 +285,7 @@ export function renderOddball(container, onClose) {
       <div class="${FRAME}">
         <div class="flex justify-between items-center mb-4">
           <div>
-            <p class="stage-line">Tap the diamond. Ignore the square · Squires 1975</p>
+            <p class="stage-line">Tap or press Space for the diamond. Ignore the square · Squires 1975</p>
           </div>${closeButton()}
         </div>
         <div class="flex justify-between stage-hud">
@@ -316,11 +323,16 @@ export function renderOddball(container, onClose) {
       const target = seq[t] === 'TARGET';
       glyph.textContent = target ? '◆' : '■';
       glyph.style.color = target ? '#f59e0b' : '#52525b';
-      timer = setTimeout(step, 900);
+      // Empty for a moment, so two of the same shape read as two turns.
+      timer = setTimeout(() => {
+        glyph.textContent = '';
+        timer = setTimeout(step, 200);
+      }, 700);
     }
 
     function finish() {
       over = true;
+      kb.destroy();
       clearTimeout(timer);
       const score = scoreOddball({ hits, falseAlarms, misses });
       showResult({
@@ -336,7 +348,9 @@ export function renderOddball(container, onClose) {
     }
 
     stage.onclick = respond;
-    container.querySelector('#close-game-btn').onclick = () => { over = true; clearTimeout(timer); onClose(); };
+    const kb = new ScopedKeyboard();
+    kb.on({ ' ': e => { if (!e.repeat) respond(); } });
+    container.querySelector('#close-game-btn').onclick = () => { over = true; kb.destroy(); clearTimeout(timer); onClose(); };
     attachReady(container.firstElementChild, step);
   }
 }

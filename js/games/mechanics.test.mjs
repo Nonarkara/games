@@ -129,7 +129,7 @@ const sadEyes = eyesMarkup('SAD');
 assert.match(sadEyes, /<svg/);
 assert.match(sadEyes, /<rect/);
 assert.doesNotMatch(sadEyes, /[↗↖←→↑↓◠◡]/);
-assert.match(eyesMarkup('SUSPICIOUS'), /aria-label="Eyes looking suspicious"/);
+assert.doesNotMatch(eyesMarkup('SUSPICIOUS'), /suspicious/i, 'the label must not give the answer away');
 
 // Stop-signal staircase moves toward ~50% successful inhibition and remains bounded.
 assert.equal(nextStopDelay(250, true), 300);

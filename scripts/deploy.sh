@@ -2,11 +2,11 @@
 # scripts/deploy.sh — NGS commit, push, deploy, test (cpdt, one command).
 #
 # What "ssdiy" means here: one operator-runnable script for the full
-# deploy cycle. The local working tree is the source of truth; this script
+# deploy cycle. A clean, committed main is the source of truth; this script
 # lints, tests, deploys, smokes, and prints the live URL.
 #
 # Usage:
-#   bash scripts/deploy.sh            # deploy working tree to production
+#   bash scripts/deploy.sh            # deploy main to production
 #   bash scripts/deploy.sh --dry      # lint + test, no deploy
 #
 # Why the versioned URL smoke (not the custom domain): the zone rewrites
@@ -19,8 +19,20 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 DRY_RUN=false
-if [[ "${1:-}" == "--dry" ]]; then
-  DRY_RUN=true
+for arg in "$@"; do
+  case "$arg" in
+    --dry) DRY_RUN=true ;;
+    *) echo "unknown arg: $arg (only --dry exists; no argument deploys to production)" >&2; exit 2 ;;
+  esac
+done
+
+# Production is main, committed. Anything else would publish code that the
+# commit hash printed below does not describe.
+if ! $DRY_RUN; then
+  [[ "$(git branch --show-current)" == "main" ]] || { echo "✗ deploy from main only" >&2; exit 1; }
+  [[ -z "$(git status --porcelain)" ]] || { echo "✗ uncommitted changes; commit them first" >&2; exit 1; }
+  git fetch --quiet origin main || { echo "✗ cannot reach GitHub to compare main" >&2; exit 1; }
+  [[ "$(git rev-parse HEAD)" == "$(git rev-parse origin/main)" ]] || { echo "✗ main differs from GitHub; pull or push first" >&2; exit 1; }
 fi
 
 ALIAS="games-bm7.pages.dev"
@@ -64,8 +76,8 @@ echo ""
 
 if $DRY_RUN; then
   echo "▶ Dry run — would deploy:"
-  echo "  npx wrangler pages deploy . --project-name=$PROJECT --branch=main \\"
-  echo "    --commit-dirty=true --commit-hash=$COMMIT --commit-message=\"$COMMIT_MSG\""
+  echo "  npx wrangler pages deploy <public build> --project-name=$PROJECT --branch=main \\"
+  echo "    --commit-dirty=false --commit-hash=$COMMIT --commit-message=\"$COMMIT_MSG\""
   echo "  (nothing pushed)"
   exit 0
 fi
@@ -81,7 +93,7 @@ PUBLIC_BUILD=$(node scripts/build-public.mjs)
 trap 'rm -rf -- "$PUBLIC_BUILD"' EXIT
 echo "▶ Deploy (wrangler pages, production branch)"
 npx wrangler pages deploy "$PUBLIC_BUILD" --project-name="$PROJECT" --branch=main \
-  --commit-dirty=true --commit-hash="$COMMIT" --commit-message="$COMMIT_MSG"
+  --commit-dirty=false --commit-hash="$COMMIT" --commit-message="$COMMIT_MSG"
 
 # 5. Smoke — versioned alias (immune to 4h-stale zone cache)
 echo ""

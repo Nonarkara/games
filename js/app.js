@@ -112,7 +112,7 @@ const WINGS = [
 
 const WING_META = {
   train: { title: 'TRAIN', sub: 'Lab tasks with a paper trail. Gains stay closest to what you practice.' },
-  arcade: { title: 'ARCADE', sub: 'Classics, shooters, casinos, and the AI sandbox. Scoreboards count.' },
+  arcade: { title: 'ARCADE', sub: 'Classics, shooters, card tables and a game builder.' },
   learn: { title: 'LEARN', sub: 'Math, language, science, and kids drills — fluency under a clock.' },
   labs: { title: 'LABS', sub: 'Hand-curated rooms. Friends, parties, private packs, drinking prompts. 18+ for the drinking set.' },
   meta: { title: 'SIGNAL', sub: 'Why this floor exists.' }
@@ -182,7 +182,7 @@ const gamesCatalog = [
   { id: 'trivia-master', code: 'TRV', title: 'Trivia Master', wing: 'arcade', category: 'adult-mind', domain: 'Knowledge', age: 'Teen+', desc: 'Answer quick questions about history, science, sci-fi, and games.', tags: ['Trivia', 'Quiz'], renderer: renderTriviaMaster },
   { id: 'pattern-breaker', code: 'PTN', title: 'Pattern Breaker', wing: 'arcade', category: 'adult-mind', domain: 'Deduction', age: 'Teen+', desc: 'Find the hidden path of four joined cells. Hints show which are right after each try.', tags: ['Logic', 'Deduction'], renderer: renderPatternBreaker },
   { id: 'rom-loader', code: 'ROM', title: 'ROM / SWF Inspector', wing: 'arcade', category: 'classics', domain: 'Files', age: 'All', desc: 'Drop a .nes / .gb / .sfc / .swf file. This only reads the header, never plays it.', tags: ['Local', 'Inspector'], renderer: renderRomLoader },
-  { id: 'ai-sandbox', code: 'AIG', title: 'AI Game Builder', wing: 'arcade', category: 'ai-studio', domain: 'Sandbox', age: 'All', desc: 'Type a prompt or pick a preset. A tiny game appears you can play.', tags: ['AI', 'Sandbox'], renderer: renderAIGameStudio },
+  { id: 'ai-sandbox', code: 'AIG', title: 'Game Builder', wing: 'arcade', category: 'ai-studio', domain: 'Sandbox', age: 'All', desc: 'Name a hero, a hazard and a prize in one sentence, then play the runner it makes.', tags: ['Sandbox'], renderer: renderAIGameStudio },
   { id: 'warehouse-push', code: 'WHK', title: 'Warehouse Push', wing: 'arcade', category: 'classics', domain: 'Spatial planning', age: '8+', desc: 'Push every crate onto a target. You can undo a step, but you can never pull.', tags: ['Classic', 'Planning', 'Open source'], credit: 'Steven Lambert · CC0', source: 'https://gist.github.com/straker/2fddb507d4bb6bec54ea2fdb022d020c', renderer: renderWarehousePush },
   { id: 'rock-paper-scissors', code: 'RPS', title: 'Rock Paper Scissors', wing: 'arcade', category: 'casual-friv', domain: 'Prediction', age: 'All', desc: 'Pick rock, paper, or scissors. The CPU reads your habits — mix it up.', tags: ['Casual', 'Prediction'], renderer: renderRockPaperScissors },
   { id: 'paper-soccer', code: 'PSF', title: 'Paper Soccer', wing: 'arcade', category: 'casual-friv', domain: 'Table soccer', age: 'All', desc: 'Place a pass, bank off wooden rails, move one man. First to 3 wins.', tags: ['Two player', 'Soccer', 'Table', 'Opponent'], renderer: renderPaperSoccer },
@@ -196,7 +196,7 @@ const gamesCatalog = [
   { id: 'frogger', code: 'FRG', title: 'Frogger', wing: 'arcade', category: 'classics', domain: 'Timing', age: 'All', desc: 'Cross five lanes of traffic. Every crossing rebuilds the road faster.', paper: 'Konami 1981', tags: ['Timing', 'Lanes', 'Classic'], renderer: renderFrogger },
   { id: 'connect-four', code: 'CF4', title: 'Connect Four', wing: 'arcade', category: 'adult-mind', domain: 'Adversarial play', age: 'All', desc: 'Drop discs into columns and connect four before the computer does.', tags: ['Opponent', 'Minimax', 'Strategy'], renderer: renderConnectFour },
   { id: 'solitaire', code: 'KLD', title: 'Klondike Solitaire', wing: 'arcade', category: 'classics', domain: 'Sequencing', age: 'All', desc: 'Build alternating-color stacks, then move each suit from Ace to King.', tags: ['Cards', 'Patience', 'Classic'], renderer: renderSolitaire },
-  { id: 'chess', code: 'CHS', title: 'Chess', wing: 'arcade', category: 'classics', domain: 'Adversarial play', age: '10+', desc: 'Move your pieces against a depth-3 alphabeta. Full rules: castling, en passant, promotion.', tags: ['Opponent', 'Strategy', 'Classic'], renderer: renderChess },
+  { id: 'chess', code: 'CHS', title: 'Chess', wing: 'arcade', category: 'classics', domain: 'Adversarial play', age: '10+', desc: 'Move your pieces and checkmate the computer. Full rules: castling, en passant, promotion.', tags: ['Opponent', 'Strategy', 'Classic'], renderer: renderChess },
   { id: 'checkers', code: 'CHK', title: 'Checkers', wing: 'arcade', category: 'classics', domain: 'Adversarial play', age: '8+', desc: 'Move your men on an American 8×8 board. Mandatory captures, multi-jumps, kinging.', tags: ['Opponent', 'Strategy', 'Classic'], renderer: renderCheckers },
   { id: 'spider-solitaire', code: 'SPD', title: 'Spider Solitaire', wing: 'arcade', category: 'classics', domain: 'Sequencing', age: '10+', desc: 'Build K→A runs across two decks and 10 columns. 1-suit (any stack) or 4-suit (same suit).', tags: ['Cards', 'Patience', 'Classic'], renderer: renderSpiderSolitaire },
   { id: 'go', code: 'GO', title: 'Go', wing: 'arcade', category: 'classics', domain: 'Adversarial play', age: '12+', desc: 'Place stones on 9×9, 11×11, 13×13, or 19×19. Beginner, intermediate, or pro AI. Komi 6.5.', tags: ['Opponent', 'Strategy', 'Ancient', 'Board game'], renderer: renderGo },
@@ -243,11 +243,7 @@ export { gamesCatalog };
 class NgsApp {
   constructor() {
     this.activeWing = 'train';
-    this.focusChosen = false;
     this.searchQuery = '';
-    // No seeded focus: the hero opens on the house game (see featuredGame).
-    // renderGameBay pulls focus back into the visible grid on its own.
-    this.focusId = null;
     this._releaseModalUX = null;
     this.initUI();
   }
@@ -413,7 +409,7 @@ class NgsApp {
         <p class="arcade-play-count"${stats.gamesPlayed ? '' : ' hidden'}><b id="played-count">${stats.gamesPlayed || 0}</b><span>PLAYS</span></p>
         <button id="research-link" class="arcade-research-link" type="button" aria-label="Open Research">RESEARCH</button>
         <button id="about-link" class="arcade-about-link" type="button" aria-label="Open the About panel">WHY</button>
-        <button id="sound-toggle-btn" class="arcade-sound" type="button" aria-label="Toggle sound">${soundFx.muted ? 'MUTED' : 'SOUND'}</button>
+        <button id="sound-toggle-btn" class="arcade-sound" type="button" aria-label="${soundFx.muted ? 'Muted, turn sound on' : 'Sound on, mute'}">${soundFx.muted ? 'MUTED' : 'SOUND'}</button>
       </div>
     `;
   }
@@ -588,17 +584,23 @@ class NgsApp {
     if (!gridEl) return;
 
     const filtered = this.filteredGames();
+    // A phone hides the opening tiles while searching: the keyboard covers
+    // everything below them, so results have to start at the top.
+    const wasSearching = document.body.classList.contains('is-searching');
+    const isSearching = document.body.classList.toggle('is-searching', Boolean(this.searchQuery.trim()));
+    if (isSearching && !wasSearching && innerWidth <= 760) scrollTo({ top: 0, behavior: 'instant' });
+    // A search covers every room, so light ALL while it runs.
+    const litWing = this.searchQuery.trim() ? 'all' : this.activeWing;
+    document.querySelectorAll('.cabinet-wing').forEach(tab => {
+      tab.classList.toggle('is-active', tab.dataset.wing === litWing);
+      tab.setAttribute('aria-pressed', String(tab.dataset.wing === litWing));
+    });
     this._playedIds = new Set(AnalyticsService.getLog().map(entry => entry.gameId));
     gridEl.className = 'game-library';
 
     if (filtered.length === 0) {
       gridEl.innerHTML = `<p class="cabinet-empty">Nothing matches “${this.esc(this.searchQuery)}”.<br><span style="opacity:.7">Try what the game <em>is</em> — colour, cards, chess, typing, drinking, reaction — or clear the search.</span></p>`;
       return;
-    }
-
-    // Keep focus inside the visible list
-    if (!filtered.some(g => g.id === this.focusId)) {
-      this.focusId = filtered[0].id;
     }
 
     const order = ['train', 'arcade', 'learn', 'labs', 'meta'];
@@ -608,12 +610,10 @@ class NgsApp {
 
     const showGroupLabels = this.activeWing === 'all' || Boolean(this.searchQuery.trim());
 
-    // A search spans every room, so say so — otherwise the still-highlighted
-    // room chip contradicts the list underneath it.
     const searching = this.searchQuery.trim();
     const summary = searching
       ? `<div class="search-summary">
-           <span><b>${filtered.length}</b> ${filtered.length === 1 ? 'cartridge' : 'cartridges'} match “${this.esc(searching)}” · all rooms</span>
+           <span><b>${filtered.length}</b> ${filtered.length === 1 ? 'game matches' : 'games match'} “${this.esc(searching)}” · all rooms</span>
            <button id="search-clear" type="button">✕ CLEAR</button>
          </div>`
       : '';
@@ -624,7 +624,7 @@ class NgsApp {
           ${showGroupLabels ? `<div><h2>${WING_META[wing]?.title || wing}</h2></div>` : ''}
           <p>${WING_META[wing]?.sub || ''}</p>
         </header>
-        <ul class="select-list" role="listbox" aria-label="${WING_META[wing]?.title || 'Games'}">
+        <ul class="select-list" aria-label="${WING_META[wing]?.title || 'Games'}">
           ${games.map(game => this.selectRow(game)).join('')}
         </ul>
       </section>
@@ -650,25 +650,12 @@ class NgsApp {
     }
 
     gridEl.querySelectorAll('[data-game]').forEach(row => {
-      row.addEventListener('focus', () => {
-        this.focusId = row.dataset.game;
-        this.focusChosen = true;
-        this.paintFocus();
-      });
-      const launch = () => this.launchGame(row.dataset.game);
-      row.addEventListener('click', launch);
-      row.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); launch(); }
-      });
+      row.addEventListener('click', () => this.launchGame(row.dataset.game));
     });
-
-    this.paintFocus();
-    this.renderAttract();
   }
 
   selectRow(game) {
     const high = StorageService.getHighScore(game.id);
-    const isFocus = this.focusChosen && game.id === this.focusId;
     const guide = getBrainGuide(game);
     const isNew = ['color-march-pro', 'verbal-fluency', 'digit-symbol',
       'reversi', 'dots-boxes', 'flood-it', 'peg-solitaire'].includes(game.id);
@@ -681,25 +668,18 @@ class NgsApp {
       high ? `Best ${high}` : hasPlayed && 'Played'
     ].filter(Boolean).join(' · ');
     return `
-      <li class="select-row ${isFocus ? 'is-focus' : ''}" data-game="${game.id}" tabindex="0" role="option" aria-selected="${isFocus}" aria-label="${game.title}">
+      <li><button type="button" class="select-row" data-game="${game.id}">
         ${spriteImg(game.id, 'cart-sprite')}
         <span class="select-name">${game.title}${isNew && !hasPlayed ? ' <b class="select-new">New</b>' : ''}</span>
         <span class="select-desc">${game.desc}</span>
         <span class="select-brain">${guide.label}</span>
         <span class="select-card-bottom"><span>${facts}</span><b>Play</b></span>
-      </li>`;
-  }
-
-  paintFocus() {
-    document.querySelectorAll('.select-row').forEach(row => {
-      const on = this.focusChosen && row.dataset.game === this.focusId;
-      row.classList.toggle('is-focus', on);
-      row.setAttribute('aria-selected', on ? 'true' : 'false');
-    });
+      </button></li>`;
   }
 
   launchGame(gameId, opts = {}) {
     if (this._openGameId === gameId) return;
+    this._closeResearch?.(); // browser Forward can open a game over Research
     if (this._openGameId && this._openGameId !== gameId && this._closeGame) {
       this._closeGame({ fromHistory: true });
     }
@@ -774,7 +754,7 @@ class NgsApp {
       const identity = Object.entries(opener?.dataset || {}).filter(([key]) => ['discovery', 'game', 'mood'].includes(key));
       this.renderRailMeta();
       this.renderGameBay();
-      if (didStart) this.renderAttract();
+      this.renderAttract();
       this._modalOpener = null;
       const replacement = selector && [...document.querySelectorAll(selector)].find(el =>
         identity.every(([key, value]) => el.dataset[key] === value));
@@ -795,6 +775,8 @@ class NgsApp {
     // About is a reading surface, not a drill — skip the briefing gate.
     if (game.id === 'about-dr-non') {
       game.renderer(container, closeGame);
+      const heading = container.querySelector('#about-title');
+      if (heading) { heading.tabIndex = -1; heading.focus({ preventScroll: true }); }
       return;
     }
 
@@ -916,9 +898,17 @@ class NgsApp {
     this._modalOpener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     overlay.classList.remove('hidden');
     container.innerHTML = '';
-    const closeResearch = () => {
+    const floor = [...document.body.children].filter(el =>
+      el !== overlay && el.matches('header, main, footer') && !el.inert);
+    floor.forEach(el => { el.inert = true; });
+    const dialog = { role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Research' };
+    for (const [name, value] of Object.entries(dialog)) container.setAttribute(name, value);
+    const closeResearch = this._closeResearch = () => {
+      this._closeResearch = null;
       overlay.classList.add('hidden');
       container.innerHTML = '';
+      floor.forEach(el => { el.inert = false; });
+      for (const name of Object.keys(dialog)) container.removeAttribute(name);
       if (this._releaseModalUX) { this._releaseModalUX(); this._releaseModalUX = null; }
       const opener = this._modalOpener;
       this._modalOpener = null;
@@ -926,9 +916,18 @@ class NgsApp {
     };
     this._releaseModalUX = bindModalUX(overlay, closeResearch);
     renderResearch(container, closeResearch);
+    const heading = container.querySelector('#research-title');
+    if (heading) { heading.tabIndex = -1; heading.focus({ preventScroll: true }); }
   }
 
   bindEvents() {
+    // Safari does not focus a button when it is clicked, so closing a window
+    // had nowhere to send the player back to.
+    document.addEventListener('click', (e) => {
+      const button = e.target.closest?.('header button, main button');
+      if (button && button !== document.activeElement) button.focus({ preventScroll: true });
+    }, true);
+
     document.addEventListener('input', (e) => {
       if (e.target.id === 'search-input') {
         this.searchQuery = e.target.value;
@@ -941,9 +940,13 @@ class NgsApp {
       if (wingBtn) {
         soundFx.playClick();
         this.activeWing = wingBtn.dataset.wing;
-        this.focusId = null;
+        this.searchQuery = '';
+        const search = document.querySelector('#search-input');
+        if (search) search.value = '';
         this.renderWingBar();
         this.renderGameBay();
+        // The bar was redrawn, so hand focus to the new copy of the same button.
+        document.querySelector(`.cabinet-wing[data-wing="${this.activeWing}"]`)?.focus({ preventScroll: true });
         return;
       }
 
@@ -951,7 +954,7 @@ class NgsApp {
         const btn = document.querySelector('#sound-toggle-btn');
         soundFx.init();
         const muted = soundFx.toggleMute();
-        if (btn) btn.textContent = muted ? 'MUTED' : 'SOUND';
+        if (btn) { btn.textContent = muted ? 'MUTED' : 'SOUND'; btn.setAttribute('aria-label', muted ? 'Muted, turn sound on' : 'Sound on, mute'); }
         return;
       }
 

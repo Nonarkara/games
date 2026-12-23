@@ -33,10 +33,8 @@ Files:
 - `scripts/server-init.sh` — operator: create D1, patch wrangler.jsonc,
   apply schema, print the binding.
 - `js/storage.js` — adds `submitScoreToServer` + `fetchLeaderboardFromServer`
-  (async, 5s timeout, never throws). `submitScore` is fire-and-forget
-  server-side; the result-screen also refreshes from the server after a
-  successful local submit so the canonical top-5 replaces the local one
-  if it differs.
+  (async, 5s timeout, never throws). The world's board is shown on the
+  result card and never saved over this browser's own scores.
 - `js/ui.js` — `form.onsubmit` paints the local board first, then
   asynchronously swaps in the server board if the GET succeeds.
 
@@ -258,8 +256,7 @@ npm run smoke  # every playable cart + guest save panel at the requested viewpor
 `scripts/visual-audit.sh` is the operator for the design register. Scans
 `css/` + `js/` for: non-zero `border-radius`, drop `box-shadow`,
 `backdrop-filter`, `filter: blur`, decorative `linear-gradient`, and
-unapproved fonts. Supports `--strict` (exit 1 on any violation) and
-`--fix` (auto-fix where possible).
+unapproved fonts. Supports `--strict` (exit 1 on any violation).
 
 Final audit: **0 violations**. The 16-bit register is consistent
 across the floor.
@@ -276,7 +273,7 @@ Pass details:
 ## Push operator (Phase 8 part 2, 2026-08-10)
 
 `scripts/push.sh` is the safe-push operator. Refuses to push to
-main/master without `--force`, refuses dirty working trees, shows the
+main/master without `--allow-main`, refuses dirty working trees, shows the
 commit list that will go up, asks for confirmation, then pushes and
 fetches back to report the new remote HEAD. Used to land the
 4-commit backlog on `origin/codex/arcade-revival` (the local was 4

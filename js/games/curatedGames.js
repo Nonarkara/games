@@ -125,7 +125,7 @@ export function renderPatternBreaker(container, onClose) {
         render();
         setTimeout(() => {
           showResult({
-            container, title: 'CIPHER LOCKED', message: 'The path stayed hidden. (Answer revealed.)',
+            container, title: 'CIPHER LOCKED', message: `The path was ${hidden.map(n => n.r * GRID + n.c + 1).join(', ')}, counting cells from the top left.`,
             score: 0, gameId: 'pattern-breaker',
             onRestart: () => start(), onClose
           });
@@ -225,13 +225,14 @@ export function renderReflexMatrix(container, onClose) {
       do { id = Math.floor(Math.random() * CELLS); tries++; } while (occupied.has(id) && tries < 30);
       if (occupied.has(id)) return;
       active.push({ id, spawnedAt: Date.now(), ttl: ttl() });
-      render();
+      paint();
     }
 
     function arm() {
       if (armed || over) return;
       armed = true;
       nextSpawn = Date.now() + 500;
+      paint();
       interval = setInterval(tick, 100);
     }
 
@@ -244,7 +245,7 @@ export function renderReflexMatrix(container, onClose) {
         lives -= expired.length;
         soundFx.playHit();
         if (lives <= 0) return endGame();
-        render();
+        paint();
       }
       if (now >= nextSpawn) {
         spawn();
@@ -265,7 +266,7 @@ export function renderReflexMatrix(container, onClose) {
       soundFx.playCoin();
       const newWave = 1 + Math.floor(score / 100);
       if (newWave > wave) { wave = newWave; soundFx.playWin(); }
-      render();
+      paint();
     }
 
     function endGame() {
@@ -275,6 +276,18 @@ export function renderReflexMatrix(container, onClose) {
         container, title: 'REFLEX OVERLOAD', message: `Reached wave ${wave}.`,
         score, gameId: 'reflex-matrix',
         onRestart: () => start(), onClose
+      });
+    }
+
+    // The cells are built once and repainted. Rebuilding them on every spawn
+    // dropped any click that was half way through, and the keyboard focus.
+    function paint() {
+      container.querySelector('#rm-score').textContent = score;
+      container.querySelector('#rm-wave').textContent = wave;
+      container.querySelector('#rm-lives').textContent = '●'.repeat(Math.max(0, lives)) + '○'.repeat(Math.max(0, 3 - lives));
+      container.querySelector('#rm-hint').textContent = armed ? 'Tap amber cells before they fade · Faster = more points' : 'Tap the grid to start';
+      container.querySelectorAll('.rm-cell').forEach((btn, i) => {
+        btn.className = `rm-cell aspect-square border flex items-center justify-center transition ${active.some(x => x.id === i) ? 'bg-amber-500 border-amber-300 animate-pulse' : 'bg-zinc-900 border-amber-500/20'}`;
       });
     }
 
@@ -291,18 +304,15 @@ export function renderReflexMatrix(container, onClose) {
           </div>
 
           <div class="flex justify-between items-center stage-hud">
-            <div>SCORE: <span class="text-white text-base">${score}</span></div>
-            <div>WAVE: <span class="text-amber-400 text-base">${wave}</span></div>
-            <div>LIVES: <span class="text-red-500 text-base">${'●'.repeat(Math.max(0, lives))}${'○'.repeat(Math.max(0, 3 - lives))}</span></div>
+            <div>SCORE: <span id="rm-score" class="text-white text-base"></span></div>
+            <div>WAVE: <span id="rm-wave" class="text-amber-400 text-base"></span></div>
+            <div>LIVES: <span id="rm-lives" class="text-red-500 text-base"></span></div>
           </div>
 
           <div class="grid gap-1.5 mx-auto" style="grid-template-columns:repeat(${GRID_N},1fr);max-width:360px">
-            ${Array.from({length: CELLS}).map((_, i) => {
-              const a = active.find(x => x.id === i);
-              return `<button class="rm-cell aspect-square border flex items-center justify-center transition ${a ? 'bg-amber-500 border-amber-300 animate-pulse' : 'bg-zinc-900 border-amber-500/20'}" data-id="${i}"></button>`;
-            }).join('')}
+            ${Array.from({length: CELLS}).map((_, i) => `<button class="rm-cell" data-id="${i}" aria-label="Cell ${i + 1}"></button>`).join('')}
           </div>
-          <p class="note-text text-zinc-400 text-center mt-4">${armed ? 'Tap amber cells before they fade · Faster = more points' : 'Tap the grid to start'}</p>
+          <p id="rm-hint" class="note-text text-zinc-400 text-center mt-4"></p>
         </div>
       `;
 
@@ -313,6 +323,7 @@ export function renderReflexMatrix(container, onClose) {
           hit(parseInt(btn.dataset.id, 10));
         };
       });
+      paint();
     }
 
     render();

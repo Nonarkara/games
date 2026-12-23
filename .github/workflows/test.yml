@@ -16,7 +16,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - run: bash scripts/hooks/pre-commit-secrets.sh --all
       - run: npm test
+      - run: npm run check
+      - run: npm run test:party
       - run: npm run test:typography
       - run: bash scripts/visual-audit.sh --strict
       - run: npm run test:security

@@ -304,8 +304,8 @@ export function renderPirateTank(container, onClose) {
       <div id="tank-stage" class="mb-3"></div>
 
       <div class="flex gap-3 mb-3">
-        <button id="turn-left" class="flex-1 py-4 border border-zinc-600 text-zinc-200 font-black tracking-widest text-sm min-h-[44px]">◀ TURN</button>
-        <button id="turn-right" class="flex-1 py-4 border border-zinc-600 text-zinc-200 font-black tracking-widest text-sm min-h-[44px]">TURN ▶</button>
+        <button id="turn-left" class="flex-1 py-4 border border-zinc-600 text-zinc-200 font-black tracking-widest text-sm min-h-[44px]">◀︎ TURN</button>
+        <button id="turn-right" class="flex-1 py-4 border border-zinc-600 text-zinc-200 font-black tracking-widest text-sm min-h-[44px]">TURN ▶︎</button>
       </div>
       <button id="insert-btn" class="w-full py-4 bg-amber-500 text-black font-black tracking-widest text-sm min-h-[44px] mb-3">Push the knife in</button>
 
@@ -317,17 +317,19 @@ export function renderPirateTank(container, onClose) {
     draw();
 
     container.querySelector('#close-game-btn').onclick = onClose;
-    container.querySelector('#turn-left').onclick = () => { barrel.turn(-15); soundFx.playClick(); draw(); };
-    container.querySelector('#turn-right').onclick = () => { barrel.turn(15); soundFx.playClick(); draw(); };
+    // Once the pirate is up, the barrel holds still until the result shows.
+    container.querySelector('#turn-left').onclick = () => { if (state === 'done') return; barrel.turn(-15); soundFx.playClick(); draw(); };
+    container.querySelector('#turn-right').onclick = () => { if (state === 'done') return; barrel.turn(15); soundFx.playClick(); draw(); };
     container.querySelector('#insert-btn').onclick = () => {
+      if (state === 'done') return;
       const result = barrel.insert(0);
       if (result.ok) {
         state = 'done';
         soundFx.playWin();
         message = 'The knife goes home, and the pirate comes up.';
         messageTone = 'text-amber-400';
-        draw();
-        showResult({
+        say();
+        setTimeout(() => showResult({
           container,
           title: 'PIRATE ABOARD',
           message: 'You found the deep bore and turned it to the blade. A hole square on is a circle, edge on it is a slit — and only the deep bore looks black, because you are looking down it.',
@@ -336,25 +338,32 @@ export function renderPirateTank(container, onClose) {
           tone: 'win',
           onRestart: () => renderPirateTank(container, onClose),
           onClose
-        });
+        }), 900);
       } else if (result.reason === 'too-shallow') {
         soundFx.playHit();
         message = 'The blade stops short — that hole is bored shallow. Find the one that goes deeper.';
         messageTone = 'text-zinc-300';
-        draw();
+        say();
       } else {
         soundFx.playHit();
         message = 'No hole at the blade. Turn the barrel until a hole comes round.';
         messageTone = 'text-zinc-300';
-        draw();
+        say();
       }
     };
+
+    function say() {
+      const line = container.querySelector('#tank-feedback');
+      line.textContent = message;
+      line.className = `text-xs min-h-[2.4em] ${messageTone}`;
+      draw();
+    }
 
     // Drag to turn. Pointer events keep it working on touch and mouse alike.
     let dragging = false, lastX = 0;
     canvas.addEventListener('pointerdown', e => { dragging = true; lastX = e.clientX; canvas.setPointerCapture(e.pointerId); });
     canvas.addEventListener('pointermove', e => {
-      if (!dragging) return;
+      if (!dragging || state === 'done') return;
       const dx = e.clientX - lastX;
       lastX = e.clientX;
       barrel.turn(dx * 0.9);

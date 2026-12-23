@@ -26,17 +26,6 @@ const server = http.createServer((req, res) => {
   try {
     const host = req.headers.host || 'localhost';
     const parsedUrl = new URL(req.url, `http://${host}`);
-    // Local development has no Pages Functions runtime. Mirror the one public
-    // auth read so the UI can enter honest guest mode without a noisy 404.
-    if (req.method === 'GET' && parsedUrl.pathname === '/api/auth/status') {
-      res.writeHead(200, {
-        'Content-Type': 'application/json; charset=utf-8',
-        'Cache-Control': 'no-store',
-        'X-Content-Type-Options': 'nosniff'
-      });
-      res.end(JSON.stringify({ authenticated: false, google_available: false, user: null }));
-      return;
-    }
     let reqPath = parsedUrl.pathname === '/' ? '/index.html' : decodeURIComponent(parsedUrl.pathname);
     const segments = reqPath.split(/[\\/]/);
     const publicRoots = new Set(['js', 'css', 'public', 'vendor', 'fonts', 'images']);

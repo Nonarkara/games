@@ -182,6 +182,8 @@ export function renderMinesweeper(container, onClose) {
     let gameState = 'playing'; // 'playing' | 'won' | 'lost'
     let firstClick = true;
     let flagsLeft = minesCount;
+    // One press outlives the redraw it causes, so its state lives out here.
+    let pressTimer = null, touching = false, longPressed = false, suppressClick = false;
 
     function buildBoard() {
       grid = [];
@@ -293,7 +295,7 @@ export function renderMinesweeper(container, onClose) {
           onRestart: () => start(),
           onClose
         });
-      }, 250);
+      }, 1500); // long enough to see where the mines were
     }
 
     function winGame() {
@@ -353,8 +355,6 @@ export function renderMinesweeper(container, onClose) {
 
       container.querySelector('#close-game-btn').onclick = () => onClose();
 
-      let pressTimer = null, longPressed = false;
-
       container.querySelectorAll('.mine-cell').forEach(btn => {
         const r = parseInt(btn.dataset.r, 10);
         const c = parseInt(btn.dataset.c, 10);
@@ -363,22 +363,22 @@ export function renderMinesweeper(container, onClose) {
         // suppressed the synthesized click, so a quick tap could never
         // reveal a tile on a phone. suppressClick de-dupes the click that
         // still follows our explicit pointer-driven reveal.
-        let suppressClick = false;
-
         btn.onclick = () => {
           if (suppressClick) { suppressClick = false; return; }
-          if (longPressed) { longPressed = false; return; }
           reveal(r, c);
         };
 
         btn.oncontextmenu = (e) => {
           e.preventDefault();
+          if (touching) return; // the long press already did this
           toggleFlag(r, c);
         };
 
         btn.onpointerdown = (e) => {
-          if (e.pointerType !== 'touch') return;
-          longPressed = false;
+          touching = e.pointerType === 'touch';
+          longPressed = suppressClick = false;
+          clearTimeout(pressTimer);
+          if (!touching) return;
           pressTimer = setTimeout(() => {
             longPressed = true;
             suppressClick = true;
