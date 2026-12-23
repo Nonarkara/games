@@ -159,7 +159,8 @@ export function renderMentalMathThai(container, onClose) {
     for (let d = 0; d <= 9; d++) {
       handlers[String(d)] = () => { if (over || typed.length >= 4) return; typed += String(d); paint(); };
     }
-    handlers.Enter = submit;
+    // A keypad button keeps focus after a click; without this, Enter would press it too.
+    handlers.Enter = (e) => { if (e.target?.closest?.('.mmt-key')) e.preventDefault(); submit(); };
     handlers.Backspace = () => { typed = typed.slice(0, -1); paint(); };
     kb.on(handlers);
 

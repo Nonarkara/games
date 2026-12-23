@@ -52,7 +52,7 @@ export function renderTrailMaking(container, onClose) {
       return placed;
     }
 
-    function render() {
+    function render(focusIdx = -1) {
       // Positions and the clock are fixed per part (set in start) — a trail
       // you can plan across is the whole task. Re-randomising per click and
       // restarting the timer made the final time measure only the last click.
@@ -63,7 +63,7 @@ export function renderTrailMaking(container, onClose) {
           <div class="flex justify-between items-center mb-4">
             <div class="flex items-center gap-3">
               <div><h2 class="text-xl font-black text-amber-400 tracking-wider">Part ${phase}</h2>
-              <p class="stage-line">${phase === 'A' ? 'Click 1 → 2 → 3 → ... in order' : 'Click 1 → A → 2 → B → 3 → C alternating'}</p></div>
+              <p class="stage-line">${phase === 'A' ? 'Tap 1 → 2 → 3 → ... in order' : 'Tap 1 → A → 2 → B → 3 → C alternating'}</p></div>
             </div>
             <button id="close-game-btn" class="axiom-close-btn" style="flex-shrink:0">✕ CLOSE</button>
           </div>
@@ -75,8 +75,8 @@ export function renderTrailMaking(container, onClose) {
           <div class="relative bg-zinc-900 border border-amber-500/60" style="width:480px;max-width:100%;height:320px;margin:0 auto" id="tmt-canvas">
             <svg viewBox="0 0 480 320" style="width:100%;height:100%">
               ${positions.map((p, i) => `
-                <g class="tmt-dot" data-idx="${i}" style="cursor:pointer">
-                  <circle cx="${p.x}" cy="${p.y}" r="18" fill="${i < targetIdx ? '#22c55e' : i === targetIdx ? '#f59e0b' : '#1f2937'}" stroke="#fbbf24" stroke-width="2"/>
+                <g class="tmt-dot" data-idx="${i}" tabindex="0" role="button" aria-label="${labels[i]}${i < targetIdx ? ', done' : ''}" style="cursor:pointer">
+                  <circle cx="${p.x}" cy="${p.y}" r="18" fill="${i < targetIdx ? '#15803d' : '#1f2937'}" stroke="#fbbf24" stroke-width="2"/>
                   <text x="${p.x}" y="${p.y + 5}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-weight="700" font-size="14" fill="${i < targetIdx ? '#ffffff' : '#f59e0b'}">${labels[i]}</text>
                 </g>`).join('')}
             </svg>
@@ -84,15 +84,23 @@ export function renderTrailMaking(container, onClose) {
         </div>`;
       container.querySelector('#close-game-btn').onclick = () => { clearTimeout(timer); onClose(); };
       container.querySelectorAll('.tmt-dot').forEach(d => {
-        d.onclick = () => onDot(parseInt(d.dataset.idx, 10));
+        const idx = parseInt(d.dataset.idx, 10);
+        d.onclick = () => onDot(idx);
+        d.onkeydown = e => {
+          if (e.key !== 'Enter' && e.key !== ' ') return;
+          e.preventDefault();
+          onDot(idx, true);
+        };
       });
+      // A keyboard player stays on the dot they just pressed.
+      if (focusIdx >= 0) container.querySelector(`.tmt-dot[data-idx="${focusIdx}"]`)?.focus();
     }
 
-    function onDot(idx) {
+    function onDot(idx, byKey = false) {
       if (idx !== targetIdx) {
         errors++;
         soundFx.playHit();
-        render();
+        render(byKey ? idx : -1);
         return;
       }
       soundFx.playCoin();
@@ -107,7 +115,7 @@ export function renderTrailMaking(container, onClose) {
         }
         return;
       }
-      render();
+      render(byKey ? idx : -1);
     }
 
     function renderPartIntro(next, prevTime) {
@@ -116,7 +124,7 @@ export function renderTrailMaking(container, onClose) {
           <div class="flex justify-between items-center mb-4">
             <div><h2 class="text-xl font-black text-amber-400 tracking-wider">PART A DONE — ${prevTime.toFixed(1)}s</h2></div>
           </div>
-          <p class="text-zinc-200 text-sm mb-4">Part A complete in ${prevTime.toFixed(1)}s with ${errors} error${errors === 1 ? '' : 's'}. Part B alternates numbers and letters. Click continue when ready.</p>
+          <p class="text-zinc-200 text-sm mb-4">Part A complete in ${prevTime.toFixed(1)}s with ${errors} error${errors === 1 ? '' : 's'}. Part B alternates numbers and letters. Tap continue when ready.</p>
           <button id="tmt-continue" class="w-full py-4 bg-amber-500 text-black font-black tracking-widest text-sm hover:opacity-90">Continue to part B →</button>
         </div>`;
       container.querySelector('#tmt-continue').onclick = () => start('B', prevTime);
@@ -341,6 +349,7 @@ export function renderIowaGambling(container, onClose) {
     }
 
     function onPick(id) {
+      if (trial >= TRIALS) return; // the result is on its way
       const deck = DECKS.find(d => d.id === id);
       draw(deck);
       trial++;

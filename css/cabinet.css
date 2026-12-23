@@ -143,3 +143,17 @@
 
 /* Flappy's only help line lives in its header, so phones keep it */
 .phone-arcade--flap .phone-arcade-head { display: flex; margin-bottom: 8px; }
+
+/* Fingers. Fast taps on a pad must not zoom the page, a long press must not
+   select text, and a swipe on the Tetris well must move the piece, not the page.
+   iPhone Safari zooms into any field whose text is under 16px. */
+.game-modal-container { touch-action: manipulation; }
+/* The whole window, not only the canvas: iPhone Safari selects the nearest text
+   it can find, so holding the pitch used to select "Exit". */
+.game-session-shell { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.game-session-shell :is(input, textarea) { -webkit-user-select: text; user-select: text; }
+.tetris-stage canvas { touch-action: none; }
+@media (pointer: coarse) {
+  .arcade-search input,
+  .game-modal-container :is(input:not([type="range"], [type="checkbox"], [type="radio"], .text-lg, .text-xl, .text-2xl, .axiom-initials-input), select, textarea) { font-size: 16px !important; }
+}

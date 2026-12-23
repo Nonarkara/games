@@ -488,9 +488,9 @@ export const BRAIN_GUIDES = {
   },
   'ai-sandbox': {
     label: 'Systems thinking', minutes: '5–10 min',
-    practice: 'Describe rules, observe the resulting system, then revise the prompt from concrete behavior.',
+    practice: 'Change a part, play the result, then change it again.',
     why: 'Designing a small game turns vague intentions into testable rules and feedback loops.',
-    tip: 'Change one rule at a time so you know what caused the new behavior.',
+    tip: 'Change one thing at a time so you know what made the difference.',
     stack: ['werbach', 'thaler', 'clear']
 
   },
@@ -783,7 +783,7 @@ export const BRAIN_GUIDES = {
   },
   'paper-soccer': {
     label: 'Chess-speed tactical soccer', minutes: '5–12 min',
-    practice: 'Drag to aim and hold for weight; drag back to cancel. Bank shots off rails and post rebounds keep the ball alive. Runners move in clear lines.',
+    practice: 'Drag to set direction and power, then let go; drag back to cancel. Bank shots off rails and post rebounds keep the ball alive. Runners move in clear lines.',
     why: 'Alternating straight-line movement creates genuine spatial strategy: every open channel is an avenue for an attack or an interception trap.',
     tip: 'Offside is active: you cannot run past the second-last defender before the ball. Drag back to the ball if you change your mind about a pass.',
     stack: ['kahneman', 'werbach']

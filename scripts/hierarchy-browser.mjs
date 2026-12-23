@@ -64,11 +64,29 @@ try {
   await page.locator('[data-discovery=surprise]').click();
   await page.locator('.briefing-play').waitFor();
   await page.keyboard.press('Escape');
+  // Forward can open a game over Research. The page must not stay frozen.
+  await page.locator('#research-link').click();
+  await page.goForward();
+  await page.locator('.briefing-play').waitFor();
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(100);
+  assert.equal(await page.evaluate(()=>document.querySelector('main').inert||document.querySelector('header').inert),false,'the page answers again after Research and Forward');
   await page.locator('button[data-wing=labs]').click();
   assert.equal(await page.locator('button[data-wing=labs]').getAttribute('aria-pressed'),'true');
+  await page.evaluate(()=>scrollTo(0,1200));
   await page.locator('#search-input').fill('pirate');
   assert.ok(await page.locator('.select-row').count()>=1);
+  if(width<=480) {
+   // An iPhone keyboard covers everything below about 450px.
+   const bottom=()=>page.locator('.select-row').first().evaluate(e=>e.getBoundingClientRect().bottom);
+   assert.ok(await bottom()<420,'the first search result clears the phone keyboard');
+   await page.evaluate(()=>document.body.classList.remove('is-searching'));
+   assert.ok(await bottom()>420,'results under the opening tiles must fail');
+   await page.evaluate(()=>document.body.classList.add('is-searching'));
+  }
   assert.equal(await page.locator('.attract-feature').getAttribute('data-game'),'paper-soccer','a search never replaces the house game');
+  await page.locator('button[data-wing=arcade]').click();
+  assert.equal(await page.locator('#search-input').inputValue(),'','a room ends the search');
   await page.locator('#search-input').fill('zzzzqx');
   await page.locator('.cabinet-empty').waitFor();
   await page.locator('#search-input').fill('');

@@ -148,6 +148,12 @@ const CALIB_QUESTIONS = [
   { q: 'Speed of sound at sea level, in km/h', a: 1235, unit: 'km/h' }
 ];
 
+/** 'hit', 'miss', or 'wide' when the range is wider than the answer itself. */
+export function judgeRange(answer, lo, hi) {
+  if (hi - lo > Math.abs(answer)) return 'wide';
+  return answer >= lo && answer <= hi ? 'hit' : 'miss';
+}
+
 export function renderCalibration(container, onClose) {
   start();
 
@@ -163,7 +169,7 @@ export function renderCalibration(container, onClose) {
           ${head('CALIBRATION', 'Type a low number and a high number · trap the answer between them')}
           <div class="stage-line text-center mb-3">
             Type a LOW guess and a HIGH guess. You want the true number to sit between them.
-            If you are not sure, make the range wider.
+            If you are not sure, make the range wider, but a range wider than the answer itself does not count.
           </div>
           <div class="flex justify-between items-center stage-hud">
             <div>QUESTION <span class="text-white">${i + 1}</span> / ${ROUNDS}</div>
@@ -192,16 +198,20 @@ export function renderCalibration(container, onClose) {
         e.preventDefault();
         const lo = parseFloat(container.querySelector('#cal-lo').value);
         const hi = parseFloat(container.querySelector('#cal-hi').value);
-        if (!Number.isFinite(lo) || !Number.isFinite(hi) || hi < lo) return;
-        const trapped = item.a >= lo && item.a <= hi;
-        if (trapped) { hits++; soundFx.playCoin(); } else { soundFx.playHit(); }
-        results.push({ q: item.q, a: item.a, lo, hi, trapped });
+        if (!Number.isFinite(lo) || !Number.isFinite(hi)) return;
         const rev = container.querySelector('#cal-reveal');
         rev.hidden = false;
+        if (hi < lo) {
+          rev.innerHTML = '<p class="stage-line text-center">The low number is above the high number. Swap them and try again.</p>';
+          return;
+        }
+        const verdict = judgeRange(item.a, lo, hi), trapped = verdict === 'hit';
+        if (trapped) { hits++; soundFx.playCoin(); } else { soundFx.playHit(); }
+        results.push({ q: item.q, a: item.a, lo, hi, trapped });
         rev.innerHTML = `
           <div class="border ${trapped ? 'border-green-500/60 bg-green-500/10' : 'border-red-500/60 bg-red-500/10'} p-4 text-center">
-            <div class="text-xs ${trapped ? 'text-green-400' : 'text-red-400'} font-black tracking-widest mb-1">${trapped ? 'TRAPPED IT' : 'MISSED'}</div>
-            <div class="text-white text-2xl font-black">${item.a.toLocaleString()}${item.unit ? ' ' + item.unit : ''}</div>
+            <div class="text-xs ${trapped ? 'text-green-400' : 'text-red-400'} font-black tracking-widest mb-1">${trapped ? 'TRAPPED IT' : verdict === 'wide' ? 'RANGE TOO WIDE' : 'MISSED'}</div>
+            <div class="text-white text-2xl font-black">${item.q.startsWith('Year') ? item.a : item.a.toLocaleString()}${item.unit ? ' ' + item.unit : ''}</div>
             <button id="cal-next" class="mt-3 px-8 py-3 bg-amber-500 text-black font-black text-xs tracking-widest">${i + 1 >= ROUNDS ? 'See verdict' : 'Next'}</button>
           </div>`;
         form.querySelectorAll('input,button').forEach(el => el.disabled = true);

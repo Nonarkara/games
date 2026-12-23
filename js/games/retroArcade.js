@@ -10,6 +10,16 @@ import { ScopedKeyboard, showResult } from '../ui.js';
  * 1. RETRO CYBER SNAKE
  *    Fix: small input queue so two quick turns can't reverse into the neck.
  * ======================================================================== */
+/**
+ * Turns waiting to be taken, one per tick, two at most. Each is checked against
+ * the turn before it, so a quick Up then Left goes up, then left.
+ */
+export function queueSnakeTurn(queue, heading, turn) {
+  const last = queue.length ? queue[queue.length - 1] : heading;
+  const sameAxis = turn.dx === last.dx || turn.dy === last.dy; // repeat or reverse
+  return queue.length >= 2 || sameAxis ? queue : [...queue, turn];
+}
+
 export function renderRetroSnake(container, onClose) {
   start();
 
@@ -45,9 +55,9 @@ export function renderRetroSnake(container, onClose) {
           <div></div>
           <button id="btn-up" class="axiom-dpad-btn">▲</button>
           <div></div>
-          <button id="btn-left" class="axiom-dpad-btn">◀</button>
+          <button id="btn-left" class="axiom-dpad-btn">◀︎</button>
           <button id="btn-down" class="axiom-dpad-btn">▼</button>
-          <button id="btn-right" class="axiom-dpad-btn">▶</button>
+          <button id="btn-right" class="axiom-dpad-btn">▶︎</button>
         </div>
       </div>
     `;
@@ -63,7 +73,7 @@ export function renderRetroSnake(container, onClose) {
     // key or tap, so sitting on PLAY does not walk it into a wall.
     let armed = false;
     let dx = 0, dy = 0;
-    let pendingDx = 0, pendingDy = 0;
+    let turns = [];
     let gameInterval = null;
 
     function placeFood() {
@@ -77,17 +87,6 @@ export function renderRetroSnake(container, onClose) {
       } while (tries < 50 && snake.some(s => s.x === food.x && s.y === food.y));
     }
 
-    function queueTurn(nx, ny) {
-      // Reject if reversing into the PENDING direction — comparing against
-      // the current one ate a legal second turn queued inside one tick
-      // (Up then Left within 110ms discarded the Left).
-      const refX = pendingDx || dx;
-      const refY = pendingDy || dy;
-      if ((refX || refY) && nx === -refX && ny === -refY) return;
-      pendingDx = nx;
-      pendingDy = ny;
-    }
-
     function arm(nx, ny) {
       if (over) return;
       if (!armed) {
@@ -95,20 +94,17 @@ export function renderRetroSnake(container, onClose) {
         container.querySelector('#snake-cue')?.remove();
         dx = nx;
         dy = ny;
-        pendingDx = nx;
-        pendingDy = ny;
         gameInterval = setInterval(gameLoop, 110);
         return;
       }
-      queueTurn(nx, ny);
+      turns = queueSnakeTurn(turns, { dx, dy }, { dx: nx, dy: ny });
     }
 
     function gameLoop() {
       if (over || !armed) return;
 
       // Apply the queued turn for this tick.
-      dx = pendingDx;
-      dy = pendingDy;
+      if (turns.length) ({ dx, dy } = turns.shift());
 
       const head = { x: snake[0].x + dx, y: snake[0].y + dy };
 
@@ -160,12 +156,6 @@ export function renderRetroSnake(container, onClose) {
         ctx.fillRect(segment.x * gridSize + 1, segment.y * gridSize + 1, gridSize - 2, gridSize - 2);
       });
 
-      if (!armed) {
-        ctx.fillStyle = '#f59e0b';
-        ctx.font = '14px monospace';
-        ctx.textAlign = 'center';
-        ctx.fillText('PRESS TO START', canvas.width / 2, canvas.height / 2);
-      }
     }
 
     function endGame() {
@@ -242,9 +232,9 @@ export function renderSpaceDefender(container, onClose) {
         </div>
 
         <div class="grid grid-cols-3 gap-2">
-          <button id="space-left" class="axiom-dpad-btn px-2 sm:px-5 py-3">◀ LEFT</button>
+          <button id="space-left" class="axiom-dpad-btn px-2 sm:px-5 py-3">◀︎ LEFT</button>
           <button id="space-shoot" class="px-2 sm:px-8 py-3 bg-amber-500 border border-amber-400 text-black hover:bg-amber-500 font-black text-sm">FIRE</button>
-          <button id="space-right" class="axiom-dpad-btn px-2 sm:px-5 py-3">RIGHT ▶</button>
+          <button id="space-right" class="axiom-dpad-btn px-2 sm:px-5 py-3">RIGHT ▶︎</button>
         </div>
       </div>
     `;

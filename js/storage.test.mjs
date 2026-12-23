@@ -91,7 +91,7 @@ console.warn = warn;
   const won = reply(200, { board: [row], your_rank: 1 });
   script = [won];
   assert.deepEqual(await service.submitScoreToServer('higher-lower', 'NON', 40), { ok: true, board: [row], rank: 1 });
-  assert.equal(service.getLeaderboard('higher-lower')[0].s, 40, 'the server board is cached');
+  assert.deepEqual(service.getLeaderboard('higher-lower'), [], "the world's scores must not replace this browser's own");
 
   for (const [status, retryable] of [[429, true], [503, true], [400, false], [403, false]]) {
     script = [reply(status, { error: 'x' })];

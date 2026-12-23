@@ -27,9 +27,9 @@ const FRAME = 'stage-root relative text-white max-w-xl mx-auto font-mono-hud';
 
 const RTB_DECK = (() => {
   const ranks = ['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
-  const suits = ['♠','♥','♦','♣'];
+  const suits = ['♠︎','♥︎','♦︎','♣︎'];
   const deck = [];
-  for (const r of ranks) for (const s of suits) deck.push({ rank: r, suit: s, value: r === 'A' ? 1 : r === 'J' ? 11 : r === 'Q' ? 12 : r === 'K' ? 13 : parseInt(r), color: (s === '♥' || s === '♦') ? 'red' : 'black' });
+  for (const r of ranks) for (const s of suits) deck.push({ rank: r, suit: s, value: r === 'A' ? 1 : r === 'J' ? 11 : r === 'Q' ? 12 : r === 'K' ? 13 : parseInt(r), color: (s === '♥︎' || s === '♦︎') ? 'red' : 'black' });
   return deck;
 })();
 function shuffle(arr) { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
@@ -59,7 +59,8 @@ export function renderRideTheBus(container, onClose) {
     };
     function render(card) {
       const ph = RTB_PHASES[phase];
-      const red = card.color === 'red';
+      // Only cards already guessed are face up. The next one stays face down.
+      const seen = [secondLast, last].filter(Boolean);
       container.innerHTML = `
         <div class="${FRAME}">
           <div class="flex justify-between items-center mb-4">
@@ -74,9 +75,15 @@ export function renderRideTheBus(container, onClose) {
             <div>PHASE: <span class="text-white text-base">${phase + 1}/4</span></div>
           </div>
           <div class="bg-amber-500/10 border border-amber-500/60 p-3 mb-4 text-center text-zinc-200 text-sm">${ph.guide}</div>
-          <div class="bg-zinc-900 border-2 ${red ? 'border-red-500' : 'border-white'} p-6 mb-4 text-center" style="min-height:160px">
-            <div class="text-7xl font-black ${red ? 'text-red-500' : 'text-white'}">${card.rank}</div>
-            <div class="text-2xl ${red ? 'text-red-500' : 'text-white'}">${card.suit}</div>
+          <div class="flex justify-center gap-3 mb-4">
+            ${seen.map(c => `<div class="rtb-seen bg-zinc-900 border-2 ${c.color === 'red' ? 'border-red-500 text-red-500' : 'border-white text-white'} p-4 text-center" style="width:96px">
+              <div class="text-4xl font-black">${c.rank}</div>
+              <div class="text-2xl">${c.suit}</div>
+            </div>`).join('')}
+            <div class="bg-zinc-900 border-2 border-amber-500 text-amber-400 p-4 text-center" style="width:96px" aria-label="Next card, face down">
+              <div class="text-4xl font-black">?</div>
+              <div class="text-2xl">&nbsp;</div>
+            </div>
           </div>
           <div class="grid grid-cols-2 gap-3" id="rtb-buttons"></div>
         </div>`;
@@ -93,8 +100,8 @@ export function renderRideTheBus(container, onClose) {
     }
     function phaseButtons(p, card, last, secondLast) {
       if (p === 0) return [
-        { label: 'RED ♥♦', value: 'red', color: 'border-red-500 text-red-400' },
-        { label: 'BLACK ♠♣', value: 'black', color: 'border-white text-white' }
+        { label: 'RED ♥︎♦︎', value: 'red', color: 'border-red-500 text-red-400' },
+        { label: 'BLACK ♠︎♣︎', value: 'black', color: 'border-white text-white' }
       ];
       if (p === 1) return [
         { label: 'HIGHER', value: 'higher', color: 'border-amber-500 text-amber-400' },
@@ -105,10 +112,10 @@ export function renderRideTheBus(container, onClose) {
         { label: 'OUTSIDE', value: 'outside', color: 'border-amber-500 text-amber-400' }
       ];
       return [
-        { label: '♠', value: '♠', color: 'border-white text-white text-2xl' },
-        { label: '♥', value: '♥', color: 'border-red-500 text-red-500 text-2xl' },
-        { label: '♦', value: '♦', color: 'border-red-500 text-red-500 text-2xl' },
-        { label: '♣', value: '♣', color: 'border-white text-white text-2xl' }
+        { label: '♠︎', value: '♠︎', color: 'border-white text-white text-2xl' },
+        { label: '♥︎', value: '♥︎', color: 'border-red-500 text-red-500 text-2xl' },
+        { label: '♦︎', value: '♦︎', color: 'border-red-500 text-red-500 text-2xl' },
+        { label: '♣︎', value: '♣︎', color: 'border-white text-white text-2xl' }
       ];
     }
     function answer(guess, card) {
@@ -137,7 +144,7 @@ export function renderRideTheBus(container, onClose) {
       clearTimeout(timer);
       const cleared = drinks < 4 ? 4 : phase;
       const score = rideTheBusScore(cleared, drinks);
-      showResult({ container, title: 'BUS RIDE OVER', message: `Cleared ${cleared} of 4 phases · ${drinks} drinks.`, score, gameId: 'ride-the-bus', tone: drinks < 4 ? 'win' : 'over', onRestart: start, onClose });
+      showResult({ container, title: 'BUS RIDE OVER', message: `Cleared ${cleared} of 4 phases · ${drinks} drinks. The last card was ${last.rank}${last.suit}.`, score, gameId: 'ride-the-bus', tone: drinks < 4 ? 'win' : 'over', onRestart: start, onClose });
     }
     next();
   }
@@ -468,12 +475,10 @@ export function renderTruthOrDare(container, onClose) {
             <button id="tod-did" class="py-5 border-2 border-green-500 text-green-400 font-black tracking-widest text-base hover:bg-green-500 hover:text-black">DID IT</button>
             <button id="tod-drink" class="py-5 border-2 border-red-500 text-red-400 font-black tracking-widest text-base hover:bg-red-500 hover:text-black">DRINK</button>
           </div>
-          <button id="tod-next" class="w-full mt-3 py-3 bg-amber-500 text-black font-black tracking-widest text-sm hover:opacity-90">Next round →</button>
         </div>`;
       container.querySelector('#close-game-btn').onclick = () => { clearTimeout(timer); onClose(); };
-      container.querySelector('#tod-did').onclick = () => { soundFx.playCoin(); };
-      container.querySelector('#tod-drink').onclick = () => { soundFx.playHit(); };
-      container.querySelector('#tod-next').onclick = () => choose();
+      container.querySelector('#tod-did').onclick = () => { soundFx.playCoin(); choose(); };
+      container.querySelector('#tod-drink').onclick = () => { soundFx.playHit(); choose(); };
     }
     function endGame() {
       clearTimeout(timer);

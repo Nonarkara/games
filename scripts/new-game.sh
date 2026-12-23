@@ -41,6 +41,15 @@ PAPER="${9:-}"
 RENDER_CAMEL="render$(echo "$ID" | awk -F- '{for(i=1;i<=NF;i++) $i=toupper(substr($i,1,1))substr($i,2)}1' OFS='')"
 GAME_FILE="js/games/${ID}.js"
 
+# Never write over a game that exists.
+[[ "$ID" =~ ^[a-z0-9]+(-[a-z0-9]+)*$ ]] || { echo "✗ id must be kebab-case: $ID" >&2; exit 1; }
+if [[ -e "$GAME_FILE" ]] || grep -q "id: '$ID'" js/app.js; then
+  echo "✗ '$ID' already exists; pick another id" >&2; exit 1
+fi
+for text in "$CODE" "$TITLE" "$WING" "$CATEGORY" "$DOMAIN" "$AGE" "$DESC" "$PAPER"; do
+  case "$text" in *"'"*|*'`'*|*\\*|*'${'*|*'*/'*|*$'\n'*) echo "✗ use ’ instead of ' and no backslash, backtick, line break or \${ in: $text" >&2; exit 1 ;; esac
+done
+
 # 1. Game file stub
 cat > "$GAME_FILE" <<EOF
 /**

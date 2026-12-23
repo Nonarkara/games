@@ -17,10 +17,12 @@
  * only by the date so there is no profile being optimised against you.
  */
 
-/** Days since epoch — the seed. Local midnight, because that is when a day turns. */
+/**
+ * The seed: a number for the player's calendar date. It turns at local midnight,
+ * and counting the date in UTC gives 22 December the same number everywhere.
+ */
 export function dayNumber(date = new Date()) {
-  const local = new Date(date.getFullYear(), date.getMonth(), date.getDate());
-  return Math.floor(local.getTime() / 86400000);
+  return Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86400000;
 }
 
 /** Small integer hash. Stable across runs and machines, unlike Math.random. */

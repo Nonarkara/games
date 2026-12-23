@@ -12,7 +12,7 @@
  */
 
 import { soundFx } from '../audio.js';
-import { attachReady, showResult } from '../ui.js';
+import { showResult } from '../ui.js';
 
 export const PITCH = Object.freeze({
   length: 105,
@@ -81,6 +81,13 @@ export const BOX_HALF = 22;
 export const REDIRECT_ARC = 0.85;   // radians off the line the ball arrived on
 export const CANCEL_RADIUS = 3.5; // Drag within this radius of the ball to cancel kick
 export const GOALS_TO_WIN = 3;
+
+/** Eight screen pixels is a drag. Less is a tap, and a tap never kicks. */
+export const isRealDrag = (from, at, scale) => dist(from, at) * scale > 8;
+
+/** Two taps in the same place, close together in time. */
+export const isDoubleTap = (last, at, now, scale) =>
+  Boolean(last) && now - last.time < 400 && dist(last.at, at) * scale < 24;
 
 /**
  * Table Soccer audio synthesizer: tactile wooden flicks, plastic disc clacks,
@@ -1219,6 +1226,7 @@ export function renderPaperSoccer(container, onClose) {
   let selectedId = null;
   let charge = null;
   let activeDrag = null;
+  let lastTap = null;
   let flying = null;
   let celebration = null;
   let cpuBusy = false;
@@ -1261,7 +1269,7 @@ export function renderPaperSoccer(container, onClose) {
         <div class="flex justify-between items-center pb-2">
           <div class="flex items-center gap-3">
             <div>
-              <p class="stage-line">Drag to aim and set power, then let go. First to three goals</p>
+              <p class="stage-line">Drag to aim and set power, then let go. First to three goals.</p>
             </div>
           </div>
           <button id="close-game-btn" class="axiom-close-btn" style="flex-shrink:0">CLOSE</button>
@@ -1273,11 +1281,10 @@ export function renderPaperSoccer(container, onClose) {
           <button type="button" class="ps-skip ps-skip-blue" hidden title="Skip Blue's run">SKIP</button>
         </div>
         <div class="ps-setup" id="ps-setup">
-          <p class="ps-setup-lead">Tactical soccer at chess speed. Each turn, move one runner anywhere inside his reach circle. Go round a marker, drop into space, whatever gets him free; you just cannot finish standing on someone, and nobody may crowd the man on the ball. Offside is strictly active. Drag to set direction and weight, or double-click to shoot. Hit it hard and a defender's shin will not hold it — the ball squirms through, and a team-mate in the box does not trap it, it comes off him at goal.</p>
           <div class="ps-setup-row">
-            <span>Seats</span>
-            <button type="button" class="ps-seat is-on" data-seat="cpu">You vs machine</button>
-            <button type="button" class="ps-seat" data-seat="two">Two seats (shared pad)</button>
+            <span>Against</span>
+            <button type="button" class="ps-seat is-on" data-seat="cpu">Machine</button>
+            <button type="button" class="ps-seat" data-seat="two">A friend here</button>
           </div>
           <div class="ps-setup-row">
             <span>Red shape</span>
@@ -1288,6 +1295,7 @@ export function renderPaperSoccer(container, onClose) {
             ${FORMATION_NAMES.map(name => `<button type="button" class="ps-shape" data-team="blue" data-shape="${name}">${name}</button>`).join('')}
           </div>
           <button type="button" class="ps-play" id="ps-play">Kick off match</button>
+          <p class="ps-setup-lead" style="margin-top:16px">Each turn, move one runner anywhere inside his reach circle. He can go round a marker, but he cannot finish on top of anyone, and nobody may crowd the man on the ball. Offside counts. Drag to set direction and weight, or double-click (double-tap on a phone) to shoot. A hard shot can squirm through a defender, and a team-mate in the box deflects it at goal instead of trapping it. On a keyboard, N picks the next runner, Enter sends him to the ball and S skips the run.</p>
         </div>
       </div>`;
 
@@ -1336,12 +1344,11 @@ export function renderPaperSoccer(container, onClose) {
       state = createMatch(redShape, blueShape);
       resize();
       draw();
-      attachReady(container.querySelector('.ps-board'), () => {
-        started = true;
-        soundFx.playWhistle?.();
-        loop();
-        maybeCpu();
-      });
+      // "Kick off match" is the start. A second "Tap to start" adds nothing.
+      started = true;
+      soundFx.playWhistle?.();
+      loop();
+      maybeCpu();
     };
   }
 
@@ -1361,16 +1368,18 @@ export function renderPaperSoccer(container, onClose) {
       if (!started || flying || celebration || collecting || cpuBusy || state.winner || state.phase === 'over') return;
       if (!isHumanTurn()) return;
       const key = event.key;
+      // Space and Enter on Skip, Cancel or Close press that button, nothing else.
+      if ((key === ' ' || key === 'Enter') && event.target?.closest?.('button, a')) return;
       if (key === 's' || key === 'S') {
         event.preventDefault();
         const team = moverTeam(state);
         onSkip(team);
         return;
       }
-      if (key === 'Tab') {
+      if (key === 'n' || key === 'N') {
         event.preventDefault();
-        const mover = moverTeam(state);
-        const mates = teamOf(state, mover).filter(p => p.role === 'field');
+        const mates = movableMen(moverTeam(state));
+        if (!mates.length) return;
         const curIdx = mates.findIndex(p => p.id === selectedId);
         const nextIdx = (curIdx + 1) % mates.length;
         selectedId = mates[nextIdx].id;
@@ -1420,7 +1429,10 @@ export function renderPaperSoccer(container, onClose) {
     const cs = getComputedStyle(wrap);
     const wrapPadX = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0);
     const w = Math.max(240, (wrap.clientWidth || 640) - wrapPadX);
-    const h = Math.max(220, Math.min(w * 0.62, (window.innerHeight || 700) * 0.72));
+    // The score and the prompt get their own strip, so they never cover a player.
+    const topStrip = 50;
+    const bottomStrip = w < 540 ? 22 : 28;
+    const h = Math.max(246, Math.min(w * 0.62 + topStrip - bottomStrip, (window.innerHeight || 700) * 0.72));
     const dpr = Math.min(2, window.devicePixelRatio || 1);
     canvas.width = Math.round(w * dpr);
     canvas.height = Math.round(h * dpr);
@@ -1429,11 +1441,10 @@ export function renderPaperSoccer(container, onClose) {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     const padX = w < 540 ? 24 : 64;
-    const padY = w < 540 ? 22 : 28;
-    const scale = Math.min((w - padX * 2) / PITCH.length, (h - padY * 2) / PITCH.width);
+    const scale = Math.min((w - padX * 2) / PITCH.length, (h - topStrip - bottomStrip) / PITCH.width);
     map = {
       left: (w - PITCH.length * scale) / 2,
-      top: (h - PITCH.width * scale) / 2,
+      top: topStrip + (h - topStrip - bottomStrip - PITCH.width * scale) / 2,
       scale,
       cssW: w,
       cssH: h
@@ -1529,7 +1540,7 @@ export function renderPaperSoccer(container, onClose) {
       const pt = pointerInfo(event);
       if (charge) {
         charge.at = pt;
-        if (dist(pt, charge.startPt) > 1.2) {
+        if (isRealDrag(charge.startPt, pt, map.scale)) {
           charge.hasDragged = true;
         }
         const d = dist(state.ball, pt);
@@ -1570,9 +1581,16 @@ export function renderPaperSoccer(container, onClose) {
           return;
         }
 
-        const d = dist(state.ball, c.at);
-        if (d < CANCEL_RADIUS) {
-          draw();
+        if (!c.hasDragged) {
+          // Double-click to shoot: full weight at the spot you hit, no wind-up.
+          const now = performance.now();
+          if (isDoubleTap(lastTap, c.at, now, map.scale)) {
+            lastTap = null;
+            startFlight(c.angle, 1);
+          } else {
+            lastTap = { at: c.at, time: now };
+            draw();
+          }
           return;
         }
 
@@ -1602,22 +1620,8 @@ export function renderPaperSoccer(container, onClose) {
     el.addEventListener('pointerdown', down);
     el.addEventListener('pointermove', move);
     el.addEventListener('pointerup', up);
-    el.addEventListener('pointercancel', up);
-
-    // Double-click to shoot: full weight at the spot you hit. Holding a drag
-    // to build weight is right for a measured pass and wrong for a shot you
-    // have already decided on, so this is the fast path — same aim, no wind-up.
-    el.addEventListener('dblclick', event => {
-      if (!started || flying || celebration || collecting || cpuBusy || state.winner) return;
-      if (state.phase !== 'kick' || !isHumanTurn()) return;
-      event.preventDefault();
-      const pt = pointerInfo(event);
-      if (dist(state.ball, pt) < CANCEL_RADIUS) return;   // that is the cancel zone
-      const lock = aimFromPointer(state.ball, pt);
-      if (!lock) return;
-      charge = null;
-      startFlight(lock.angle, 1);
-    });
+    // The browser took the pointer away (a call, a system swipe). Nobody let go.
+    el.addEventListener('pointercancel', () => { charge = null; activeDrag = null; lastTap = null; draw(); });
   }
 
   /** Whoever is on the ball — a strike is only a strike if someone struck it. */
@@ -1781,9 +1785,10 @@ export function renderPaperSoccer(container, onClose) {
       message: vsCpu
         ? `Final: Red ${state.score.red} – Blue ${state.score.blue}. ${state.winner === 'red' ? 'Sharp passing and territory control.' : 'The machine controlled the lanes. Play again to claim the pitch.'}`
         : `Final: Red ${state.score.red} – Blue ${state.score.blue}. Clean table soccer.`,
-      score: matchScore(state, 'red'),
+      // Two people on one pad have a result, not a score for the board.
+      score: vsCpu ? matchScore(state, 'red') : null,
       gameId: 'paper-soccer',
-      tone: state.winner === 'red' ? 'win' : 'over',
+      tone: !vsCpu || state.winner === 'red' ? 'win' : 'over',
       onRestart: () => renderPaperSoccer(container, onClose),
       onClose: cleanupAndClose
     });
@@ -2471,22 +2476,23 @@ export function renderPaperSoccer(container, onClose) {
   }
 
   function drawSeats() {
+    const teamName = team => team === 'red' ? 'Red' : 'Blue';
     const prompt = !container.querySelector('#ps-setup')
       ? (!started
-        ? 'TAP TO START'
+        ? 'Tap to start'
         : flying
-          ? 'BALL IN FLIGHT...'
+          ? 'Ball in flight'
           : celebration
-            ? `${celebration.scorer.toUpperCase()} SCORED!`
+            ? `${teamName(celebration.scorer)} scored`
             : cpuBusy
-              ? 'MACHINE THINKING...'
+              ? 'The machine is thinking'
               : state.phase === 'kick'
                 ? (charge && charge.isCancel
-                    ? '✕ RELEASE ON BALL TO CANCEL KICK'
-                    : `${state.possession.toUpperCase()}'S KICK · DRAG FOR WEIGHT · DOUBLE-CLICK TO SHOOT`)
+                    ? 'Let go on the ball to cancel'
+                    : `${teamName(state.possession)}: drag to kick, double-tap to shoot`)
                 : moverTeam(state)
-                  ? `${moverTeam(state).toUpperCase()} TO MOVE · RUN ANYWHERE IN REACH · OFFSIDE LIVE`
-                  : 'MATCH OVER')
+                  ? `${teamName(moverTeam(state))}: run anywhere inside the circle`
+                  : 'Match over')
       : '';
 
     // Broadcast Top Scoreboard
@@ -2510,8 +2516,8 @@ export function renderPaperSoccer(container, onClose) {
 
     // Status / instruction line below scoreboard
     ctx.fillStyle = INK;
-    ctx.font = '10px "JetBrains Mono", monospace';
-    ctx.fillText(prompt, map.cssW / 2, 42, map.cssW - 8);
+    ctx.font = '12px "JetBrains Mono", monospace';
+    ctx.fillText(prompt, map.cssW / 2, 38, map.cssW - 8);
 
     if (state.log && !celebration) {
       ctx.fillStyle = AMBER;

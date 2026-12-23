@@ -24,17 +24,14 @@
 # Usage:
 #   bash scripts/visual-audit.sh             # report only, exit 0
 #   bash scripts/visual-audit.sh --strict    # exit 1 on any violation
-#   bash scripts/visual-audit.sh --fix       # attempt automatic fixes
 
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
 STRICT=false
-FIX=false
 for arg in "$@"; do
   case "$arg" in
     --strict) STRICT=true ;;
-    --fix) FIX=true ;;
     *) echo "unknown arg: $arg" >&2; exit 2 ;;
   esac
 done
@@ -57,7 +54,7 @@ while IFS= read -r match; do
   line=$(echo "$match" | cut -d: -f2)
   snippet=$(echo "$match" | cut -d: -f3-)
   # Filter out: 0, none, 50%
-  if echo "$snippet" | grep -qE "border-radius:\s*(0|none|50%|0px|var\(--radius[^)]*\))"; then
+  if echo "$snippet" | grep -qE "border-radius:\s*(0|none|50%|0px|var\(--radius[^)]*\))\s*(!important)?\s*([;}\"'\`]|$)"; then
     if echo "$snippet" | grep -qE "var\(--radius[^)]*\)"; then
       # Check if the var resolves to 0
       var_val=$(grep -A1 "^[[:space:]]*--radius" css/styles.css | head -2 | grep -oE ":\s*[^;]+" | head -1 | sed 's/:\s*//')

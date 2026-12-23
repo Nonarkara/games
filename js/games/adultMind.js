@@ -136,7 +136,7 @@ export function renderBlackjack(container, onClose) {
     const shoe = [];
     function buildShoe() {
       const ranks = ['2','3','4','5','6','7','8','9','10','J','Q','K','A'];
-      const suits = ['♠', '♥', '♦', '♣'];
+      const suits = ['♠︎', '♥︎', '♦︎', '♣︎'];
       for (let d = 0; d < 6; d++) {
         for (const suit of suits) {
           for (let rank of ranks) {
@@ -199,7 +199,7 @@ export function renderBlackjack(container, onClose) {
               <div class="text-xs text-zinc-400 mb-1">DEALER ${gameState !== 'betting' ? `(${dTotal})` : ''}</div>
               <div class="flex justify-center gap-2 min-h-[64px]">
                 ${dealerHand.map(c => `
-                  <div class="w-12 h-16 bg-zinc-100 font-bold flex items-center justify-center text-xl border ${['♥','♦'].includes(c.suit) ? 'text-red-600' : 'text-slate-950'}">
+                  <div class="w-12 h-16 bg-zinc-100 font-bold flex items-center justify-center text-xl border ${['♥︎','♦︎'].includes(c.suit) ? 'text-red-600' : 'text-slate-950'}">
                     ${c.rank}${c.suit}
                   </div>
                 `).join('')}
@@ -210,7 +210,7 @@ export function renderBlackjack(container, onClose) {
               <div class="text-xs text-zinc-400 mb-1">YOUR HAND ${gameState !== 'betting' ? `(${pTotal})` : ''}</div>
               <div class="flex justify-center gap-2 min-h-[64px]">
                 ${playerHand.map(c => `
-                  <div class="w-12 h-16 bg-zinc-100 font-bold flex items-center justify-center text-xl border ${['♥','♦'].includes(c.suit) ? 'text-red-600' : 'text-slate-950'}">
+                  <div class="w-12 h-16 bg-zinc-100 font-bold flex items-center justify-center text-xl border ${['♥︎','♦︎'].includes(c.suit) ? 'text-red-600' : 'text-slate-950'}">
                     ${c.rank}${c.suit}
                   </div>
                 `).join('')}
@@ -265,7 +265,7 @@ export function renderBlackjack(container, onClose) {
             handsPlayed++;
             if (bankroll > peak) peak = bankroll;
             StorageService.updateHighScore('cyber-blackjack', Math.min(10000, bankroll));
-            message = `♠ BLACKJACK — PAYS 3 TO 2 (+$${payout})`;
+            message = `♠︎ BLACKJACK — PAYS 3 TO 2 (+$${payout - bet})`;
             render();
             nextHand = setTimeout(() => { gameState = 'betting'; render(); }, 1800);
             return;

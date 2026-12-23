@@ -4,6 +4,7 @@
 import { soundFx } from '../audio.js';
 import { StorageService } from '../storage.js';
 import { showResult } from '../ui.js';
+import { revealAnswer } from './eduGames.js';
 
 /* ===========================================================================
  * 1. MATH SAFARI RUSH
@@ -79,16 +80,11 @@ export function renderMathSafari(container, onClose) {
       container.querySelector('#close-game-btn').onclick = onClose;
 
       container.querySelectorAll('.math-choice-btn').forEach(btn => {
-        btn.onclick = (e) => {
-          const val = parseInt(e.target.dataset.choice, 10);
-          if (val === currentProblem.answer) {
-            soundFx.playCoin();
-            score += 10;
-            currentProblem = generateProblem();
-            render();
-          } else {
-            soundFx.playHit();
-            lives--;
+        btn.onclick = () => {
+          const isRight = b => parseInt(b.dataset.choice, 10) === currentProblem.answer;
+          if (isRight(btn)) { soundFx.playCoin(); score += 10; }
+          else { soundFx.playHit(); lives--; }
+          revealAnswer(container.querySelectorAll('.math-choice-btn'), btn, isRight, () => {
             if (lives <= 0) {
               showResult({
                 container,
@@ -103,7 +99,7 @@ export function renderMathSafari(container, onClose) {
               currentProblem = generateProblem();
               render();
             }
-          }
+          });
         };
       });
     }
@@ -223,19 +219,37 @@ export function renderMemoryMatch(container, onClose) {
 // 100 for the five words, plus a point for every second under 200.
 export const wordSearchScore = secs => 100 + Math.max(0, Math.round(200 - secs));
 
+const WORD_DIRECTIONS = [[0, 1], [1, 0], [1, 1]]; // across, down, diagonal
+
+/** Hide every word in a size × size grid, using all three directions, then fill the gaps. */
+export function makeWordGrid(words, size = 8, random = Math.random) {
+  const pick = n => Math.floor(random() * n);
+  for (;;) {
+    const grid = Array.from({ length: size }, () => Array(size).fill(''));
+    const turn = pick(3);
+    const placed = words.every((word, i) => {
+      const [dr, dc] = WORD_DIRECTIONS[(i + turn) % 3];
+      const reach = word.length - 1;
+      for (let tries = 0; tries < 60; tries++) {
+        const r = pick(size - dr * reach), c = pick(size - dc * reach);
+        const cells = [...word].map((letter, k) => [r + dr * k, c + dc * k, letter]);
+        if (!cells.every(([y, x, letter]) => !grid[y][x] || grid[y][x] === letter)) continue;
+        cells.forEach(([y, x, letter]) => { grid[y][x] = letter; });
+        return true;
+      }
+      return false;
+    });
+    if (placed) return grid.map(row => row.map(ch => ch || String.fromCharCode(65 + pick(26))));
+  }
+}
+
 export function renderWordSearch(container, onClose) {
   start();
 
   function start() {
     const startedAt = performance.now();
     const words = ['LION', 'TIGER', 'MATH', 'GAME', 'STAR'];
-    const grid = [
-      ['L', 'I', 'O', 'N', 'X'],
-      ['T', 'I', 'G', 'E', 'R'],
-      ['M', 'A', 'T', 'H', 'Z'],
-      ['G', 'A', 'M', 'E', 'W'],
-      ['S', 'T', 'A', 'R', 'K']
-    ];
+    const grid = makeWordGrid(words);
     let found = [];
     let foundCells = new Set(); // 'r,c' of every cell belonging to a found word
     let selStart = null;        // {r,c} of the first click, or null
@@ -266,7 +280,7 @@ export function renderWordSearch(container, onClose) {
           </div>
 
           <div class="text-amber-500 text-xs mb-3">
-            ${selStart ? 'Now click the last letter of the word' : 'Click the first letter of a word, then its last letter'}
+            ${selStart ? 'Now tap the last letter of the word' : 'Tap the first letter of a word, then its last letter'}
           </div>
 
           <div class="mb-4 flex flex-wrap gap-2">
@@ -277,7 +291,7 @@ export function renderWordSearch(container, onClose) {
             `).join('')}
           </div>
 
-          <div class="grid grid-cols-5 gap-2 mb-4 bg-zinc-950 p-4 border border-amber-500/40">
+          <div class="grid grid-cols-8 gap-1 mb-4 bg-zinc-950 p-2 border border-amber-500/40">
             ${grid.map((row, r) => row.map((char, c) => {
               const key = `${r},${c}`;
               const isSel = selStart && selStart.r === r && selStart.c === c;

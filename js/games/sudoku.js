@@ -19,7 +19,7 @@
  *   expert   24
  */
 import { soundFx } from '../audio.js';
-import { showResult } from '../ui.js';
+import { ScopedKeyboard, showResult } from '../ui.js';
 
 const FRAME = 'stage-root relative text-white max-w-2xl mx-auto font-mono-hud';
 const closeButton = () => '<button id="close-game-btn" class="axiom-close-btn" style="flex-shrink:0">CLOSE</button>';
@@ -93,14 +93,16 @@ export function countSolutions(b, cap = 2) {
   let count = 0;
   function go() {
     if (count >= cap) return;
-    // Find next empty
-    let r = -1, c = -1;
-    for (let i = 0; i < SIZE && r < 0; i++) for (let j = 0; j < SIZE; j++) {
-      if (board[i][j] === 0) { r = i; c = j; break; }
+    // Take the empty cell with the fewest legal digits. Taking them in reading
+    // order made an Expert board block the page for over a second.
+    let r = -1, c = -1, digits = null;
+    for (let i = 0; i < SIZE; i++) for (let j = 0; j < SIZE; j++) {
+      if (board[i][j] !== 0 || digits?.length < 2) continue;
+      const legal = [1, 2, 3, 4, 5, 6, 7, 8, 9].filter(d => isValidPlacement(board, i, j, d));
+      if (!digits || legal.length < digits.length) { r = i; c = j; digits = legal; }
     }
     if (r < 0) { count++; return; }
-    for (let d = 1; d <= 9; d++) {
-      if (!isValidPlacement(board, r, c, d)) continue;
+    for (const d of digits) {
       board[r][c] = d;
       go();
       board[r][c] = 0;
@@ -178,10 +180,23 @@ export function arePeers(a, b) {
 export const sudokuScore = (difficulty, secs, mistakes) =>
   Math.max(50, Math.round({ easy: 600, medium: 800, hard: 1000, expert: 1200 }[difficulty] - secs / 4 - mistakes * 20));
 
+/** The next cell without a printed clue in a direction, wrapping; `from` if there is none. */
+export function nextOpenCell(from, dr, dc, fixed) {
+  let r = Math.floor(from / SIZE), c = from % SIZE;
+  for (let i = 0; i < SIZE; i++) {
+    r = (r + dr + SIZE) % SIZE; c = (c + dc + SIZE) % SIZE;
+    if (!fixed[r * SIZE + c]) return r * SIZE + c;
+  }
+  return from;
+}
+
 export function renderSudoku(container, onClose) {
+  let kb = null;
   start();
 
   function start(difficulty = 'medium') {
+    kb?.destroy();
+    kb = new ScopedKeyboard();
     let { puzzle, solution } = generatePuzzle(difficulty);
     const cells = puzzle.map(row => row.slice());
     const fixed = fixedMask(puzzle);
@@ -200,6 +215,7 @@ export function renderSudoku(container, onClose) {
     function endRound() {
       if (over) return;
       over = true;
+      kb.destroy(); // the initials box takes digits too
       const secs = (performance.now() - startedAt) / 1000;
       const diff = DIFFICULTY[difficulty];
       const score = sudokuScore(difficulty, secs, mistakes);
@@ -217,7 +233,7 @@ export function renderSudoku(container, onClose) {
       if (over || selected < 0) return;
       const r = Math.floor(selected / SIZE);
       const c = selected % SIZE;
-      if (fixed[r * SIZE + c]) return;
+      if (fixed[r * SIZE + c] || cells[r][c] === n) return; // a held key is one answer
       cells[r][c] = n;
       if (n !== 0 && n !== solution[r][c]) {
         mistakes++;
@@ -303,10 +319,10 @@ export function renderSudoku(container, onClose) {
             <button type="button" data-new class="sdk-diff px-2 py-1 note-text border border-amber-500 text-amber-400">New puzzle</button>
           </div>
           <p class="mt-2 note-text leading-relaxed text-zinc-400 text-center">
-            ${diff.desc} Tap a cell, then a digit. CLR clears. Bold lines are the 3×3 boxes.
+            ${diff.desc} Tap a cell, then tap or type a digit. CLR or Backspace clears. Bold lines are the 3×3 boxes.
           </p>
         </div>`;
-      container.querySelector('#close-game-btn').onclick = onClose;
+      container.querySelector('#close-game-btn').onclick = () => { kb.destroy(); onClose(); };
       container.querySelectorAll('.sdk-cell').forEach(btn => {
         btn.onclick = () => {
           const i = Number(btn.dataset.i);
@@ -339,6 +355,15 @@ export function renderSudoku(container, onClose) {
       paint();
     }
 
+    const step = (dr, dc) => {
+      selected = selected < 0 ? fixed.indexOf(false) : nextOpenCell(selected, dr, dc, fixed);
+      paint();
+    };
+    kb.on({
+      ...Object.fromEntries([1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => [String(n), () => place(n)])),
+      0: () => place(0), Backspace: () => place(0), Delete: () => place(0),
+      ArrowUp: () => step(-1, 0), ArrowDown: () => step(1, 0), ArrowLeft: () => step(0, -1), ArrowRight: () => step(0, 1)
+    });
     render();
   }
 }

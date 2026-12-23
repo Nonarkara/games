@@ -42,6 +42,7 @@ export function renderMemoryMatrix(container, onClose) {
   let playerTaps = [];
   let phase = 'ready'; // 'ready' | 'show' | 'input' | 'result'
   let locked = false;
+  let perfect = false;
 
   function startRound() {
     const count = Math.min(3 + Math.floor((round - 1) / 2), 8); // 3..8 lit cells
@@ -95,7 +96,7 @@ export function renderMemoryMatrix(container, onClose) {
           }).join('')}
         </div>
         <p class="mt-4 note-text leading-relaxed text-zinc-400 text-center min-h-[20px]">
-          ${showPhase ? ' memorise the lit cells…' : resultPhase ? (round > 1 ? 'Round complete!' : '') : phase === 'input' ? `Tap the ${cellCount} cells you saw. Tap again to undo.` : 'TAP TO START'}
+          ${showPhase ? ' memorise the lit cells…' : resultPhase ? (perfect ? 'Round complete!' : 'Not quite. The green cells were lit.') : phase === 'input' ? `Tap the ${cellCount} cells you saw. Tap again to undo.` : 'TAP TO START'}
         </p>
       </div>`;
 
@@ -133,7 +134,7 @@ export function renderMemoryMatrix(container, onClose) {
     locked = true;
     phase = 'result';
     const { correct, missed, wrong } = checkPattern(playerTaps, pattern);
-    const perfect = missed === 0 && wrong === 0;
+    perfect = missed === 0 && wrong === 0;
 
     if (perfect) {
       score += round * 20;
@@ -146,7 +147,7 @@ export function renderMemoryMatrix(container, onClose) {
     draw();
 
     setTimeout(() => {
-      if (lives <= 0 || round >= MAX_ROUND) {
+      if (lives <= 0 || (perfect && round >= MAX_ROUND)) {
         gameOver();
         return;
       }
@@ -158,11 +159,11 @@ export function renderMemoryMatrix(container, onClose) {
   function gameOver() {
     showResult({
       container,
-      title: 'PATTERN BROKEN',
+      title: lives > 0 ? 'PATTERN MASTERED' : 'PATTERN BROKEN',
       message: `You reached round ${round} and scored ${score}. Your spatial workspace held ${Math.min(3 + Math.floor((round - 1) / 2), 8)} cells at peak — that's parallel encoding, not sequential.`,
       score,
       gameId: 'memory-matrix',
-      tone: 'over',
+      tone: lives > 0 ? 'win' : 'over',
       onRestart: () => renderMemoryMatrix(container, onClose),
       onClose
     });

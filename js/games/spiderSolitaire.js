@@ -29,17 +29,17 @@ const closeButton = () => '<button id="close-game-btn" class="axiom-close-btn" s
 
 const RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
 const SUITS = [
-  { s: '♠', red: false, name: 'spade' },
-  { s: '♥', red: true,  name: 'heart' },
-  { s: '♦', red: true,  name: 'diamond' },
-  { s: '♣', red: false, name: 'club' }
+  { s: '♠︎', red: false, name: 'spade' },
+  { s: '♥︎', red: true,  name: 'heart' },
+  { s: '♦︎', red: true,  name: 'diamond' },
+  { s: '♣︎', red: false, name: 'club' }
 ];
 
 export function newDeck(mode) {
   const deck = [];
   if (mode === '1-suit') {
     for (let d = 0; d < 8; d++) {
-      for (const r of RANKS) deck.push({ r, v: RANKS.indexOf(r) + 1, s: '♠', red: false, up: false });
+      for (const r of RANKS) deck.push({ r, v: RANKS.indexOf(r) + 1, s: '♠︎', red: false, up: false });
     }
   } else {
     for (let d = 0; d < 2; d++) {
@@ -112,9 +112,8 @@ export function applyMove(state, move, mode) {
     // Deal 10 cards face-up, one to each of the first 10 columns
     for (let c = 0; c < 10; c++) {
       if (stock.length === 0) break;
-      const card = stock.pop();
-      card.up = true;
-      tableau[c].push(card);
+      // Copy before turning a card up: every state shares the same card objects.
+      tableau[c].push({ ...stock.pop(), up: true });
     }
     return { tableau, stock, foundations };
   }
@@ -135,7 +134,7 @@ export function applyMove(state, move, mode) {
   from.length = from.length - move.count;
   for (const c of run) target.push(c);
   // Flip new top of source if face-down
-  if (from.length && !from[from.length - 1].up) from[from.length - 1].up = true;
+  if (from.length && !from[from.length - 1].up) from.push({ ...from.pop(), up: true });
   return { tableau, stock, foundations };
 }
 
@@ -165,7 +164,7 @@ export function checkAutoFoundations(state, mode) {
     s.foundations[slot] = run;
     col.length = col.length - 13;
     moved = true;
-    if (col.length && !col[col.length - 1].up) col[col.length - 1].up = true;
+    if (col.length && !col[col.length - 1].up) col.push({ ...col.pop(), up: true });
   }
   return { state: s, moved };
 }
@@ -244,7 +243,7 @@ export function renderSpiderSolitaire(container, onClose) {
       const run = movableRun(col);
       // idx is the visual position; the run must START at col.length - run.length
       const runStart = col.length - run.length;
-      if (idx < runStart) return; // not part of the movable run
+      if (idx < runStart && !sel) return; // not part of the movable run
       const count = col.length - idx;
 
       if (sel) {
@@ -362,7 +361,7 @@ export function renderSpiderSolitaire(container, onClose) {
             <div class="flex flex-nowrap items-start pl-0">${cols}</div>
           </div>
           <p class="mt-2 note-text leading-relaxed text-zinc-400 text-center">
-            Tap a face-up card to select a run, then tap a destination column. Empty columns accept anything. A complete K→A run auto-moves to a foundation. Click the stock to deal another row.
+            Tap a face-up card to select a run, then tap a destination column. Empty columns accept anything. A complete K→A run auto-moves to a foundation. Tap the stock to deal another row.
           </p>
         </div>`;
 

@@ -185,7 +185,7 @@ Titles and play lines below are taken from the catalog in `js/app.js`. Nothing h
 | Trivia Master | Answer quick questions about history, science, sci-fi, and games. |
 | Pattern Breaker | Find the hidden path of four joined cells. Hints show which are right after each try. |
 | ROM / SWF Inspector | Drop a .nes / .gb / .sfc / .swf file. This only reads the header, never plays it. |
-| AI Game Builder | Type a prompt or pick a preset. A tiny game appears you can play. |
+| Game Builder | Name a hero, a hazard and a prize in one sentence, then play the runner it makes. |
 | Warehouse Push | Push every crate onto a target. You can undo a step, but you can never pull. |
 | Rock Paper Scissors | Pick rock, paper, or scissors. The CPU reads your habits — mix it up. |
 | Asteroids | Rotate, then hit the rocks. They split. Flying off one edge brings you back. |
@@ -195,7 +195,7 @@ Titles and play lines below are taken from the catalog in `js/app.js`. Nothing h
 | Paper Soccer | Place a pass, bank off wooden rails, move one man. First to 3 wins. |
 | Reversi | Place a disc to catch their line between two of yours, and the whole line flips. |
 | Dots and Boxes | Draw one line a turn. Close the fourth side of a box to claim it and go again. |
-| Chess | Move your pieces against a depth-3 alphabeta. Full rules: castling, en passant, promotion. |
+| Chess | Move your pieces and checkmate the computer. Full rules: castling, en passant, promotion. |
 | Checkers | Move your men on an American 8×8 board. Mandatory captures, multi-jumps, kinging. |
 | Spider Solitaire | Build K→A runs across two decks and 10 columns. 1-suit (any stack) or 4-suit (same suit). |
 | Go | Place stones on 9×9, 11×11, 13×13, or 19×19. Beginner, intermediate, or pro AI. Komi 6.5. |

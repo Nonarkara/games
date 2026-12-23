@@ -339,6 +339,7 @@ export function renderWarehousePush(container, onClose) {
       locked = true;
       totalScore += Math.max(20, 200 - moves * 5);
       soundFx.playCoin();
+      draw(); // show the last crate on its mark
       setTimeout(() => {
         level++;
         if (level >= WAREHOUSE_LEVELS.length) {
@@ -366,10 +367,10 @@ export function renderWarehousePush(container, onClose) {
   }
 
   function reset() {
+    if (locked) return; // solved: the next room is on its way
     state = cloneWarehouse(initial);
     history = [];
     moves = 0;
-    locked = false;
     draw();
   }
 
@@ -466,11 +467,10 @@ export function renderLightsOut(container, onClose) {
     });
     container.querySelector('#close-game-btn').onclick = onClose;
     container.querySelector('#lights-reset').onclick = () => {
+      if (locked) return; // solved: the next board is on its way
       board = [...originalBoard];
       solution = [...originalSolution];
-      moves = 0;
-      hints = 0;
-      locked = false;
+      moves = 0; // hints stay counted
       draw();
     };
     container.querySelector('#lights-hint').onclick = hint;
@@ -486,6 +486,7 @@ export function renderLightsOut(container, onClose) {
       locked = true;
       totalScore += Math.max(20, 200 - moves * 5 - hints * 20);
       soundFx.playCoin();
+      draw(); // show the dark grid
       setTimeout(() => {
         round++;
         if (round >= SIZES.length) {

@@ -38,7 +38,9 @@ try {
     const quick = page.locator('[data-discovery=quick]');
     await shoot(page, 'floor-' + width);
     await page.locator('#search-input').fill('Color March Pro');
-    await quick.click();
+    // A phone hides quick play while searching, so there the result opens it.
+    const opener = width > 760 ? quick : page.locator('.select-row[data-game="color-march-pro"]');
+    await opener.click();
     const start = page.getByRole('button', { name: 'Start 20 prompts' });
     await start.waitFor();
     assert.equal(new URL(page.url()).searchParams.get('game'), 'color-march-pro');
@@ -126,8 +128,8 @@ try {
     await page.locator('.march-choice[data-name="' + target + '"]').click();
     await page.keyboard.press('Escape');
     await page.clock.fastForward(5000);
-    await quick.waitFor();
-    assert.equal(await quick.evaluate(el => el === document.activeElement), true, 'opener regains focus');
+    await opener.waitFor();
+    assert.equal(await opener.evaluate(el => el === document.activeElement), true, 'opener regains focus');
     assert.equal(await page.locator('.march-target').count(), 0, 'pending feedback never repaints a closed modal');
     assert.equal(await page.locator('#search-input').inputValue(), 'Color March Pro');
     assert.equal(await page.evaluate(key => JSON.parse(localStorage[key]).gamesPlayed, saveKey), 1);
@@ -137,7 +139,7 @@ try {
       localStorage[key] = JSON.stringify(ids.map(gameId => ({ gameId, eventId: gameId, timestamp: Date.now() })));
     }, { ids, key: historyKey });
     await page.reload();
-    await page.locator('#search-input').fill('Paper Soccer');
+    await page.locator('#search-input').fill(width > 760 ? 'Paper Soccer' : '');
     await quick.click();
     assert.ok(ids.includes(new URL(page.url()).searchParams.get('game')), 'exhausted quick play must replay a short game');
     assert.deepEqual(errors, []);

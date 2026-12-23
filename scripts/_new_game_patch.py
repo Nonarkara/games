@@ -17,7 +17,7 @@ def patch_app_js(p, game_id, code, title, wing, category, domain, age, desc, pap
 
     # Add the import if missing
     imp = f"import {{ {renderer} }} from './games/{game_id}.js';"
-    if renderer not in src:
+    if not re.search(rf"\b{renderer}\b", src):
         m = list(re.finditer(r"^import \{[^}]*\} from '\./games/[^']+';$", src, re.M))
         if not m:
             raise SystemExit("no trainer import block found in js/app.js")

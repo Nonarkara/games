@@ -65,13 +65,8 @@ export function generateMoves(board, side) {
       }
     }
   }
-  // If any capture exists anywhere, only captures are legal (mandatory)
-  // AND must be the MAXIMUM capture length on the board (longest-jump rule)
-  if (captures.length) {
-    const maxLen = Math.max(...captures.map(m => m.path.length));
-    // We need multi-jumps; generate them recursively.
-    return expandCaptures(board, side);
-  }
+  // If any capture exists anywhere, only captures are legal (mandatory).
+  if (captures.length) return expandCaptures(board, side);
   return slides;
 }
 
@@ -80,7 +75,7 @@ function kingDirs(p, side) {
   return side === 'r' ? [[-1,-1],[-1,1]] : [[1,-1],[1,1]];
 }
 
-/** Expand single capture moves into full multi-jump sequences, picking only the longest. */
+/** Every complete jump sequence. American rules: any of them may be chosen, not only the longest. */
 function expandCaptures(board, side) {
   const allComplete = [];
   for (let r = 0; r < SIZE; r++) for (let c = 0; c < SIZE; c++) {
@@ -88,12 +83,7 @@ function expandCaptures(board, side) {
     if (!p || !isOwn(p, side)) continue;
     extendJumps(board, side, r, c, p, [[r, c]], [], allComplete);
   }
-  if (!allComplete.length) return [];
-  // Longest-jump rule: keep only the moves with the maximum path length.
-  // BUT in American checkers the rule is: a player MUST take the maximum number
-  // of pieces in a single turn. So we keep only the longest paths.
-  const maxLen = Math.max(...allComplete.map(m => m.path.length));
-  return allComplete.filter(m => m.path.length === maxLen);
+  return allComplete;
 }
 
 function extendJumps(board, side, r, c, piece, path, captures, out) {
@@ -120,9 +110,12 @@ function extendJumps(board, side, r, c, piece, path, captures, out) {
       if (side === 'b' && lr === SIZE - 1) landing = 'B';
     }
     nb[lr][lc] = landing;
-    extendJumps(nb, side, lr, lc, landing, [...path, [lr, lc]], [...captures, [nr, nc]], out);
+    const nextPath = [...path, [lr, lc]], nextCaptures = [...captures, [nr, nc]];
+    // Being kinged ends the turn.
+    if (landing !== piece) out.push({ from: path[0], to: [lr, lc], path: nextPath, captures: nextCaptures });
+    else extendJumps(nb, side, lr, lc, landing, nextPath, nextCaptures, out);
   }
-  if (!any) {
+  if (!any && captures.length) {
     out.push({ from: path[0], to: path[path.length - 1], path, captures });
   }
 }
@@ -172,6 +165,13 @@ export function gameStatus(board, side) {
   return 'playing';
 }
 
+/** Why the game is drawn, or null. `quietPlies` counts since the last capture or man move. */
+export function drawReason(quietPlies, repeats) {
+  if (repeats >= 3) return 'The same position came up three times.';
+  if (quietPlies >= 80) return 'Forty moves passed without a capture or a man moving.';
+  return null;
+}
+
 /** Red-favored score. Kings worth 3x a man. Back-row presence adds a small bonus. */
 export function evaluate(board) {
   let s = 0;
@@ -189,8 +189,8 @@ export function evaluate(board) {
 let _boardRef = null;
 function orderMoves(moves) {
   return moves.slice().sort((a, b) => {
-    const av = a.capture ? (a.path.length - 1) : 0;
-    const bv = b.capture ? (b.path.length - 1) : 0;
+    const av = a.captures?.length || 0;
+    const bv = b.captures?.length || 0;
     return bv - av;
   });
 }
@@ -198,8 +198,8 @@ function orderMoves(moves) {
 function alphabeta(board, depth, alpha, beta, maximizing) {
   const side = maximizing ? 'r' : 'b';
   const status = gameStatus(board, side);
-  if (status === 'red-wins') return maximizing ? 99999 + depth : -99999 - depth;
-  if (status === 'black-wins') return maximizing ? -99999 - depth : 99999 + depth;
+  if (status === 'red-wins') return 99999 + depth;
+  if (status === 'black-wins') return -99999 - depth;
   if (depth === 0) return evaluate(board);
   _boardRef = board;
   const moves = orderMoves(generateMoves(board, side));
@@ -264,6 +264,9 @@ export function renderCheckers(container, onClose) {
     let thinking = false;
     let capturesR = 0, capturesB = 0;
     let moveCount = 0;
+    let quietPlies = 0, drawnBy = null;
+    const keyOf = () => `${board.map(row => row.map(p => p || '.').join('')).join('/')} ${turn}`;
+    const seen = new Map([[keyOf(), 1]]);
 
     function legalFrom(r, c) {
       return generateMoves(board, turn).filter(m => m.from[0] === r && m.from[1] === c);
@@ -272,14 +275,19 @@ export function renderCheckers(container, onClose) {
     function doMove(m, byAI = false) {
       const capCount = m.captures ? m.captures.length : (m.capture ? 1 : 0);
       if (turn === HUMAN) capturesR += capCount; else capturesB += capCount;
+      quietPlies = capCount || !isKing(board[m.from[0]][m.from[1]]) ? 0 : quietPlies + 1;
       board = applyMove(board, m);
       moveCount++;
       turn = turn === HUMAN ? CPU : HUMAN;
       const st = gameStatus(board, turn);
-      if (st === 'playing') status = 'playing';
+      if (st === 'playing') {
+        const key = keyOf();
+        seen.set(key, (seen.get(key) || 0) + 1);
+        drawnBy = drawReason(quietPlies, seen.get(key));
+        status = drawnBy ? 'draw' : 'playing';
+      }
       else if (st === 'red-wins') status = 'red-wins';
       else if (st === 'black-wins') status = 'black-wins';
-      else status = 'draw';
       if (capCount) soundFx.playHit();
       else soundFx.playClick();
       if (byAI) soundFx.playCoin();
@@ -289,7 +297,9 @@ export function renderCheckers(container, onClose) {
       if (thinking || status !== 'playing' || turn !== HUMAN) return;
       const piece = board[r][c];
       if (selected) {
-        const m = legalForSel.find(x => x.to[0] === r && x.to[1] === c);
+        // Two routes can end on one square; take the one that wins more pieces.
+        const m = legalForSel.filter(x => x.to[0] === r && x.to[1] === c)
+          .sort((a, b) => b.path.length - a.path.length)[0];
         if (m) {
           selected = null;
           legalForSel = [];
@@ -321,6 +331,7 @@ export function renderCheckers(container, onClose) {
       thinking = true;
       render();
       setTimeout(() => {
+        if (status !== 'playing') return;
         const m = bestMove(board, CPU, DEPTH);
         thinking = false;
         if (!m) { endGame(); return; }
@@ -332,15 +343,15 @@ export function renderCheckers(container, onClose) {
 
     function endGame() {
       const playerWon = status === 'red-wins';
-      const title = playerWon ? 'CROWNED' : status === 'black-wins' ? 'STRIPPED' : 'NO MOVES';
+      const title = playerWon ? 'CROWNED' : status === 'black-wins' ? 'STRIPPED' : 'DRAW';
       const msg = playerWon
         ? `Red took the black king's last defender in ${moveCount} moves.`
         : status === 'black-wins' ? `Black strangled the red army in ${moveCount} moves.`
-        : 'Stalemate — the board is locked.';
+        : drawnBy;
       setTimeout(() => {
         showResult({
           container, title, message: msg,
-          gameId: 'checkers', score: playerWon ? 1000 : 200,
+          gameId: 'checkers', score: playerWon ? 1000 : status === 'draw' ? 400 : 200,
           tone: playerWon ? 'win' : 'over',
           onRestart: () => start(), onClose
         });
@@ -360,9 +371,8 @@ export function renderCheckers(container, onClose) {
           const isLegal = legalSet.has(key);
           const piece = board[r][c];
           const glyph = piece ? PIECE_GLYPH[piece] : null;
-          const bg = light ? 'bg-zinc-900/30' : 'bg-amber-950/40';
           if (light) {
-            cells.push(`<div class="${bg} aspect-square"></div>`);
+            cells.push(`<div class="aspect-square" style="background:#7d6a50"></div>`);
             continue;
           }
           const ring = isSel ? 'ring-2 ring-amber-400' : isLegal ? 'ring-1 ring-green-400/70' : '';
@@ -370,7 +380,7 @@ export function renderCheckers(container, onClose) {
           const pieceText = glyph ? glyph.glyph : '';
           cells.push(`
             <button data-sq="${r},${c}" aria-label="square ${r},${c}${piece ? ' ' + (isKing(piece) ? 'king' : 'man') : ''}"
-              class="${bg} ${ring} aspect-square flex items-center justify-center text-3xl sm:text-4xl select-none ${pieceColor}">
+              style="background:#4a3a28" class="${ring} aspect-square flex items-center justify-center text-3xl sm:text-4xl select-none ${pieceColor}">
               ${isLegal && !piece ? `<span class="text-green-400/50 text-xs">●</span>` : ''}
               ${pieceText}
             </button>`);
@@ -386,18 +396,28 @@ export function renderCheckers(container, onClose) {
             ${closeButton()}
           </div>
           <div class="flex justify-between stage-hud text-center">
-            <span>YOU (R)<br><b class="text-red-300 text-base">${capturesB}</b></span>
+            <span>YOU (R)<br><b class="text-red-300 text-base">${capturesR}</b></span>
             <span>MOVE ${moveCount}<br><b class="text-amber-400 text-base">${statusText}</b></span>
-            <span>CPU (B)<br><b class="text-zinc-300 text-base">${capturesR}</b></span>
+            <span>CPU (B)<br><b class="text-zinc-300 text-base">${capturesB}</b></span>
           </div>
           <div class="px-6">
             <div class="grid grid-cols-8 gap-0 mx-auto" style="max-width:520px">${cells.join('')}</div>
           </div>
+          <div class="flex justify-center mt-3"><button data-act="resign" class="go-choice border border-red-500/40 text-red-400 text-xs font-bold">RESIGN</button></div>
           <p class="mt-3 note-text leading-relaxed text-zinc-400 text-center">
-            Men move forward only. Kings move both ways. Captures are <b>mandatory</b>, and you must take the maximum number of pieces in one turn. Reach the back row to be kinged.
+            Men move forward only. Kings move both ways. Captures are <b>mandatory</b>, and a jump runs until it can go no further. Reaching the back row makes a king and ends the turn.
           </p>
         </div>`;
       container.querySelector('#close-game-btn').onclick = onClose;
+      container.querySelector('[data-act="resign"]').onclick = () => {
+        if (status !== 'playing') return;
+        status = 'resigned';
+        showResult({
+          container, title: 'RED RESIGNS', message: 'You conceded the game.',
+          gameId: 'checkers', score: 0, tone: 'over',
+          onRestart: () => start(), onClose
+        });
+      };
       container.querySelectorAll('button[data-sq]').forEach(btn => {
         btn.onclick = () => {
           const [r, c] = btn.dataset.sq.split(',').map(Number);

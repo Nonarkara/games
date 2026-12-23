@@ -18,6 +18,7 @@
  */
 import { soundFx } from '../audio.js';
 import { ScopedKeyboard, showResult, gameHead as head } from '../ui.js';
+import { fixedSteps } from './openSourceGames.js';
 
 const FRAME = 'stage-root relative text-white max-w-xl mx-auto font-mono-hud';
 
@@ -29,6 +30,15 @@ const INK = '#e6edf3';
  * Rotate, thrust, fire. Rocks split large → medium → small. Screen wraps
  * on both axes, which is the whole feel of the original.
  * ======================================================================== */
+/** A point at least 110px from the ship, measured across the wrapping edges too. */
+export function rockSpot(ship, W, H, random = Math.random) {
+  const gap = (a, b, max) => Math.min(Math.abs(a - b), max - Math.abs(a - b));
+  let x, y;
+  do { x = random() * W; y = random() * H; }
+  while (Math.hypot(gap(x, ship.x, W), gap(y, ship.y, H)) < 110);
+  return { x, y };
+}
+
 export function renderAsteroids(container, onClose) {
   start();
 
@@ -46,9 +56,7 @@ export function renderAsteroids(container, onClose) {
     function spawnWave(n) {
       for (let i = 0; i < n; i++) {
         // Spawn away from the ship so a wave never kills you instantly.
-        let x, y;
-        do { x = Math.random() * W; y = Math.random() * H; }
-        while (Math.hypot(x - W / 2, y - H / 2) < 110);
+        const { x, y } = rockSpot(ship, W, H);
         rocks.push(makeRock(x, y, 3));
       }
     }
@@ -77,9 +85,9 @@ export function renderAsteroids(container, onClose) {
         </div>
         <canvas id="as-cv" width="${W}" height="${H}" class="block mx-auto bg-black border border-amber-500/40" style="max-width:100%;height:auto"></canvas>
         <div class="grid grid-cols-4 gap-2 mt-3">
-          <button id="as-l" class="axiom-dpad-btn py-3">◀ TURN</button>
+          <button id="as-l" class="axiom-dpad-btn py-3">◀︎ TURN</button>
           <button id="as-t" class="axiom-dpad-btn py-3">▲ THRUST</button>
-          <button id="as-r" class="axiom-dpad-btn py-3">TURN ▶</button>
+          <button id="as-r" class="axiom-dpad-btn py-3">TURN ▶︎</button>
           <button id="as-f" class="axiom-dpad-btn py-3">● FIRE</button>
         </div>
       </div>`;
@@ -252,7 +260,8 @@ export function renderAsteroids(container, onClose) {
     reset(true);
     rocksEl.innerText = rocks.length;   // paint before the first frame
     draw();
-    const loop = () => { if (over) return; step(); raf = requestAnimationFrame(loop); };
+    const advance = fixedSteps(() => { if (!over) step(); });
+    const loop = now => { if (over) return; advance(now); if (!over) raf = requestAnimationFrame(loop); };
     raf = requestAnimationFrame(loop);
   }
 }
@@ -309,9 +318,9 @@ export function renderFrogger(container, onClose) {
         <canvas id="fr-cv" width="${W}" height="${H}" class="block mx-auto bg-black border border-amber-500/40" style="max-width:100%;height:auto"></canvas>
         <div class="grid grid-cols-3 gap-2 mt-3 max-w-[260px] mx-auto">
           <div></div><button id="fr-u" class="axiom-dpad-btn py-3">▲</button><div></div>
-          <button id="fr-l" class="axiom-dpad-btn py-3">◀</button>
+          <button id="fr-l" class="axiom-dpad-btn py-3">◀︎</button>
           <button id="fr-d" class="axiom-dpad-btn py-3">▼</button>
-          <button id="fr-r" class="axiom-dpad-btn py-3">▶</button>
+          <button id="fr-r" class="axiom-dpad-btn py-3">▶︎</button>
         </div>
       </div>`;
 
@@ -327,7 +336,7 @@ export function renderFrogger(container, onClose) {
       frog.r = Math.max(0, Math.min(ROWS - 1, frog.r + dr));
       soundFx.playClick();
       if (frog.r === 0) {
-        crossings++; score += 100;
+        crossings++; score = Math.min(9900, score + 100); // the board stops at 9999
         speedMul = Math.min(2.6, speedMul + 0.18);
         buildLanes();
         scoreEl.innerText = score; crossEl.innerText = crossings;
@@ -421,7 +430,8 @@ export function renderFrogger(container, onClose) {
 
     reset(true);
     draw();                              // paint before the first frame
-    const loop = () => { if (over) return; step(); raf = requestAnimationFrame(loop); };
+    const advance = fixedSteps(() => { if (!over) step(); });
+    const loop = now => { if (over) return; advance(now); if (!over) raf = requestAnimationFrame(loop); };
     raf = requestAnimationFrame(loop);
   }
 }
@@ -611,7 +621,7 @@ export function renderSolitaire(container, onClose) {
   start();
 
   function start() {
-    const SUITS = [{ s: '♠', red: false }, { s: '♥', red: true }, { s: '♦', red: true }, { s: '♣', red: false }];
+    const SUITS = [{ s: '♠︎', red: false }, { s: '♥︎', red: true }, { s: '♦︎', red: true }, { s: '♣︎', red: false }];
     const RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
     let stock, waste, foundations, tableau, sel, moves, over;
 
@@ -675,6 +685,11 @@ export function renderSolitaire(container, onClose) {
     // sel shape: {from:'waste'|'t'|'f', pile:number, idx:number}
     function pick(from, pile, idx) {
       if (over) return;
+      // With a card in hand, a click anywhere on a column that will take it is a move.
+      if (sel && from === 't' && !(sel.from === 't' && sel.pile === pile)) {
+        const held = sel.from === 'waste' ? top(waste) : sel.from === 't' ? tableau[sel.pile][sel.idx] : top(foundations[sel.pile]);
+        if (held && canStack(held, top(tableau[pile]))) return place('t', pile);
+      }
       const card = from === 'waste' ? top(waste) : from === 't' ? tableau[pile][idx] : top(foundations[pile]);
       if (!card || !card.up) return;
       if (sel && sel.from === from && sel.pile === pile && sel.idx === idx) { sel = null; return render(); }
@@ -724,10 +739,10 @@ export function renderSolitaire(container, onClose) {
       const selKey = sel ? `${sel.from}-${sel.pile}-${sel.idx}` : '';
       container.innerHTML = `
         <div class="${FRAME}">
-          ${head('KLONDIKE', 'Draw one · click a card, then click where it goes')}
+          ${head('KLONDIKE', 'Draw one · tap a card, then tap where it goes')}
           <div class="stage-line text-center mb-3">
             Tableau builds down in alternating colours. Foundations build up by suit from the Ace.
-            Only a King moves into an empty column. Click the deck to draw.
+            Only a King moves into an empty column. Tap the deck to draw.
           </div>
           <div class="flex justify-between items-center stage-hud">
             <div>MOVES <span class="text-white text-base">${moves}</span></div>

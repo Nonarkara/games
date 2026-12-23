@@ -1,17 +1,27 @@
 /**
- * Dr Non — Non-Gaming System AI Game Builder Studio (Axiom Core Styled)
- * Inspired by Tesana.ai — Prompt-to-Play Canvas Engine
+ * Dr Non — Non-Gaming System · Game Builder
+ * A sentence names the hero, the hazard and the prize of a jump-and-dodge
+ * runner. Plain pattern matching: there is no AI here, and the copy says so.
  */
 import { soundFx } from '../audio.js';
 import { StorageService } from '../storage.js';
 import { ScopedKeyboard, showResult } from '../ui.js';
 import { escapeHtml } from '../scoreGate.js';
 
+/** "A cat dodging fireballs for fish" → { player: 'CAT', obs: 'FIREBALLS', item: 'FISH' } */
+export function parseIdea(text) {
+  const m = String(text).trim().match(/^(.+?)\s+(?:dodging|avoiding|escaping|jumping over|leaping past|leaping over|running from)\s+(.+?)(?:\s+(?:for|collecting|and collecting|chasing|and chasing)\s+(.+?))?[.!]*$/i);
+  if (!m) return null;
+  const last = s => (s || '').split(/\s+/).pop().replace(/[^\p{L}\p{M}\p{N}-]/gu, '').slice(0, 10).toUpperCase();
+  const player = last(m[1]), obs = last(m[2]), item = last(m[3]);
+  return player && obs ? { player, obs, item: item || 'STAR' } : null;
+}
+
 export function renderAIGameStudio(container, onClose) {
-  let promptText = "A cyber runner dodging red laser beams and collecting golden stars";
+  let promptText = "A cat dodging fire for fish";
   let playerSprite = "CAT";
-  let obstacleSprite = "BEAM";
-  let itemSprite = "STAR";
+  let obstacleSprite = "FIRE";
+  let itemSprite = "FISH";
   let gameSpeed = 5;
 
   let isPlaying = false;
@@ -21,10 +31,10 @@ export function renderAIGameStudio(container, onClose) {
   let kb = null;
 
   const presets = [
-    { title: "Cyber Cat Runner", prompt: "A neon cat dodging falling fireballs", player: "CAT", obs: "FIRE", item: "FISH" },
-    { title: "Ninja Laser Dodge", prompt: "A stealth ninja dodging laser traps", player: "NINJA", obs: "BEAM", item: "GEM" },
-    { title: "Astro Rocket Collector", prompt: "A rocket dodging space asteroids", player: "SHIP", obs: "ROCK", item: "STAR" },
-    { title: "Bouncy Frog Safari", prompt: "A frog leaping past spikes for flies", player: "FROG", obs: "SPIKE", item: "FLY" }
+    { title: "Cyber Cat Runner", prompt: "A neon cat dodging fire for fish", player: "CAT", obs: "FIRE", item: "FISH" },
+    { title: "Ninja Laser Dodge", prompt: "A stealth ninja dodging a laser beam for a gem", player: "NINJA", obs: "BEAM", item: "GEM" },
+    { title: "Astro Rocket Collector", prompt: "A ship dodging rock for a star", player: "SHIP", obs: "ROCK", item: "STAR" },
+    { title: "Bouncy Frog Safari", prompt: "A frog leaping past a spike for a fly", player: "FROG", obs: "SPIKE", item: "FLY" }
   ];
 
   function fullCleanup() {
@@ -42,7 +52,7 @@ export function renderAIGameStudio(container, onClose) {
         <div class="flex justify-between items-center gap-2 mb-6">
           <div class="flex items-center gap-2 min-w-0">
             <div class="min-w-0">
-              <p class="stage-line">Describe a game, then play it</p>
+              <p class="stage-line">Name a hero, something to dodge and a prize, then jump</p>
             </div>
           </div>
           <button id="close-game-btn" class="axiom-close-btn" style="flex-shrink:0">CLOSE</button>
@@ -54,13 +64,13 @@ export function renderAIGameStudio(container, onClose) {
               Your game idea:
             </label>
             <div class="flex flex-col sm:flex-row gap-2 mb-4">
-              <input id="ai-prompt-input" type="text" value="${safePrompt}" class="w-full bg-black border border-amber-500/60 px-4 py-3 text-xs text-white focus:outline-none focus:border-amber-400" placeholder="e.g. A cyber knight dodging falling meteors..." />
+              <input id="ai-prompt-input" type="text" value="${safePrompt}" class="w-full bg-black border border-amber-500/60 px-4 py-3 text-xs text-white focus:outline-none focus:border-amber-400" placeholder="A knight dodging meteors for gold" />
               <button id="ai-generate-btn" class="w-full sm:w-auto px-4 sm:px-6 py-3 bg-amber-500 hover:bg-amber-400 text-black font-black text-xs uppercase whitespace-nowrap">
                 Build and play
               </button>
             </div>
 
-            <div class="text-xs font-bold text-zinc-400 mb-2">Choose an AI preset:</div>
+            <div class="text-xs font-bold text-zinc-400 mb-2">Or start from one of these:</div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
               ${presets.map((p, idx) => `
                 <button class="ai-preset-btn p-3 bg-zinc-900 hover:bg-amber-950 border border-zinc-800 hover:border-amber-500 text-left transition flex items-center gap-3" data-idx="${idx}">
@@ -76,15 +86,15 @@ export function renderAIGameStudio(container, onClose) {
 
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-zinc-950 p-4 border border-amber-500/40 mb-6 text-xs">
             <div>
-              <span class="text-zinc-400 block mb-1">HERO AVATAR:</span>
+              <span class="text-zinc-400 block mb-1">Hero:</span>
               <input id="param-player" type="text" value="${safePlayer}" class="w-full bg-black border border-zinc-700 p-2 text-center text-lg" />
             </div>
             <div>
-              <span class="text-zinc-400 block mb-1">HAZARD:</span>
+              <span class="text-zinc-400 block mb-1">Hazard:</span>
               <input id="param-obs" type="text" value="${safeObstacle}" class="w-full bg-black border border-zinc-700 p-2 text-center text-lg" />
             </div>
             <div>
-              <span class="text-zinc-400 block mb-1">STAR REWARD:</span>
+              <span class="text-zinc-400 block mb-1">Prize:</span>
               <input id="param-item" type="text" value="${safeItem}" class="w-full bg-black border border-zinc-700 p-2 text-center text-lg" />
             </div>
           </div>
@@ -115,10 +125,13 @@ export function renderAIGameStudio(container, onClose) {
 
     if (!isPlaying) {
       container.querySelector('#ai-generate-btn').onclick = () => {
-        promptText = container.querySelector('#ai-prompt-input').value;
-        playerSprite = container.querySelector('#param-player').value || "CAT";
-        obstacleSprite = container.querySelector('#param-obs').value || "BEAM";
-        itemSprite = container.querySelector('#param-item').value || "STAR";
+        const typed = container.querySelector('#ai-prompt-input').value;
+        // A changed sentence wins; otherwise the three boxes do.
+        const idea = typed !== promptText && parseIdea(typed);
+        promptText = typed;
+        playerSprite = idea ? idea.player : container.querySelector('#param-player').value || "CAT";
+        obstacleSprite = idea ? idea.obs : container.querySelector('#param-obs').value || "FIRE";
+        itemSprite = idea ? idea.item : container.querySelector('#param-item').value || "FISH";
         soundFx.playWin();
         isPlaying = true;
         renderUI();

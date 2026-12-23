@@ -23,7 +23,7 @@ function shuffled(values) {
 export const NONOGRAM_PUZZLES = [
   { name: 'ARROW', cells: ['00100', '01100', '11111', '01100', '00100'] },
   { name: 'CUP', cells: ['10001', '10001', '10001', '01110', '00100'] },
-  { name: 'KEY', cells: ['01100', '10010', '01100', '00110', '00111'] },
+  { name: 'KEY', cells: ['01110', '01010', '01110', '00100', '00110'] },
   { name: 'SPACE INVADER', cells: ['10101', '11111', '01010', '10101', '10001'] }
 ];
 
@@ -78,7 +78,11 @@ export function renderNonogram(container, onClose) {
       </div>`;
     container.querySelector('#close-game-btn').onclick = onClose;
     container.querySelectorAll('[data-cell]').forEach(button => button.onclick = () => tap(Number(button.dataset.cell)));
-    container.querySelector('#ng-reset').onclick = startRound;
+    container.querySelector('#ng-reset').onclick = () => {
+      if (locked) return; // solved: the next picture is on its way
+      state = Array(25).fill(0); moves = 0; // hints stay counted
+      draw();
+    };
     container.querySelector('#ng-hint').onclick = hint;
   }
 
@@ -208,10 +212,10 @@ export function combine24(a, operator, b) {
 
 export function renderMake24(container, onClose) {
   const puzzles = shuffled(MAKE_24_PUZZLES).slice(0, 3);
-  let round = 0, values = [], selected = null, operator = null, history = [], attempts = 0, score = 0, note = '';
+  let round = 0, values = [], selected = null, operator = null, history = [], attempts = 0, score = 0, note = '', solved = false;
   const label = value => Number.isInteger(value) ? String(value) : Number(value.toFixed(2)).toString();
 
-  function startRound() { values = [...puzzles[round]]; selected = null; operator = null; history = []; attempts = 0; note = 'Pick a number, an operation, then another number.'; draw(); }
+  function startRound() { values = [...puzzles[round]]; selected = null; operator = null; history = []; attempts = 0; solved = false; note = 'Pick a number, an operation, then another number.'; draw(); }
 
   function draw() {
     container.innerHTML = `
@@ -226,7 +230,7 @@ export function renderMake24(container, onClose) {
     container.querySelector('#close-game-btn').onclick = onClose;
     container.querySelectorAll('[data-value]').forEach(button => button.onclick = () => pick(Number(button.dataset.value)));
     container.querySelectorAll('[data-op]').forEach(button => button.onclick = () => { if (selected !== null) { operator = button.dataset.op; note = `Now pick the number to ${operator === '÷' ? 'divide by' : 'combine with'}.`; draw(); } });
-    container.querySelector('#m24-reset').onclick = () => { attempts++; values = [...puzzles[round]]; history = []; selected = null; operator = null; note = 'Reset. Try a different pair first.'; draw(); };
+    container.querySelector('#m24-reset').onclick = () => { if (solved) return; attempts++; values = [...puzzles[round]]; history = []; selected = null; operator = null; note = 'Reset. Try a different pair first.'; draw(); };
     container.querySelector('#m24-undo').onclick = undo;
   }
 
@@ -247,12 +251,13 @@ export function renderMake24(container, onClose) {
   }
 
   function undo() {
-    if (!history.length) return;
+    if (!history.length || solved) return;
     values = history.pop(); selected = null; operator = null; note = 'Step undone.'; draw();
   }
 
   function finishTry() {
     if (Math.abs(values[0] - 24) < 1e-9) {
+      solved = true;
       score += Math.max(40, 80 - attempts * 10);
       soundFx.playCoin();
       note = 'Exactly 24.'; draw();

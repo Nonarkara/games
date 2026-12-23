@@ -20,7 +20,7 @@ import { showResult } from '../ui.js';
  * and a `questions` array. Each question has 2-4 options and a `correct`
  * index. Add new ones here. The engine handles the rest.
  * ========================================================================== */
-const trivias = [
+export const trivias = [
   {
     id: 'non-reading',
     title: 'Non-Reading Room',
@@ -32,8 +32,8 @@ const trivias = [
         options: ['Norwegian Wood', 'What I Talk About When I Talk About Running', '1Q84', 'Kafka on the Shore'],
         correct: 1 },
       { q: "Which Murakami novel is his favorite fiction?",
-        options: ['A Wild Sheep Chase', 'The Wild Sheep Chase', 'Dance Dance Dance', 'Hard-Boiled Wonderland'],
-        correct: 1 },
+        options: ['A Wild Sheep Chase', 'Norwegian Wood', 'Dance Dance Dance', 'Hard-Boiled Wonderland'],
+        correct: 0 },
       { q: "Which Raymond Carver collection inspired Murakami's running memoir title?",
         options: ['What We Talk About When We Talk About Love', 'Where I\'m Calling From', 'Will You Please Be Quiet, Please?', 'Cathedral'],
         correct: 0 },
@@ -164,11 +164,11 @@ const trivias = [
         options: ['Very Bad Wizards + Rationally Speaking', 'Philosophy Bites + Philosophize This', 'The Partially Examined Life + The History of Philosophy Without Any Gaps', 'Savage Lovecasts + Philosophize This'],
         correct: 1 },
       { q: "Who hosts Philosophy Bites?",
-        options: ['Nigel Warburton & David Edmond', 'Stephen West & Nigel Warburton', 'Edmund & West', 'David Hume & Nigel Warburton'],
+        options: ['Nigel Warburton & David Edmonds', 'Stephen West & Nigel Warburton', 'Edmund & West', 'David Hume & Nigel Warburton'],
         correct: 0 },
       { q: "Host of Philosophize This?",
         options: ['Stephen West', 'Steven West', 'Steve Weston', 'Stefan Westerweld'],
-        correct: 1 },
+        correct: 0 },
       { q: "Which song's title does Dr Non borrow for the line 'Tradition: what\'s it good for?'",
         options: ['War — Edwin Starr', 'What\'s Going On — Marvin Gaye', 'Fortunate Son — CCR', 'Fight the Power — Public Enemy'],
         correct: 0 },

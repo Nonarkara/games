@@ -1,7 +1,7 @@
 {
   "name": "omni-arcade",
   "private": true,
-  "version": "1.3.0",
+  "version": "1.4.0",
   "type": "module",
   "engines": {
     "node": ">=22.13"
@@ -11,9 +11,9 @@
     "start": "node server.js",
     "test:typography": "node js/typography.test.mjs && node scripts/design-hooks.test.mjs",
     "test:party": "node js/games/partyChance.test.mjs",
-    "test:security": "node functions/_shared/http.test.mjs && node functions/api/score-transaction.test.mjs && node js/storage.test.mjs && node scripts/server-security.test.mjs && node scripts/build-public.test.mjs && node js/games/aiGameStudio.security.test.mjs && node scripts/migrations.test.mjs && node scripts/verify-live.test.mjs",
+    "test:security": "node functions/_shared/http.test.mjs && node functions/api/score-transaction.test.mjs && node js/storage.test.mjs && node scripts/server-security.test.mjs && node scripts/build-public.test.mjs && node js/games/aiGameStudio.security.test.mjs && node scripts/migrations.test.mjs && node scripts/verify-live.test.mjs && node scripts/operator-scripts.test.mjs",
     "dev": "node server.js",
-    "test": "node js/syntax.test.mjs && node js/games/nineties-questions.test.mjs && node js/games/openSourceGames.test.mjs && node js/games/mechanics.test.mjs && node js/games/six-chambers.test.mjs && node js/games/pirate-tank.test.mjs && node js/catalog.test.mjs && node js/countClaims.test.mjs && node js/registryAgreement.test.mjs && node js/brainGuides.test.mjs && node js/scoreReadouts.test.mjs && node functions/api/leaderboard.test.mjs && node js/moods.test.mjs && node js/search.test.mjs && node js/sprites.test.mjs && node js/scoreGate.test.mjs && node js/daily.test.mjs && node js/gamePreviews.test.mjs",
+    "test": "node js/syntax.test.mjs && node js/games/nineties-questions.test.mjs && node js/games/openSourceGames.test.mjs && node js/games/mechanics.test.mjs && node js/games/audit-am.test.mjs && node js/games/audit-nz.test.mjs && node js/games/six-chambers.test.mjs && node js/games/pirate-tank.test.mjs && node js/catalog.test.mjs && node js/countClaims.test.mjs && node js/registryAgreement.test.mjs && node js/brainGuides.test.mjs && node js/scoreReadouts.test.mjs && node functions/api/leaderboard.test.mjs && node js/moods.test.mjs && node js/search.test.mjs && node js/sprites.test.mjs && node js/scoreGate.test.mjs && node js/daily.test.mjs && node js/gamePreviews.test.mjs",
     "check": "node --check js/app.js && node --check js/brainGuides.js && node --check js/scoreReadouts.js && node --check js/games/openSourceGames.js && node --check js/games/ngsExpansionSuite.js && node --check js/games/ngsDailySuite.js && node --check scripts/browser-smoke.mjs && node scripts/check-tailwind.mjs && npm run check:slop",
     "smoke": "node scripts/browser-smoke.mjs",
     "play:psf": "node scripts/play-paper-soccer.mjs",

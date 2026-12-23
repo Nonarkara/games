@@ -22,11 +22,13 @@ for arg in "$@"; do
 done
 
 say() { $QUIET || echo "$@"; }
-fail() { echo "✗ $@"; exit 1; }
+warn() { echo "$@" >&2; }
 
 LOCAL=$(git rev-parse --short HEAD)
 CURRENT_BRANCH=$(git branch --show-current)
 UPSTREAM=$(git rev-parse --abbrev-ref --symbolic-full-name '@{upstream}' 2>/dev/null || echo "origin/$CURRENT_BRANCH")
+# Without a fetch this would compare against the last time anyone looked.
+git fetch --quiet origin 2>/dev/null || warn "  ⚠ could not reach origin; remote HEAD may be stale"
 REMOTE=$(git rev-parse --short "$UPSTREAM" 2>/dev/null || echo "no-remote")
 
 # Fetch the latest production deployment
@@ -36,17 +38,17 @@ say "  remote HEAD: $REMOTE ($UPSTREAM)"
 
 if [ "$LOCAL" != "$REMOTE" ]; then
   say ""
-  say "✗ local and remote are out of sync"
-  say "  local:  $LOCAL"
-  say "  remote: $REMOTE"
-  say "  → run: bash scripts/push.sh"
+  warn "✗ local and remote are out of sync"
+  warn "  local:  $LOCAL"
+  warn "  remote: $REMOTE"
+  warn "  → run: bash scripts/push.sh"
   exit 1
 fi
 
 # Live production deployment
 if ! command -v npx >/dev/null 2>&1; then
   say ""
-  say "  ⚠ npx not found — cannot check live build"
+  warn "  ⚠ npx not found — cannot check live build"
   exit 1
 fi
 
@@ -65,7 +67,7 @@ say "  live build:  ${DEPLOY_SOURCE:-unknown}"
 say ""
 
 if [ -z "$DEPLOY_SOURCE" ]; then
-  say "  ⚠ could not read live build SHA from wrangler (output format may have changed)"
+  warn "  ⚠ could not read live build SHA from wrangler (output format may have changed)"
   exit 1
 fi
 
@@ -74,8 +76,8 @@ if [ "$LOCAL" = "$DEPLOY_SOURCE" ]; then
   exit 0
 fi
 
-say "✗ local is ahead of live"
-say "  local: $LOCAL"
-say "  live:  $DEPLOY_SOURCE"
-say "  → run: bash scripts/deploy.sh"
+warn "✗ local is ahead of live"
+warn "  local: $LOCAL"
+warn "  live:  $DEPLOY_SOURCE"
+warn "  → run: bash scripts/deploy.sh"
 exit 1

@@ -42,7 +42,7 @@ const KING_RULES = {
 
 const KING_DECK = (() => {
   const ranks = ['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
-  const suits = ['♠','♥','♦','♣'];
+  const suits = ['♠︎','♥︎','♦︎','♣︎'];
   const deck = [];
   for (const r of ranks) for (const s of suits) deck.push({ rank: r, suit: s });
   return deck;
@@ -73,7 +73,7 @@ export function renderKingsCup(container, onClose) {
       render(card, entry, round);
     };
     function render(card, entry, round) {
-      const red = card.suit === '♥' || card.suit === '♦';
+      const red = card.suit === '♥︎' || card.suit === '♦︎';
       container.innerHTML = `
         <div class="${FRAME}">
           <div class="flex justify-between items-center mb-4">

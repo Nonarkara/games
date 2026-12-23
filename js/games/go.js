@@ -211,6 +211,8 @@ function applyMoveToBoard(board, move, side) {
   return r ? r.board : board;
 }
 
+const PRO_BUDGET_MS = 1200;
+
 /** Pick the AI's move. level: 'beginner' | 'intermediate' | 'pro'. */
 export function bestMove(board, side, level = 'intermediate', prevBoard = null) {
   const moves = generateMoves(board, side, prevBoard);
@@ -229,12 +231,21 @@ export function bestMove(board, side, level = 'intermediate', prevBoard = null) 
     }
     return best;
   }
-  // pro: 2-ply alphabeta with the same heuristic
-  let best = moves[1], bestVal = -Infinity;
-  for (const m of moves.slice(1)) {
-    const nb = applyMoveToBoard(board, m, side);
-    const v = alphabeta2(nb, 1, side === 'W' ? 'B' : 'W', -Infinity, Infinity);
+  // pro: 2-ply alphabeta with the same heuristic. The likeliest moves go first, so
+  // the best value so far cuts the rest, and running out of time still leaves a good move.
+  const sign = side === 'W' ? 1 : -1;
+  const candidates = moves.slice(1)
+    .map(m => ({ m, nb: applyMoveToBoard(board, m, side) }))
+    .map(x => ({ ...x, h: heuristicScore(x.nb) * sign }))
+    .sort((a, b) => b.h - a.h);
+  const deadline = performance.now() + PRO_BUDGET_MS;
+  let best = candidates[0].m, bestVal = -Infinity;
+  for (const { m, nb } of candidates) {
+    const v = side === 'W'
+      ? alphabeta2(nb, 1, 'B', bestVal, Infinity)
+      : -alphabeta2(nb, 1, 'W', -Infinity, -bestVal);
     if (v > bestVal) { bestVal = v; best = m; }
+    if (performance.now() > deadline) break;
   }
   return best;
 }
@@ -301,6 +312,7 @@ export function renderGo(container, onClose) {
     let over = false;
     let moveCount = 0;
     let history = []; // for undo (one step)
+    let cursor = [SIZE >> 1, SIZE >> 1]; // the one point in the tab order; arrows move it
 
     function place(r, c, byAI = false) {
       if (over || thinking) return;
@@ -382,11 +394,19 @@ export function renderGo(container, onClose) {
       }, 400);
     }
 
+    function focusCursor() {
+      const g = container.querySelector(`[data-stone="${cursor[0]},${cursor[1]}"]`);
+      g.setAttribute('tabindex', '0');
+      g.focus({ preventScroll: true });
+    }
+
     function render() {
+      const hadFocus = Boolean(document.activeElement?.closest?.('[data-stone]'));
       // Build the board as a single SVG-like grid with cell click handlers
       const maxPx = SIZE <= 9 ? 440 : SIZE <= 13 ? 520 : 600;
       const cellPx = Math.floor(maxPx / (SIZE - 1));
       const boardPx = cellPx * (SIZE - 1);
+      const margin = Math.ceil(cellPx / 2); // room for a whole stone on the edge
       const cells = [];
       for (let r = 0; r < SIZE; r++) {
         for (let c = 0; c < SIZE; c++) {
@@ -399,7 +419,7 @@ export function renderGo(container, onClose) {
           } else if (stone === 'W') {
             stoneSvg = `<circle cx="${x}" cy="${y}" r="${cellPx * 0.42}" fill="#f4f4f5" stroke="#f59e0b" stroke-width="1.5"/>`;
           }
-          cells.push(`<g data-stone="${r},${c}" style="cursor:pointer">
+          cells.push(`<g data-stone="${r},${c}" role="button" tabindex="${r === cursor[0] && c === cursor[1] ? 0 : -1}" aria-label="Row ${r + 1}, column ${c + 1}, ${stone === 'B' ? 'black' : stone === 'W' ? 'white' : 'empty'}" style="cursor:pointer">
             <rect x="${x - cellPx / 2}" y="${y - cellPx / 2}" width="${cellPx}" height="${cellPx}" fill="transparent" />
             ${stoneSvg}
           </g>`);
@@ -451,7 +471,7 @@ export function renderGo(container, onClose) {
             <span>WHITE (CPU)<br><b class="text-zinc-100 text-base">${captures.B}</b></span>
           </div>
           <div class="flex justify-center mb-3">
-            <svg viewBox="-10 -10 ${boardPx + 20} ${boardPx + 20}" width="100%" style="max-width:${boardPx + 20}px;height:auto;background:#1c1917;border:1px solid #a16207;display:block">
+            <svg viewBox="${-margin} ${-margin} ${boardPx + margin * 2} ${boardPx + margin * 2}" width="100%" style="max-width:${boardPx + margin * 2}px;height:auto;background:#1c1917;border:1px solid #a16207;display:block">
               ${lines.join('')}
               ${stars.join('')}
               ${cells.join('')}
@@ -482,9 +502,23 @@ export function renderGo(container, onClose) {
       container.querySelectorAll('[data-stone]').forEach(g => {
         g.onclick = () => {
           const [r, c] = g.dataset.stone.split(',').map(Number);
+          cursor = [r, c];
           place(r, c);
         };
+        g.onkeydown = (e) => {
+          const step = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] }[e.key];
+          if (!step && e.key !== 'Enter' && e.key !== ' ') return;
+          e.preventDefault();
+          const [r, c] = cursor;
+          if (!step) { place(r, c); return; }
+          const next = [r + step[0], c + step[1]];
+          if (next.some(v => v < 0 || v >= SIZE)) return;
+          g.setAttribute('tabindex', '-1');
+          cursor = next;
+          focusCursor();
+        };
       });
+      if (hadFocus) focusCursor();
       container.querySelector('[data-act="pass"]').onclick = passMove;
       container.querySelector('[data-act="undo"]').onclick = undo;
       container.querySelector('[data-act="resign"]').onclick = () => {
