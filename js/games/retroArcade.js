@@ -47,8 +47,8 @@ export function renderRetroSnake(container, onClose) {
         <div class="stage-line text-center mb-3"><span class="hint-keys">Arrow keys to turn</span><span class="hint-touch">Use the pad below to turn</span> · eat the red square · don't hit a wall or your own tail</div>
 
         <div class="relative flex justify-center mb-4" style="min-width:0;width:100%">
-          <canvas id="snake-canvas" width="400" height="400" class="w-full h-auto bg-black border border-amber-500/60" style="max-width:min(400px,100%);min-width:0;width:100%;aspect-ratio:1"></canvas>
-          <p class="press-start-cue" id="snake-cue">PRESS TO START</p>
+          <canvas id="snake-canvas" width="400" height="400" class="w-full h-auto bg-black border border-amber-500/60" style="max-width:min(400px,100%);min-width:0;width:100%;aspect-ratio:1;touch-action:none"></canvas>
+          <p class="press-start-cue" id="snake-cue" style="top:28%">PRESS TO START</p>
         </div>
 
         <div class="phone-arcade-controls grid grid-cols-3 gap-2 max-w-xs mx-auto">
@@ -74,7 +74,8 @@ export function renderRetroSnake(container, onClose) {
     let armed = false;
     let dx = 0, dy = 0;
     let turns = [];
-    let gameInterval = null;
+    let gameTimer = null;
+    let tickMs = 130;
 
     function placeFood() {
       let tries = 0;
@@ -87,6 +88,11 @@ export function renderRetroSnake(container, onClose) {
       } while (tries < 50 && snake.some(s => s.x === food.x && s.y === food.y));
     }
 
+    function scheduleTick() {
+      clearTimeout(gameTimer);
+      if (!over && armed) gameTimer = setTimeout(gameLoop, tickMs);
+    }
+
     function arm(nx, ny) {
       if (over) return;
       if (!armed) {
@@ -94,7 +100,7 @@ export function renderRetroSnake(container, onClose) {
         container.querySelector('#snake-cue')?.remove();
         dx = nx;
         dy = ny;
-        gameInterval = setInterval(gameLoop, 110);
+        scheduleTick();
         return;
       }
       turns = queueSnakeTurn(turns, { dx, dy }, { dx: nx, dy: ny });
@@ -122,6 +128,7 @@ export function renderRetroSnake(container, onClose) {
       if (head.x === food.x && head.y === food.y) {
         soundFx.playCoin();
         score += 10;
+        tickMs = Math.max(78, tickMs - 2);
         container.querySelector('#snake-score').innerText = score;
         placeFood();
       } else {
@@ -129,6 +136,7 @@ export function renderRetroSnake(container, onClose) {
       }
 
       draw();
+      scheduleTick();
     }
 
     function draw() {
@@ -143,24 +151,42 @@ export function renderRetroSnake(container, onClose) {
         ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(canvas.width, i); ctx.stroke();
       }
 
-      // Food (glow).
+      // Food with crisp inner highlight.
+      const fx = food.x * gridSize + 3;
+      const fy = food.y * gridSize + 3;
+      const fs = gridSize - 6;
       ctx.fillStyle = '#ef4444';
-      ctx.shadowColor = '#ef4444';
-      ctx.shadowBlur = 8;
-      ctx.fillRect(food.x * gridSize + 3, food.y * gridSize + 3, gridSize - 6, gridSize - 6);
-      ctx.shadowBlur = 0;
+      ctx.fillRect(fx, fy, fs, fs);
+      ctx.fillStyle = '#fca5a5';
+      ctx.fillRect(fx + 2, fy + 2, 4, 4);
 
       // Snake.
+      const eyeDirX = (dx === 0 && dy === 0) ? 1 : dx;
+      const eyeDirY = dy;
       snake.forEach((segment, idx) => {
+        const sx = segment.x * gridSize + 1;
+        const sy = segment.y * gridSize + 1;
+        const ss = gridSize - 2;
         ctx.fillStyle = idx === 0 ? '#fbbf24' : '#f59e0b';
-        ctx.fillRect(segment.x * gridSize + 1, segment.y * gridSize + 1, gridSize - 2, gridSize - 2);
+        ctx.fillRect(sx, sy, ss, ss);
+        if (idx === 0) {
+          // Directional eyes show heading at a glance.
+          ctx.fillStyle = '#0a0e14';
+          const cx = sx + ss / 2;
+          const cy = sy + ss / 2;
+          const fwd = 4;
+          const side = 4;
+          const ex = eyeDirY !== 0 ? [cx - side, cx + side] : [cx + eyeDirX * fwd, cx + eyeDirX * fwd];
+          const ey = eyeDirX !== 0 ? [cy - side, cy + side] : [cy + eyeDirY * fwd, cy + eyeDirY * fwd];
+          ctx.fillRect(ex[0] - 1.5, ey[0] - 1.5, 3, 3);
+          ctx.fillRect(ex[1] - 1.5, ey[1] - 1.5, 3, 3);
+        }
       });
-
     }
 
     function endGame() {
       over = true;
-      clearInterval(gameInterval);
+      clearTimeout(gameTimer);
       kb.destroy();
       showResult({
         container,
@@ -186,8 +212,36 @@ export function renderRetroSnake(container, onClose) {
     container.querySelector('#btn-left').onclick = () => arm(-1, 0);
     container.querySelector('#btn-right').onclick = () => arm(1, 0);
 
+    // Direct swipe steering on the playfield for touch and pointer screens.
+    let swipeStart = null;
+    const handleSwipeEnd = (endX, endY) => {
+      if (!swipeStart || over) return;
+      const sx = endX - swipeStart.x;
+      const sy = endY - swipeStart.y;
+      swipeStart = null;
+      if (Math.hypot(sx, sy) < 20) return;
+      if (Math.abs(sx) > Math.abs(sy)) arm(sx > 0 ? 1 : -1, 0);
+      else arm(0, sy > 0 ? 1 : -1);
+    };
+    canvas.addEventListener('touchstart', e => {
+      const t = e.changedTouches[0];
+      if (t) swipeStart = { x: t.clientX, y: t.clientY };
+    }, { passive: true });
+    canvas.addEventListener('touchend', e => {
+      const t = e.changedTouches[0];
+      if (t) handleSwipeEnd(t.clientX, t.clientY);
+    }, { passive: true });
+    canvas.addEventListener('pointerdown', e => {
+      if (e.pointerType !== 'touch') swipeStart = { x: e.clientX, y: e.clientY };
+    });
+    canvas.addEventListener('pointerup', e => {
+      if (e.pointerType !== 'touch') handleSwipeEnd(e.clientX, e.clientY);
+    });
+    canvas.addEventListener('pointercancel', () => { swipeStart = null; });
+    canvas.addEventListener('pointerleave', () => { swipeStart = null; });
+
     const closeBtn = container.querySelector('#close-game-btn');
-    closeBtn.onclick = () => { clearInterval(gameInterval); kb.destroy(); onClose(); };
+    closeBtn.onclick = () => { clearTimeout(gameTimer); kb.destroy(); onClose(); };
 
     placeFood();
     draw();

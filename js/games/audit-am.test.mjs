@@ -331,6 +331,15 @@ test('minesweeper: a long press flags and the finger lift does not open the tile
   const far = box.querySelectorAll('.mine-cell').length - 1;
   cell(far).onpointerdown(touch); cell(far).onpointerup(touch);
   assert.ok(opened() > 0, 'a quick tap opens');
+
+  // Explicit Flag mode button toggles flag on a plain tap without holding.
+  box.querySelector('#mine-mode-flag').onclick();
+  assert.match(box.innerHTML, /id="mine-mode-flag"[^>]*aria-pressed="true"/);
+  const unopened = box.querySelectorAll('.mine-cell').findIndex(b => !b.className.includes('bg-black') && !b.className.includes('border-amber-500/50'));
+  assert.ok(unopened >= 0);
+  const flagsBefore = flags();
+  cell(unopened).onclick();
+  assert.equal(flags(), flagsBefore - 1, 'flag mode flags on tap');
 });
 
 test('minesweeper and pattern breaker: a loss shows the answer', () => {

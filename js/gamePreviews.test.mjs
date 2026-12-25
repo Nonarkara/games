@@ -43,6 +43,15 @@ assert.match(previewHtmlFor({ id: 'chess', title: 'Chess' }), /^<ol class="howto
 assert.match(appSource, /\$\{preview\}\n\s*<div class="march-actions">/, 'the picture stands open above Start');
 assert.equal(appSource.match(/previewHtmlFor\(game\)/g).length, 2, 'the picture is on the start screen and in How to play');
 
+// The capital-quiz example must not leak a live question from eduGames.js.
+const eduSource = readFileSync(new URL('./games/eduGames.js', import.meta.url), 'utf8');
+const capPool = eduSource.split('export function renderCapitalQuiz')[1].split('let score')[0];
+const capArt = PREVIEW_MAP['capital-quiz'].map(([art]) => art).join(' ');
+for (const [, city, country] of capPool.matchAll(/\{c:'([^']+)',co:'([^']+)'\}/g)) {
+  assert.ok(!capArt.includes(`>${city}<`), `capital-quiz preview leaks live capital ${city}`);
+  assert.ok(!capArt.includes(`>${country}<`), `capital-quiz preview leaks live country ${country}`);
+}
+
 const broken = change => { const map = structuredClone(PREVIEW_MAP); change(map); return faults(map).length; };
 assert.ok(broken(m => { delete m.chess; }), 'a missing picture must fail');
 assert.ok(broken(m => { m.chess = m.checkers; }), 'a borrowed picture must fail');

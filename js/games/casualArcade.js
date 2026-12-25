@@ -25,7 +25,7 @@ export function renderFlappyBird(container, onClose) {
               <p class="stage-line">Tap to fly. Miss the pipes</p>
             </div>
           </div>
-          <button id="close-game-btn" class="axiom-close-btn" style="flex-shrink:0">✕ TERMINATE</button>
+          <button id="close-game-btn" class="axiom-close-btn" style="flex-shrink:0">CLOSE</button>
         </div>
 
         <div class="flex justify-between items-center stage-hud">
@@ -52,6 +52,7 @@ export function renderFlappyBird(container, onClose) {
     let bird = { x: 50, y: 180, velocity: 0, gravity: 0.5, lift: -8, radius: 12 };
     let pipes = [];
     let frame = 0;
+    let gapFlash = 0;
     // The bird is painted and held. Gravity starts on the first flap, so a
     // player who reads the screen for five seconds does not fall.
     let armed = false;
@@ -64,14 +65,28 @@ export function renderFlappyBird(container, onClose) {
     }
 
     function paintBird() {
+      const tilt = Math.max(-0.45, Math.min(0.65, bird.velocity * 0.06));
+      const wingUp = bird.velocity < 0;
+      ctx.save();
+      ctx.translate(bird.x, bird.y);
+      ctx.rotate(tilt);
       ctx.fillStyle = '#fbbf24';
       ctx.beginPath();
-      ctx.arc(bird.x, bird.y, bird.radius, 0, Math.PI * 2);
+      ctx.arc(0, 0, bird.radius, 0, Math.PI * 2);
+      ctx.fill();
+      // Flapping wing cues lift vs fall directly on the bird.
+      ctx.fillStyle = '#d97706';
+      ctx.beginPath();
+      ctx.moveTo(-6, wingUp ? -2 : 2);
+      ctx.lineTo(-14, wingUp ? -10 : 8);
+      ctx.lineTo(2, wingUp ? -2 : 3);
+      ctx.closePath();
       ctx.fill();
       ctx.fillStyle = '#f97316';
-      ctx.fillRect(bird.x + 8, bird.y - 3, 8, 5);
+      ctx.fillRect(8, -3, 8, 5);
       ctx.fillStyle = '#000';
-      ctx.fillRect(bird.x + 2, bird.y - 5, 3, 3);
+      ctx.fillRect(2, -5, 3, 3);
+      ctx.restore();
     }
 
     function paintIdle() {
@@ -85,11 +100,17 @@ export function renderFlappyBird(container, onClose) {
       frame++;
       ctx.fillStyle = '#050505';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
+      if (gapFlash > 0) {
+        ctx.fillStyle = `rgba(245,158,11,${(gapFlash / 10) * 0.14})`;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        gapFlash--;
+      }
 
       bird.velocity += bird.gravity;
       bird.y += bird.velocity;
+      const hitR = bird.radius * 0.78;
 
-      if (bird.y + bird.radius >= canvas.height || bird.y - bird.radius <= 0) {
+      if (bird.y + hitR >= canvas.height || bird.y - hitR <= 0) {
         return endGame();
       }
 
@@ -102,16 +123,21 @@ export function renderFlappyBird(container, onClose) {
         ctx.fillStyle = '#f59e0b';
         ctx.fillRect(p.x, 0, 45, p.top);
         ctx.fillRect(p.x, p.bottom, 45, canvas.height - p.bottom);
+        // Pipe end-caps / rims sharpen the safe opening.
+        ctx.fillStyle = '#fbbf24';
+        ctx.fillRect(p.x - 4, p.top - 10, 53, 10);
+        ctx.fillRect(p.x - 4, p.bottom, 53, 10);
 
         if (!p.passed && p.x + 45 < bird.x) {
           p.passed = true;
+          gapFlash = 10;
           soundFx.playCoin();
           score++;
           container.querySelector('#bird-score').innerText = score;
         }
 
-        if (bird.x + bird.radius > p.x && bird.x - bird.radius < p.x + 45) {
-          if (bird.y - bird.radius < p.top || bird.y + bird.radius > p.bottom) {
+        if (bird.x + hitR > p.x && bird.x - hitR < p.x + 45) {
+          if (bird.y - hitR < p.top || bird.y + hitR > p.bottom) {
             return endGame();
           }
         }
@@ -182,6 +208,10 @@ export function renderMinesweeper(container, onClose) {
     let gameState = 'playing'; // 'playing' | 'won' | 'lost'
     let firstClick = true;
     let flagsLeft = minesCount;
+    let mode = 'open'; // 'open' | 'flag'
+    const FLAG_SVG = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2v12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M4 2l9 3.5L4 9z" fill="#ff7777"/></svg>';
+    const MINE_SVG = '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="4" fill="currentColor"/><path d="M8 1v14M1 8h14M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
+    const OPEN_SVG = '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5 8h6M8 5v6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
     // One press outlives the redraw it causes, so its state lives out here.
     let pressTimer = null, touching = false, longPressed = false, suppressClick = false;
 
@@ -246,7 +276,33 @@ export function renderMinesweeper(container, onClose) {
     function reveal(r, c) {
       if (gameState !== 'playing') return;
       const cell = grid[r][c];
-      if (cell.revealed || cell.flagged) return;
+      if (cell.flagged) return;
+      // Chord reveal: tapping a satisfied number opens its unflagged neighbours.
+      if (cell.revealed) {
+        if (cell.count <= 0) return;
+        let adjFlags = 0;
+        const hidden = [];
+        for (let dr = -1; dr <= 1; dr++) {
+          for (let dc = -1; dc <= 1; dc++) {
+            const nr = r + dr, nc = c + dc;
+            if (nr < 0 || nr >= rows || nc < 0 || nc >= cols) continue;
+            if (grid[nr][nc].flagged) adjFlags++;
+            else if (!grid[nr][nc].revealed) hidden.push([nr, nc]);
+          }
+        }
+        if (adjFlags !== cell.count || !hidden.length) return;
+        for (const [nr, nc] of hidden) {
+          if (grid[nr][nc].mine) {
+            grid[nr][nc].revealed = true;
+            return loseGame();
+          }
+          floodReveal(nr, nc);
+        }
+        soundFx.playClick();
+        if (revealedCount === rows * cols - minesCount) return winGame();
+        render();
+        return;
+      }
 
       if (firstClick) {
         firstClick = false;
@@ -315,17 +371,24 @@ export function renderMinesweeper(container, onClose) {
       }, 200);
     }
 
-    function render() {
+    function render(restoreFocus = null) {
+      const prev = restoreFocus ?? (() => {
+        const ae = document.activeElement;
+        if (!ae || !container.contains?.(ae)) return null;
+        if (ae.id) return { id: ae.id };
+        if (ae.dataset?.r != null && ae.dataset?.c != null) return { r: ae.dataset.r, c: ae.dataset.c };
+        return null;
+      })();
       const safeTiles = rows * cols - minesCount;
       container.innerHTML = `
         <div class="mine-play stage-root relative text-white max-w-md mx-auto font-mono-hud">
           <div class="flex justify-between items-center mb-4">
             <div class="flex items-center gap-3">
               <div>
-                <p class="stage-line"><span class="hint-touch">Tap to open · Long-press to flag</span><span class="hint-keys">Click to open · Right-click to flag</span></p>
+                <p class="stage-line"><span class="hint-touch">Tap to open · Hold or switch to flag</span><span class="hint-keys">Click to open · Right-click or switch to flag</span></p>
               </div>
             </div>
-            <button id="close-game-btn" class="axiom-close-btn" style="flex-shrink:0">✕ TERMINATE</button>
+            <button id="close-game-btn" class="axiom-close-btn" style="flex-shrink:0">CLOSE</button>
           </div>
 
           <div class="flex justify-between items-center stage-hud">
@@ -333,19 +396,25 @@ export function renderMinesweeper(container, onClose) {
             <div>SAFE: <span class="text-white">${revealedCount}/${safeTiles}</span></div>
           </div>
 
+          <div class="mine-modes" role="group" aria-label="Tap action">
+            <button type="button" id="mine-mode-open" class="mine-mode-btn${mode === 'open' ? ' is-active' : ''}" aria-pressed="${mode === 'open'}">${OPEN_SVG}<span>Open</span></button>
+            <button type="button" id="mine-mode-flag" class="mine-mode-btn${mode === 'flag' ? ' is-active' : ''}" aria-pressed="${mode === 'flag'}">${FLAG_SVG}<span>Flag</span></button>
+          </div>
+
           <div class="mine-scroll">
           <div class="mine-board" role="grid" aria-label="Mine field">
             ${grid.map((row, r) => row.map((cell, c) => {
               let content = '';
+              let aria = `Row ${r + 1} column ${c + 1}`;
               let cls = 'mine-cell bg-zinc-900 border-zinc-700 hover:bg-amber-950 text-zinc-400';
               if (cell.revealed) {
-                if (cell.mine) { content = '*'; cls = 'bg-red-950 border-red-500 text-white'; }
-                else if (cell.count > 0) { content = cell.count; cls = 'bg-black border-amber-500/40 text-amber-300'; }
-                else { cls = 'bg-black border-zinc-800 text-zinc-600'; }
+                if (cell.mine) { content = MINE_SVG; aria += ' mine'; cls = 'bg-red-950 border-red-500 text-white'; }
+                else if (cell.count > 0) { content = cell.count; aria += ` ${cell.count}`; cls = `bg-black border-amber-500/40 mine-n${cell.count}`; }
+                else { aria += ' empty'; cls = 'bg-black border-zinc-800 text-zinc-600'; }
               } else if (cell.flagged) {
-                content = 'F'; cls = 'bg-zinc-900 border-amber-500/50';
+                content = FLAG_SVG; aria += ' flagged'; cls = 'bg-zinc-900 border-amber-500/50 text-white';
               }
-              return `<button class="${cls} mine-cell flex items-center justify-center font-bold text-sm border transition" style="touch-action:manipulation" data-r="${r}" data-c="${c}">${content}</button>`;
+              return `<button class="${cls} mine-cell flex items-center justify-center font-bold text-sm border transition" style="touch-action:manipulation" data-r="${r}" data-c="${c}" aria-label="${aria}">${content}</button>`;
             }).join('')).join('')}
           </div>
           </div>
@@ -354,6 +423,15 @@ export function renderMinesweeper(container, onClose) {
       `;
 
       container.querySelector('#close-game-btn').onclick = () => onClose();
+      const openBtn = container.querySelector('#mine-mode-open');
+      const flagBtn = container.querySelector('#mine-mode-flag');
+      if (openBtn) openBtn.onclick = () => { suppressClick = false; mode = 'open'; render({ id: 'mine-mode-open' }); };
+      if (flagBtn) flagBtn.onclick = () => { suppressClick = false; mode = 'flag'; render({ id: 'mine-mode-flag' }); };
+
+      const act = (r, c) => {
+        if (mode === 'flag' && !grid[r][c].revealed) toggleFlag(r, c);
+        else reveal(r, c);
+      };
 
       container.querySelectorAll('.mine-cell').forEach(btn => {
         const r = parseInt(btn.dataset.r, 10);
@@ -365,7 +443,7 @@ export function renderMinesweeper(container, onClose) {
         // still follows our explicit pointer-driven reveal.
         btn.onclick = () => {
           if (suppressClick) { suppressClick = false; return; }
-          reveal(r, c);
+          act(r, c);
         };
 
         btn.oncontextmenu = (e) => {
@@ -390,12 +468,19 @@ export function renderMinesweeper(container, onClose) {
           if (pressTimer) { clearTimeout(pressTimer); pressTimer = null; }
           if (!longPressed) {
             suppressClick = true;
-            reveal(r, c);
+            act(r, c);
           }
         };
         btn.onpointerleave = () => { if (pressTimer) { clearTimeout(pressTimer); pressTimer = null; } };
         btn.onpointercancel = () => { if (pressTimer) { clearTimeout(pressTimer); pressTimer = null; } };
       });
+
+      if (prev) {
+        const target = prev.id
+          ? container.querySelector(`#${prev.id}`)
+          : container.querySelector(`.mine-cell[data-r="${prev.r}"][data-c="${prev.c}"]`);
+        target?.focus?.({ preventScroll: true });
+      }
     }
 
     render();

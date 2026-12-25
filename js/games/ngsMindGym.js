@@ -453,6 +453,8 @@ export function renderReversi(container, onClose) {
     let board = newReversiBoard();
     const YOU = 1, CPU = 2;
     let turn = YOU, busy = false;
+    let lastMove = -1;
+    let lastFlips = new Set();
 
     container.innerHTML = `
       <div class="${FRAME}">
@@ -467,7 +469,7 @@ export function renderReversi(container, onClose) {
           <div>CPU <span id="rv-cpu" class="text-white text-base">2</span></div>
         </div>
         <div id="rv-grid" class="grid grid-cols-8 gap-[2px] bg-amber-500/30 p-[2px] max-w-[360px] mx-auto"></div>
-        <p class="text-center note-text text-amber-500/80 mt-3">Dotted square = a legal move</p>
+        <p class="text-center note-text text-amber-500/80 mt-3">Number = discs you will flip</p>
       </div>`;
 
     const gridEl = container.querySelector('#rv-grid');
@@ -478,12 +480,16 @@ export function renderReversi(container, onClose) {
     function draw() {
       const legal = new Set(turn === YOU && !busy ? reversiLegalMoves(board, YOU) : []);
       gridEl.innerHTML = board.map((v, i) => {
-        const disc = v === YOU ? '<span class="block" style="position:absolute;inset:3px;background:#f59e0b;border-radius:50%"></span>'
-          : v === CPU ? '<span class="block" style="position:absolute;inset:3px;background:#e6edf3;border-radius:50%"></span>'
-          : legal.has(i) ? '<span class="block w-2 h-2 m-auto" style="background:#f59e0b;border-radius:50%;opacity:.45"></span>'
+        const flipCount = legal.has(i) ? reversiFlips(board, i, YOU).length : 0;
+        const marker = i === lastMove ? ' rv-disc--last' : lastFlips.has(i) ? ' rv-disc--flipped' : '';
+        const disc = v === YOU ? `<span class="rv-disc rv-disc--you${marker}" style="border-radius:50%"></span>`
+          : v === CPU ? `<span class="rv-disc rv-disc--cpu${marker}" style="border-radius:50%"></span>`
+          : legal.has(i) ? `<span class="rv-hint" style="border-radius:50%" aria-hidden="true">${flipCount}</span>`
           : '';
+        const owner = v === YOU ? 'yours' : v === CPU ? 'machine' : 'empty';
+        const label = legal.has(i) ? `square ${i + 1}, ${owner}, flips ${flipCount}` : `square ${i + 1}, ${owner}`;
         return `<button class="rv-cell aspect-square bg-zinc-950 flex items-center justify-center p-[3px]" style="position:relative"
-          data-i="${i}" ${legal.has(i) ? '' : 'disabled'} aria-label="square ${i + 1}">${disc}</button>`;
+          data-i="${i}" ${legal.has(i) ? '' : 'disabled'} aria-label="${label}" title="${legal.has(i) ? `Flips ${flipCount}` : ''}">${disc}</button>`;
       }).join('');
       gridEl.querySelectorAll('.rv-cell').forEach(c => {
         c.onclick = () => play(Number(c.dataset.i));
@@ -518,7 +524,10 @@ export function renderReversi(container, onClose) {
       turnEl.innerText = turn === YOU ? (passed ? 'MACHINE PASSES · YOUR MOVE' : 'YOUR MOVE')
         : passed ? 'YOU PASS · NO LEGAL MOVE' : 'MACHINE THINKING';
       if (turn === CPU) reply = setTimeout(() => {
-        board = applyReversi(board, pickReversiMove(board, CPU), CPU);
+        const move = pickReversiMove(board, CPU);
+        lastMove = move ?? -1;
+        lastFlips = new Set(move == null ? [] : reversiFlips(board, move, CPU));
+        board = applyReversi(board, move, CPU);
         soundFx.playHit?.();
         advance(YOU);
       }, passed ? 1200 : 420);
@@ -526,8 +535,11 @@ export function renderReversi(container, onClose) {
 
     function play(i) {
       if (busy || turn !== YOU) return;
+      const flips = reversiFlips(board, i, YOU);
       const next = applyReversi(board, i, YOU);
       if (!next) return;
+      lastMove = i;
+      lastFlips = new Set(flips);
       board = next;
       soundFx.playClick?.();
       advance(CPU);

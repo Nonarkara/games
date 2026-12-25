@@ -56,19 +56,32 @@ export function renderDualNBack(container, onClose) {
           <div>SCORE <span id="nb-score" class="text-amber-400">0</span></div>
         </div>
 
+        <div class="nb-progress" id="nb-progress" aria-hidden="true">
+          ${Array.from({ length: TRIALS }, (_, i) => `<span class="nb-prog-dot" data-p="${i}"></span>`).join('')}
+        </div>
+
         <div class="grid grid-cols-3 gap-2 max-w-[264px] mx-auto mb-3">
           ${Array.from({ length: 9 }, (_, i) => `<div class="nb-cell aspect-square bg-zinc-900 border border-amber-500/30" data-i="${i}"></div>`).join('')}
         </div>
         <div id="nb-letter" class="text-center text-4xl font-black text-white h-12 mb-3">&nbsp;</div>
 
         <div class="flex justify-center gap-3">
-          <button id="nb-pos" class="axiom-dpad-btn px-6 py-3">SQUARE MATCHED</button>
-          <button id="nb-let" class="axiom-dpad-btn px-6 py-3">LETTER MATCHED</button>
+          <button id="nb-pos" class="axiom-dpad-btn nb-match-btn px-6 py-3">
+            <svg class="nb-btn-icon" viewBox="0 0 18 18" aria-hidden="true"><rect x="1" y="1" width="4" height="4" fill="currentColor"/><rect x="7" y="1" width="4" height="4" fill="none" stroke="currentColor"/><rect x="13" y="1" width="4" height="4" fill="none" stroke="currentColor"/><rect x="1" y="7" width="4" height="4" fill="none" stroke="currentColor"/><rect x="7" y="7" width="4" height="4" fill="none" stroke="currentColor"/><rect x="13" y="7" width="4" height="4" fill="none" stroke="currentColor"/><rect x="1" y="13" width="4" height="4" fill="none" stroke="currentColor"/><rect x="7" y="13" width="4" height="4" fill="none" stroke="currentColor"/><rect x="13" y="13" width="4" height="4" fill="none" stroke="currentColor"/></svg>
+            <span>SQUARE</span>
+          </button>
+          <button id="nb-let" class="axiom-dpad-btn nb-match-btn px-6 py-3">
+            <svg class="nb-btn-icon" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 2L3 16h2.4l1.2-3h4.8l1.2 3H15L9 2zm0 4.2L10.7 11H7.3L9 6.2z" fill="currentColor"/></svg>
+            <span>LETTER</span>
+          </button>
         </div>
       </div>
     `;
 
     const cells = [...container.querySelectorAll('.nb-cell')];
+    const progDots = [...container.querySelectorAll('.nb-prog-dot')];
+    const posBtn = container.querySelector('#nb-pos');
+    const letBtn = container.querySelector('#nb-let');
     const letterEl = container.querySelector('#nb-letter');
     const scoreEl = container.querySelector('#nb-score');
     const trialEl = container.querySelector('#nb-trial');
@@ -79,8 +92,14 @@ export function renderDualNBack(container, onClose) {
       if (already) return;
       const isMatch = kind === 'pos' ? seq[t].pos === seq[t - N].pos : seq[t].let === seq[t - N].let;
       if (kind === 'pos') claimedPos = true; else claimedLet = true;
-      if (isMatch) { hits++; score += 15; soundFx.playCoin(); }
-      else { falseAlarms++; score -= 15; soundFx.playHit(); }
+      const btn = kind === 'pos' ? posBtn : letBtn;
+      if (isMatch) {
+        hits++; score += 15; soundFx.playCoin();
+        btn.classList.add('is-hit');
+      } else {
+        falseAlarms++; score -= 15; soundFx.playHit();
+        btn.classList.add('is-miss');
+      }
       scoreEl.innerText = score;
     }
 
@@ -93,13 +112,21 @@ export function renderDualNBack(container, onClose) {
       t++;
       if (t >= TRIALS) return end();
       claimedPos = false; claimedLet = false;
+      posBtn.classList.remove('is-hit', 'is-miss');
+      letBtn.classList.remove('is-hit', 'is-miss');
+      progDots.forEach((d, idx) => {
+        d.classList.toggle('is-done', idx < t);
+        d.classList.toggle('is-now', idx === t);
+      });
       trialEl.innerText = t + 1;
-      cells.forEach(c => c.classList.remove('bg-amber-500'));
+      cells.forEach(c => { c.classList.remove('bg-amber-500'); c.classList.add('bg-zinc-900'); });
+      cells[seq[t].pos].classList.remove('bg-zinc-900');
       cells[seq[t].pos].classList.add('bg-amber-500');
       letterEl.innerText = seq[t].let;
       // Dark for a moment, so the same square twice reads as two turns.
       timer = setTimeout(() => {
         cells[seq[t].pos].classList.remove('bg-amber-500');
+        cells[seq[t].pos].classList.add('bg-zinc-900');
         letterEl.innerText = '\u00a0';
         timer = setTimeout(step, 250);
       }, MS - 250);

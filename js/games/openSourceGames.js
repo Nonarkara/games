@@ -71,15 +71,29 @@ export function renderArcadeBreakout(container, onClose) {
   const credit = { name: 'ANIA KUBOW / BREAKOUT', url: 'https://github.com/kubowania/breakout' };
   let score = 0;
   let high = StorageService.getHighScore('arcade-breakout');
+  let lives = 3;
   let running = false;
   let over = false;
   let raf = 0;
+  const trail = [];
 
   container.innerHTML = gameFrame({
     title: 'BREAKOUT 1976',
     subtitle: 'Clear the wall. Shape the rebound.',
     score, high, credit, canvasId: 'breakout-canvas', keysHint: 'Left and right arrows, or A and D'
   });
+
+  const scoreBar = container.querySelector('.oss-game__score');
+  const livesEl = document.createElement('span');
+  livesEl.innerHTML = 'LIVES <b id="oss-lives" class="oss-lives" aria-label="3 lives"></b>';
+  if (scoreBar) scoreBar.appendChild(livesEl);
+  const paintLives = () => {
+    const el = container.querySelector('#oss-lives');
+    if (!el) return;
+    el.setAttribute('aria-label', `${lives} ${lives === 1 ? 'life' : 'lives'}`);
+    el.innerHTML = [0, 1, 2].map(i => `<span class="oss-life-dot${i < lives ? '' : ' is-lost'}" style="border-radius:50%"></span>`).join('');
+  };
+  paintLives();
 
   const canvas = container.querySelector('#breakout-canvas');
   const ctx = canvas.getContext('2d');
@@ -89,6 +103,7 @@ export function renderArcadeBreakout(container, onClose) {
   const ball = { x: 320, y: 365, r: 7, dx: 4.1, dy: -4.1 };
   const brickRows = 5;
   const brickCols = 9;
+  const BRICK_COLORS = ['#e05246', '#f59e0b', '#6aa8ff', '#4ade80', '#c3bdac'];
   const bricks = Array.from({ length: brickRows * brickCols }, (_, index) => ({
     row: Math.floor(index / brickCols), col: index % brickCols, alive: true
   }));
@@ -104,6 +119,7 @@ export function renderArcadeBreakout(container, onClose) {
     ball.y = paddle.y - 12;
     ball.dx = (Math.random() > 0.5 ? 1 : -1) * 4.1;
     ball.dy = -4.1;
+    trail.length = 0;
   }
 
   function draw() {
@@ -117,9 +133,18 @@ export function renderArcadeBreakout(container, onClose) {
       if (!brick.alive) continue;
       const x = 20 + brick.col * 68;
       const y = 34 + brick.row * 27;
-      ctx.fillStyle = brick.row === 0 ? '#A8322B' : brick.row < 3 ? '#26243F' : '#8f8b80';
+      ctx.fillStyle = BRICK_COLORS[brick.row] || '#c3bdac';
       ctx.fillRect(x, y, 62, 19);
     }
+
+    // Short motion trail so direction reads immediately.
+    trail.forEach((pt, idx) => {
+      const alpha = ((idx + 1) / (trail.length + 1)) * 0.35;
+      ctx.beginPath();
+      ctx.arc(pt.x, pt.y, Math.max(2, ball.r * ((idx + 1) / (trail.length + 1)) * 0.85), 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(246,245,242,${alpha.toFixed(2)})`;
+      ctx.fill();
+    });
 
     ctx.beginPath();
     ctx.arc(ball.x, ball.y, ball.r, 0, Math.PI * 2);
@@ -158,9 +183,13 @@ export function renderArcadeBreakout(container, onClose) {
       if (!brick.alive) continue;
       const x = 20 + brick.col * 68;
       const y = 34 + brick.row * 27;
-      if (ball.x + ball.r > x && ball.x - ball.r < x + 62 && ball.y + ball.r > y && ball.y - ball.r < y + 19) {
+      const bw = 62, bh = 19;
+      if (ball.x + ball.r > x && ball.x - ball.r < x + bw && ball.y + ball.r > y && ball.y - ball.r < y + bh) {
         brick.alive = false;
-        ball.dy *= -1;
+        const overlapX = Math.min(ball.x + ball.r - x, x + bw - (ball.x - ball.r));
+        const overlapY = Math.min(ball.y + ball.r - y, y + bh - (ball.y - ball.r));
+        if (overlapX < overlapY) ball.dx *= -1;
+        else ball.dy *= -1;
         score += 10 + (brickRows - brick.row) * 2;
         updateScore();
         soundFx.playCoin();
@@ -183,6 +212,9 @@ export function renderArcadeBreakout(container, onClose) {
     if (keys.has('ArrowRight') || keys.has('d')) paddle.x += paddle.speed;
     paddle.x = Math.max(0, Math.min(canvas.width - paddle.w, paddle.x));
 
+    trail.push({ x: ball.x, y: ball.y });
+    if (trail.length > 5) trail.shift();
+
     ball.x += ball.dx;
     ball.y += ball.dy;
     if (ball.x - ball.r <= 0 || ball.x + ball.r >= canvas.width) ball.dx *= -1;
@@ -197,7 +229,17 @@ export function renderArcadeBreakout(container, onClose) {
     }
 
     collideBricks();
-    if (ball.y - ball.r > canvas.height) return finish(false);
+    if (ball.y - ball.r > canvas.height) {
+      lives -= 1;
+      paintLives();
+      soundFx.playHit();
+      if (lives <= 0) return finish(false);
+      running = false;
+      cancelAnimationFrame(raf);
+      resetBall();
+      serve.hidden = false;
+      serve.textContent = 'Serve ball';
+    }
     draw();
   }
 

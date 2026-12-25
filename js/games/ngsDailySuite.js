@@ -231,11 +231,13 @@ export function renderOneBack(container, onClose) {
       if (t >= TRIALS) return finish();
       claimed = false;
       trialEl.textContent = t + 1;
-      cells.forEach(cell => cell.classList.remove('bg-amber-500'));
+      cells.forEach(cell => { cell.classList.remove('bg-amber-500'); cell.classList.add('bg-zinc-900'); });
+      cells[seq[t]].classList.remove('bg-zinc-900');
       cells[seq[t]].classList.add('bg-amber-500');
       // Dark for a moment, so the same square twice reads as two turns.
       timer = setTimeout(() => {
         cells[seq[t]].classList.remove('bg-amber-500');
+        cells[seq[t]].classList.add('bg-zinc-900');
         timer = setTimeout(step, 200);
       }, 1600);
     }

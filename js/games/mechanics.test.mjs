@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { applyToLMove, eyesMarkup, minimumToLMoves, prepareEyesTrial, TOL_CAPACITIES, wcstBucketFor } from './ngsNewTrainers3.js';
 import { higherLowerScore, renderTwoTruths, rideTheBusScore } from './ngsDrinkingGames2.js';
 import { minesweeperScore } from './casualArcade.js';
+import { tetrisBag, tetrisGhostY, tetrisRotateKick } from './classicArcade.js';
 import { posnerScore } from './ngsAttentionSuite.js';
 import { goResult, undoToBlack, whitePassesBack } from './go.js';
 import { nBackSequence } from './ngsDailySuite.js';
@@ -1294,4 +1295,41 @@ for (let game = 0; game < 200; game++) {
 for (const [id, cuts] of Object.entries(SCORE_CUTS)) {
   if (GAME_MAX[id] > 1) assert.ok(cuts[2] <= GAME_MAX[id], `${id}: top band ${cuts[2]} is above the ceiling ${GAME_MAX[id]}`);
 }
+
+// Tetris 7-bag, ghost landing row, and wall-kick rotation
+{
+  const bag = tetrisBag(() => 0.42);
+  assert.equal(bag.length, 7);
+  assert.deepEqual([...bag].sort((a, b) => a - b), [0, 1, 2, 3, 4, 5, 6], '7-bag contains each shape exactly once');
+
+  const COLS = 10, ROWS = 20;
+  const empty = Array.from({ length: ROWS }, () => Array(COLS).fill(0));
+  const collides = (b) => (piece, offset) => {
+    const dx = offset.x || 0, dy = offset.y || 0;
+    for (let r = 0; r < piece.shape.length; r++) {
+      for (let c = 0; c < piece.shape[r].length; c++) {
+        if (!piece.shape[r][c]) continue;
+        const nx = piece.x + c + dx, ny = piece.y + r + dy;
+        if (nx < 0 || nx >= COLS || ny >= ROWS || (ny >= 0 && b[ny][nx])) return true;
+      }
+    }
+    return false;
+  };
+  const bar = { shape: [[1, 1, 1, 1]], x: 3, y: 2 };
+  assert.equal(tetrisGhostY(empty, bar, collides(empty)), 19, 'ghost falls to bottom of empty well');
+
+  const blocked = empty.map(row => [...row]);
+  blocked[14][4] = '#fff';
+  assert.equal(tetrisGhostY(blocked, bar, collides(blocked)), 13, 'ghost stops directly above occupied block');
+
+  // Vertical bar hugging left wall kicks inward instead of failing rotation.
+  const vBar = { shape: [[1], [1], [1], [1]], x: 0, y: 5 };
+  const kickedLeft = tetrisRotateKick(empty, vBar, collides(empty));
+  assert.ok(kickedLeft && kickedLeft.shape.length === 1 && kickedLeft.x >= 0, 'rotation near left wall succeeds');
+
+  const vBarRight = { shape: [[1], [1], [1], [1]], x: 9, y: 5 };
+  const kickedRight = tetrisRotateKick(empty, vBarRight, collides(empty));
+  assert.ok(kickedRight && kickedRight.shape.length === 1 && kickedRight.x + 4 <= COLS, 'rotation kicks away from right wall');
+}
+
 console.log('scoring: better play never scores lower, idle and mashed rounds score nothing, bands and ceilings agree');

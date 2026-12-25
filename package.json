@@ -1,7 +1,7 @@
 {
   "name": "omni-arcade",
   "private": true,
-  "version": "1.5.0",
+  "version": "1.6.0",
   "type": "module",
   "engines": {
     "node": ">=22.13"
@@ -18,7 +18,9 @@
     "smoke": "node scripts/browser-smoke.mjs",
     "play:psf": "node scripts/play-paper-soccer.mjs",
     "audit:geometry": "node scripts/geometry-audit.mjs",
-    "check:slop": "node .non-slop/bin/non-slop.mjs scan . --baseline non-slop-baseline.json --fail-on=P1"
+    "check:slop": "node .non-slop/bin/non-slop.mjs scan . --baseline non-slop-baseline.json --fail-on=P1",
+    "verify": "bash scripts/hooks/pre-commit-secrets.sh --all && npm test && npm run check && npm run test:party && npm run test:typography && bash scripts/visual-audit.sh --strict && npm run test:security",
+    "verify:browser": "node scripts/verify-browser.mjs"
   },
   "dependencies": {}
 }

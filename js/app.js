@@ -799,12 +799,12 @@ class NgsApp {
                 <h2 id="briefing-title" tabindex="-1">${game.title}</h2>
               </div>
             </header>
-            <p class="cart-first-move">${game.desc}</p>
             ${preview}
             <div class="march-actions">
               <button class="briefing-play" type="button">${isMarch ? 'Start 20 prompts' : isTool ? 'Open tool' : 'Start game'}</button>
               <button class="briefing-return" type="button">Back to arcade</button>
             </div>
+            <p class="cart-first-move">${game.desc}</p>
             <details class="cart-note"><summary>${isTool ? 'About this tool' : 'What this practises'}</summary>
               <p class="cart-practice">${guide.practice}</p>
               <p>${guide.why}</p>
@@ -828,7 +828,7 @@ class NgsApp {
           <header class="game-session-bar">
             <h2 class="game-session-title">${game.title}</h2>
             <details>
-              <summary>How to play</summary>
+              <summary><span class="bar-help-mark" aria-hidden="true">?</span> How to play</summary>
               <div>
                 ${previewHtmlFor(game)}
                 <b>${guide.label}${isMarch ? ' · Paused' : ''}</b>

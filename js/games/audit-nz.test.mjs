@@ -512,9 +512,11 @@ check('Breakout and Pong let go of the keys at the end, and name their own keys'
   for (const [render, hint] of [[oss.renderArcadeBreakout, /A and D/], [oss.renderArcadePong, /W and S/]]) {
     const root = open(render);
     assert.match(root.querySelector('.hint-keys').textContent, hint);
-    root.querySelector('#oss-serve').click();
-    // Hold the paddle away from the ball until the round is lost.
+    const serve = root.querySelector('#oss-serve');
+    serve.click();
+    // Hold the paddle away from the ball until all lives are lost.
     for (let i = 0; i < 20000 && !results(root).length; i++) {
+      if (!serve.hidden) serve.click();
       press(render === oss.renderArcadePong ? 'ArrowUp' : 'ArrowLeft');
       page.frames.splice(0).forEach(fn => fn(i * 1000 / 60));
     }

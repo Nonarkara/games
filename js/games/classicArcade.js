@@ -13,6 +13,35 @@ import { escapeHtml } from '../scoreGate.js';
 // Every colour is at least 3:1 on the #050505 well.
 export const TETRIS_COLORS = ['#625da2', '#A8322B', '#6f6c63', '#0058ff', '#996633', '#8f8b80', '#c3bdac'];
 
+/** Fisher-Yates 7-bag generator: every seven pieces contain all seven shapes once. */
+export function tetrisBag(rng = Math.random) {
+  const bag = [0, 1, 2, 3, 4, 5, 6];
+  for (let i = bag.length - 1; i > 0; i--) {
+    const j = Math.floor(rng() * (i + 1));
+    [bag[i], bag[j]] = [bag[j], bag[i]];
+  }
+  return bag;
+}
+
+/** Lowest legal row for the current piece (used to draw the ghost landing outline). */
+export function tetrisGhostY(board, piece, collideFn) {
+  let dy = 0;
+  while (!collideFn(piece, { y: dy + 1 })) dy++;
+  return piece.y + dy;
+}
+
+/** Clockwise rotation with horizontal wall kicks; returns { shape, x } or null. */
+export function tetrisRotateKick(board, piece, collideFn) {
+  const shape = piece.shape;
+  const rotated = shape[0].map((_, i) => shape.map(row => row[i]).reverse());
+  for (const dx of [0, -1, 1, -2, 2, -3, 3]) {
+    if (!collideFn({ ...piece, shape: rotated }, { x: dx })) {
+      return { shape: rotated, x: piece.x + dx };
+    }
+  }
+  return null;
+}
+
 export function renderCyberTetris(container, onClose) {
   // start() runs again on every PLAY AGAIN; this releases the previous
   // round's visibilitychange listener so restarts cannot stack them.
@@ -29,22 +58,23 @@ export function renderCyberTetris(container, onClose) {
       <section class="oss-game tetris-play" aria-label="Cyber Tetris">
         <header class="oss-game__header">
           <div>
-            <p>Rotate, stack, clear. Swipe the well, or use the row under it.</p>
+            <p>Rotate, stack, clear. Swipe or tap the row below.</p>
           </div>
           <div class="oss-game__score" aria-live="polite">
             <span>SCORE <b id="tetris-score">0</b></span>
             <span>HIGH <b id="tetris-high">${high}</b></span>
             <span>LINES <b id="tetris-lines">0</b></span>
             <span>LEVEL <b id="tetris-level">1</b></span>
+            <span class="tetris-next-wrap">NEXT <canvas id="tetris-next" class="tetris-next-canvas" width="64" height="48" aria-label="Next piece"></canvas></span>
           </div>
         </header>
         <div class="tetris-stage">
           <canvas id="tetris-canvas" width="240" height="480" aria-label="Tetris playfield"></canvas>
           <div class="tetris-pad" role="group" aria-label="Tetris controls">
-            <button type="button" id="t-left">LEFT</button>
-            <button type="button" id="t-rotate">ROTATE</button>
-            <button type="button" id="t-right">RIGHT</button>
-            <button type="button" id="t-drop">DROP</button>
+            <button type="button" id="t-left" aria-label="Move left"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M13 4L6 10l7 6z" fill="currentColor"/></svg></button>
+            <button type="button" id="t-rotate" aria-label="Rotate"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M15.5 10a5.5 5.5 0 1 1-1.6-3.9M14.5 3.5v3.5H11" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <button type="button" id="t-right" aria-label="Move right"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M7 4l7 6-7 6z" fill="currentColor"/></svg></button>
+            <button type="button" id="t-drop" aria-label="Hard drop"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M10 3v10m-4.5-4.5L10 13l4.5-4.5M4 16.5h12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
           </div>
         </div>
         <div class="oss-game__controls">
@@ -56,6 +86,8 @@ export function renderCyberTetris(container, onClose) {
 
     const canvas = container.querySelector('#tetris-canvas');
     const ctx = canvas.getContext('2d');
+    const nextCanvas = container.querySelector('#tetris-next');
+    const nextCtx = nextCanvas ? nextCanvas.getContext('2d') : null;
     // Conservation: canvas pixels must equal the well. 10×20 × 24px = 240×480.
     // The old 400px height let rows 17–20 draw below the visible surface.
     const COLS = 10, ROWS = 20, BLOCK_SIZE = 24;
@@ -69,37 +101,94 @@ export function renderCyberTetris(container, onClose) {
     const COLORS = TETRIS_COLORS;
 
     let board = Array.from({ length: ROWS }, () => Array(COLS).fill(0));
+    let bag = [];
     let currentPiece = getRandomPiece();
+    let nextPiece = getRandomPiece();
     let dropAccumulator = 0;
     let lastTime = performance.now();
     let over = false;
 
     function getRandomPiece() {
-      const idx = Math.floor(Math.random() * SHAPES.length);
-      return { shape: SHAPES[idx], color: COLORS[idx], x: 3, y: 0 };
+      if (!bag.length) bag = tetrisBag();
+      const idx = bag.pop();
+      const shape = SHAPES[idx];
+      return { shape, color: COLORS[idx], x: Math.floor((COLS - shape[0].length) / 2), y: 0 };
+    }
+
+    function drawBlock(target, x, y, size, color) {
+      target.fillStyle = color;
+      target.fillRect(x, y, size - 1, size - 1);
+      target.fillStyle = 'rgba(255,255,255,0.18)';
+      target.fillRect(x, y, size - 1, 2);
+      target.fillRect(x, y, 2, size - 1);
+    }
+
+    function drawNext() {
+      if (!nextCtx || !nextPiece) return;
+      nextCtx.fillStyle = '#050505';
+      nextCtx.fillRect(0, 0, nextCanvas.width, nextCanvas.height);
+      const cell = 12;
+      const w = nextPiece.shape[0].length * cell;
+      const h = nextPiece.shape.length * cell;
+      const ox = Math.floor((nextCanvas.width - w) / 2);
+      const oy = Math.floor((nextCanvas.height - h) / 2);
+      nextPiece.shape.forEach((row, r) => {
+        row.forEach((value, c) => {
+          if (value) drawBlock(nextCtx, ox + c * cell, oy + r * cell, cell, nextPiece.color);
+        });
+      });
     }
 
     function draw() {
       ctx.fillStyle = '#050505';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
+      // Subtle column rules so alignment reads cleanly.
+      ctx.strokeStyle = '#12161c';
+      ctx.lineWidth = 1;
+      for (let c = 1; c < COLS; c++) {
+        ctx.beginPath();
+        ctx.moveTo(c * BLOCK_SIZE - 0.5, 0);
+        ctx.lineTo(c * BLOCK_SIZE - 0.5, canvas.height);
+        ctx.stroke();
+      }
       for (let r = 0; r < ROWS; r++) {
         for (let c = 0; c < COLS; c++) {
           if (board[r][c]) {
-            ctx.fillStyle = board[r][c];
-            ctx.fillRect(c * BLOCK_SIZE, r * BLOCK_SIZE, BLOCK_SIZE - 1, BLOCK_SIZE - 1);
+            drawBlock(ctx, c * BLOCK_SIZE, r * BLOCK_SIZE, BLOCK_SIZE, board[r][c]);
           }
         }
       }
       if (currentPiece) {
-        ctx.fillStyle = currentPiece.color;
+        const ghostY = tetrisGhostY(board, currentPiece, collide);
+        if (ghostY > currentPiece.y) {
+          ctx.save();
+          ctx.globalAlpha = 0.72;
+          ctx.strokeStyle = '#9aa8b8';
+          ctx.lineWidth = 1.5;
+          ctx.setLineDash([4, 3]);
+          currentPiece.shape.forEach((row, r) => {
+            row.forEach((value, c) => {
+              if (value) {
+                ctx.strokeRect(
+                  (currentPiece.x + c) * BLOCK_SIZE + 1,
+                  (ghostY + r) * BLOCK_SIZE + 1,
+                  BLOCK_SIZE - 3,
+                  BLOCK_SIZE - 3
+                );
+              }
+            });
+          });
+          ctx.restore();
+        }
         currentPiece.shape.forEach((row, r) => {
           row.forEach((value, c) => {
             if (value) {
-              ctx.fillRect((currentPiece.x + c) * BLOCK_SIZE, (currentPiece.y + r) * BLOCK_SIZE, BLOCK_SIZE - 1, BLOCK_SIZE - 1);
+              drawBlock(ctx, (currentPiece.x + c) * BLOCK_SIZE, (currentPiece.y + r) * BLOCK_SIZE, BLOCK_SIZE, currentPiece.color);
             }
           });
         });
       }
+      drawNext();
     }
 
     function collide(piece, offset) {
@@ -153,13 +242,14 @@ export function renderCyberTetris(container, onClose) {
       } else {
         lockPiece();
       }
-      draw();
+      if (!over) draw();
     }
 
     function lockPiece() {
       merge();
       clearLines();
-      currentPiece = getRandomPiece();
+      currentPiece = nextPiece;
+      nextPiece = getRandomPiece();
       if (collide(currentPiece, { y: 0 })) {
         over = true;
         endGame();
@@ -175,13 +265,10 @@ export function renderCyberTetris(container, onClose) {
     }
 
     function rotate() {
-      const shape = currentPiece.shape;
-      const rotated = shape[0].map((_, i) => shape.map(row => row[i]).reverse());
-      const prev = currentPiece.shape;
-      currentPiece.shape = rotated;
-      if (collide(currentPiece, { x: 0 })) {
-        currentPiece.shape = prev;
-      } else {
+      const kicked = tetrisRotateKick(board, currentPiece, collide);
+      if (kicked) {
+        currentPiece.shape = kicked.shape;
+        currentPiece.x = kicked.x;
         soundFx.playClick();
         draw();
       }
@@ -190,7 +277,7 @@ export function renderCyberTetris(container, onClose) {
     function hardDrop() {
       while (!collide(currentPiece, { y: 1 })) currentPiece.y++;
       lockPiece();
-      draw();
+      if (!over) draw();
     }
 
     function endGame() {

@@ -59,17 +59,21 @@ shopt -u nullglob
 echo "  ✓ js + js/games parse"
 echo ""
 
-# 2. Test
+# 2. Test + static design + secret checks
 echo "▶ Test (npm test)"
+bash scripts/hooks/pre-commit-secrets.sh --all
 npm test
+npm run check
 npm run test:party
 npm run test:typography
+bash scripts/visual-audit.sh --strict
 npm run test:security
 echo ""
 
 # 3. Rendered geometry + contrast (CLAUDE.md §11.12, MSH). This is the one gate
-# that looks at pixels: source scans and green suites passed a header whose
-# Research link was 1.02:1 and invisible. Needs real Chrome (CHROME_PATH).
+# that looks at pixels without requiring Playwright. Full Playwright suite
+# (hierarchy, quick-play, gentle practice, all cabinet windows) lives in
+# `npm run verify:browser`. Needs real Chrome (CHROME_PATH).
 echo "▶ Geometry + contrast (rendered in Chrome)"
 node scripts/geometry-audit.mjs || { echo "  ✗ geometry audit failed — see violations above"; exit 1; }
 echo ""

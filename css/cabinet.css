@@ -159,8 +159,61 @@
 }
 
 /* How-to picture: what you see, then what you do. Read by looking. */
-.howto { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; width: 100%; margin: 0; padding: 0; list-style: none; }
-.howto svg { display: block; width: 100%; height: auto; background: var(--ax-bg, #0a0e14); font-family: var(--ax-body); font-weight: 500; }
-.game-session-bar details .howto p, .howto p { margin: 8px 0 0; color: var(--ax-ink); font-size: 16px; line-height: 1.3; }
+.howto { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; width: 100%; margin: 0; padding: 0; list-style: none; counter-reset: howto-step; }
+.howto::after { content: '→\FE0E'; position: absolute; top: 34%; left: 50%; transform: translate(-50%, -50%); width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; background: var(--ax-panel); border: 1px solid var(--ax-red); color: var(--ax-red); font-size: 13px; font-weight: 700; line-height: 1; pointer-events: none; z-index: 2; }
+.howto li { position: relative; counter-increment: howto-step; min-width: 0; }
+.howto li::before { content: counter(howto-step); position: absolute; top: 4px; left: 4px; min-width: 18px; height: 18px; padding: 0 4px; display: flex; align-items: center; justify-content: center; background: var(--ax-panel); border: 1px solid var(--ax-line-2); color: var(--ax-ink-2); font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 600; line-height: 1; pointer-events: none; z-index: 1; }
+.howto svg { display: block; width: 100%; height: auto; border: 1px solid var(--ax-line-2); background: var(--ax-bg, #0a0e14); font-family: var(--ax-body); font-weight: 500; }
+.game-session-bar details .howto p, .howto p { margin: 6px 0 0; color: var(--ax-ink); font-size: 16px; line-height: 1.3; }
 .game-session-bar details .howto { margin-bottom: 12px; }
 .howto-thai { font-family: 'IBM Plex Sans Thai', var(--ax-body); }
+
+/* Help badge in session bar */
+.bar-help-mark { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; margin-right: 6px; border: 1px solid var(--ax-line-2); color: var(--ax-red); font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 700; line-height: 1; flex-shrink: 0; }
+
+/* Briefing first-move line sits beneath the picture → Start glance path */
+.briefing-shell .cart-first-move { margin: 8px 0 4px; }
+
+/* Cyber Tetris: next-piece preview box & icon pad */
+.tetris-next-wrap { display: inline-flex; align-items: center; gap: 6px; }
+.tetris-next-canvas { display: block; width: 56px; height: 42px; background: #050505; border: 1px solid var(--ax-line-2); }
+.tetris-pad button { font-size: 18px; font-weight: 700; line-height: 1; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }
+
+/* Minesweeper: graphic Open / Flag mode toggle & SVG pieces */
+.mine-modes { display: flex; justify-content: center; gap: 8px; margin-bottom: 10px; }
+.mine-mode-btn { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border: 1px solid var(--ax-line-2); background: var(--ax-panel); color: var(--ax-ink-2); font-family: var(--ax-body); font-size: 14px; font-weight: 600; cursor: pointer; }
+.mine-mode-btn.is-active { border-color: var(--ax-red); background: var(--ax-red); color: #1a1206; }
+.mine-mode-btn svg { width: 16px; height: 16px; flex-shrink: 0; }
+.mine-cell svg { width: 16px; height: 16px; display: block; pointer-events: none; }
+.mine-n1 { color: #6aa8ff; }
+.mine-n2 { color: #4ade80; }
+.mine-n3 { color: #ff7777; }
+.mine-n4 { color: #c4b5fd; }
+.mine-n5 { color: #fbbf24; }
+.mine-n6 { color: #67e8f9; }
+.mine-n7 { color: #e6edf3; }
+.mine-n8 { color: #9aa8b8; }
+
+/* Dual N-Back: trial progress strip & visual button feedback */
+.nb-progress { display: grid; grid-template-columns: repeat(22, minmax(0, 1fr)); gap: 2px; max-width: 264px; margin: 0 auto 10px; }
+.nb-prog-dot { height: 6px; background: #1e2630; }
+.nb-prog-dot.is-done { background: #4a5a6c; }
+.nb-prog-dot.is-now { background: #f59e0b; }
+.nb-btn-icon { width: 18px; height: 18px; flex-shrink: 0; }
+.nb-match-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.nb-match-btn.is-hit { border-color: #4ade80 !important; background: #12331f !important; color: #e6edf3 !important; }
+.nb-match-btn.is-miss { border-color: #ff7777 !important; background: #3b171b !important; color: #e6edf3 !important; }
+
+/* Reversi: last move & newly flipped disc markers + flip count hint */
+.rv-disc { position: absolute; inset: 3px; border-radius: 50%; }
+.rv-disc--you { background: #f59e0b; }
+.rv-disc--cpu { background: #e6edf3; }
+.rv-disc--last { box-shadow: inset 0 0 0 2px #0a0e14, inset 0 0 0 4px #4ade80; }
+.rv-disc--flipped { box-shadow: inset 0 0 0 2px #0a0e14, inset 0 0 0 4px #6aa8ff; }
+.rv-hint { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 50%; background: rgba(245, 158, 11, 0.25); color: #f59e0b; font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 700; line-height: 1; }
+.rv-cell:hover .rv-hint, .rv-cell:focus-visible .rv-hint { background: #f59e0b; color: #1a1206; }
+
+/* Breakout: life dots */
+.oss-lives { display: inline-flex; align-items: center; gap: 4px; vertical-align: middle; }
+.oss-life-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #f59e0b; }
+.oss-life-dot.is-lost { background: #2d3744; }
